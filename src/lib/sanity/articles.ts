@@ -60,6 +60,9 @@ const llmsArticlesQuery = `*[_type == "post" && defined(slug.current) && !(_id i
   "description": seoDescription
 }`;
 
+// Never from Next's fetch cache (revalidate 0), as in the sitemap: Sanity's CDN is read at every
+// rebuild of /llms.txt (a force-static route, so this stays static). Next's fetch cache kept the
+// sitemap's posts at the 28 Nov deployment for days (tests/sitemap-posts.test.ts).
 export async function getLlmsArticles(): Promise<LlmsArticle[]> {
-  return loadLlmsArticles(() => client.fetch(llmsArticlesQuery, {}, { next: { revalidate: 3600 } }));
+  return loadLlmsArticles(() => client.fetch(llmsArticlesQuery, {}, { next: { revalidate: 0 } }));
 }

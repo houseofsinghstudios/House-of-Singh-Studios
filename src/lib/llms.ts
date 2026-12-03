@@ -23,7 +23,7 @@ export const ARTICLE_FALLBACK = "Insights from House of Singh Studios.";
 
 // The article list from a Sanity read. A failed read follows readSanity: no articles while building,
 // and at runtime the error is rethrown, so the last good /llms.txt keeps being served (it refreshes
-// hourly) instead of an empty list. The sitemap keeps its own fallback.
+// every five minutes) instead of an empty list. The sitemap keeps its own fallback.
 export async function loadLlmsArticles(read: () => Promise<unknown>, env?: SanityEnv): Promise<LlmsArticle[]> {
   return readSanity(
     "llms.txt articles",

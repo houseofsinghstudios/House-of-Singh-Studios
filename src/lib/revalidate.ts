@@ -5,7 +5,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 // initiatives, open roles, network members, the About page settings, the founder portrait in every
 // page's structured data), so the whole site is refreshed rather than a list of pages that would
 // drift out of date. The sitemap and llms.txt are route handlers, named as well so they never wait
-// for their hourly refresh.
+// for their five minute refresh.
 export type RevalidateTarget = { path: string; type?: "layout" | "page" };
 
 export const REVALIDATE_TARGETS: readonly RevalidateTarget[] = [

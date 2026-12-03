@@ -5,7 +5,7 @@ import { parseJson, readBodyText } from "@/lib/request-body";
 
 // On demand revalidation, called by a Sanity webhook (sanity.io/manage, API, Webhooks) whenever a
 // published document is created, updated or deleted. Without it, a change waits for each page's
-// own refresh (60 seconds for most pages, an hour for the sitemap and llms.txt).
+// own refresh (60 seconds for most pages, five minutes for the sitemap and llms.txt).
 //
 // Only Sanity can call it: the request must carry a signature made with SANITY_REVALIDATE_SECRET,
 // the same secret set on the webhook. Fail closed: no secret configured means nothing is refreshed.
