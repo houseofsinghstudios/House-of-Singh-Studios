@@ -1,4 +1,5 @@
 import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
+import { SERVICE_PAGES } from "./service-pages";
 
 interface ServiceDeliverable {
   name: string;
@@ -55,10 +56,6 @@ export interface ServiceData {
   ctaHeading: string;
 }
 
-// The opening of every service page's "Across the GTA" intro; each service adds one sentence.
-const GTA_INTRO =
-  "House of Singh Studios works from Toronto and Mississauga with businesses across the Greater Toronto Area, including Brampton, Oakville, Vaughan and Markham, and with clients across Canada remotely. Meetings happen in person across the GTA or on a call, whichever suits you.";
-
 export const services: ServiceData[] = [
   {
     slug: "brand-identity",
@@ -69,9 +66,9 @@ export const services: ServiceData[] = [
     headline: "Your business has grown. Your brand has not kept up.",
     description: "We build complete visual systems: logo, typography, colour architecture and brand guidelines. They give your business a consistent, professional presence across every touchpoint.",
     tagline: "The system behind how your business looks.",
-    seoTitle: "Branding & Brand Identity, Toronto | House of Singh Studios",
+    seoTitle: "Brand Identity Design Toronto | House of Singh Studios",
     seoDescription:
-      "Brand identity design and rebranding for Toronto and GTA businesses that have outgrown their brand. Strategy, logo systems and guidelines built to last.",
+      "Brand identity design and rebranding for Toronto and GTA businesses. Logo systems, guidelines and packaging from a studio with 110+ brand projects.",
     gradient: "linear-gradient(135deg, #3D3D3D 0%, #1A1A1A 100%)",
     deliverables: [
       {
@@ -126,7 +123,7 @@ export const services: ServiceData[] = [
     },
     localSection: {
       heading: "Who we work with across the GTA",
-      intro: `${GTA_INTRO} For brand identity work, that means a new identity or a rebrand shaped around how your business is seen in its own market.`,
+      intro: "Our identity work is built for local businesses moving upmarket, family businesses handing over to a new generation, and founders turning a name and a logo into a real brand. We work across Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, in person or on a call, and with clients across Canada and the United States.",
       rows: [
         { name: "Outgrown the brand it started with", description: "A business that has grown past the identity it launched with, and is losing credibility to competitors who look sharper." },
         { name: "Preparing to launch", description: "A founder who wants to start with a brand that looks established on day one." },
@@ -172,9 +169,9 @@ export const services: ServiceData[] = [
           "Brand identity is the complete visual and verbal system that makes a business recognisable: its logo, typography, colour, imagery, tone of voice and the rules that hold them together. A logo is one part of that system. A logo tells people your name; a brand identity tells them who you are, consistently, everywhere they meet you. See [what a complete brand identity system includes](/insights/what-a-brand-identity-system-actually-includes-and-why-a-logo-is-not-enough), or explore [the brand identity systems in our work](/work).",
       },
       {
-        question: "How much does branding cost in Canada?",
+        question: "How much does brand identity design cost in Toronto?",
         answer:
-          "Most Canadian businesses pay $8,000 to $35,000 for a complete brand identity from an established studio, before HST. Freelancers typically charge $1,500 to $8,000, and larger agencies start around $25,000. A rebrand usually costs about the same as a new identity, while a refresh typically costs 30 to 50 percent of one. Plan your project in two minutes with the [Project Planner](/start). We come to the call prepared. For a full breakdown, read [what brand identity design costs in Canada](/insights/how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown) and [what Toronto branding agencies charge](/insights/branding-agency-pricing-toronto).",
+          "In Toronto, as across Canada, most businesses pay $8,000 to $35,000 for a complete brand identity from an established studio, before HST. Freelancers typically charge $1,500 to $8,000, and larger agencies start around $25,000. A rebrand usually costs about the same as a new identity, while a refresh typically costs 30 to 50 percent of one. Plan your project in two minutes with the [Project Planner](/start). We come to the call prepared. For a full breakdown, read [what brand identity design costs in Canada](/insights/how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown) and [what Toronto branding agencies charge](/insights/branding-agency-pricing-toronto).",
       },
       {
         question: "What does a brand identity package include?",
@@ -196,6 +193,7 @@ export const services: ServiceData[] = [
         answer:
           "Refresh if your brand still reflects who you are but looks dated or inconsistent: you keep the recognition you have built and tighten the system around it. Rebrand if your business has changed, moved into new markets or outgrown its positioning, so the brand no longer tells the truth about it. A refresh usually costs 30 to 50 percent of a full rebrand, and a well planned rollout keeps your existing customers with you either way. Not sure which you need? The two minute [Brand Pulse check](/brand-pulse) shows where your brand stands, and our guide to [rebrand or refresh](/insights/rebrand-or-refresh-how-established-businesses-should-decide) walks through the decision.",
       },
+      ...SERVICE_PAGES["brand-identity"].faqs,
     ],
     ctaHeading: "Ready to fix your brand identity?",
   },
@@ -204,14 +202,14 @@ export const services: ServiceData[] = [
     number: "02",
     name: "Visual Media and Content Production",
     subtitle: "Visual Media and Content Production",
-    seoH1: "Brand photography and video production in Toronto",
+    seoH1: "Brand photography, headshots and video production in Toronto",
     headline:
       "Your content looks different on every platform. Nothing connects.",
     description: "We direct and produce brand photography, campaign films, and social content systems. Every piece serves a strategic purpose. Nothing is produced without a clear brief and defined outcome.",
     tagline: "Content with direction, not just production.",
-    seoTitle: "Photo & Video Production Toronto | House of Singh Studios",
+    seoTitle: "Video & Photo Production Toronto | House of Singh Studios",
     seoDescription:
-      "Brand photography, video and social content for Toronto and GTA businesses, directed by brand strategy so every image and film works together.",
+      "Brand photography, corporate headshots, product photography and video production for Toronto and GTA businesses, all directed from your brand.",
     gradient: "linear-gradient(135deg, #4A3F35 0%, #2C2419 100%)",
     deliverables: [
       {
@@ -252,7 +250,7 @@ export const services: ServiceData[] = [
     },
     localSection: {
       heading: "Who we work with across the GTA",
-      intro: `${GTA_INTRO} For photography and video, that means shoots on location at your business, wherever it is in the GTA.`,
+      intro: "Our photography and video work is built for restaurants and food producers, retailers and product brands, and teams that need everyone photographed in one visit. We shoot on location across Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, and work with clients across Canada.",
       rows: [
         { name: "Content that looks different everywhere", description: "Photography and video made ad hoc, with no thread connecting them to the brand." },
         { name: "A launch that needs real imagery", description: "Products, spaces or people that stock photography cannot represent." },
@@ -317,6 +315,7 @@ export const services: ServiceData[] = [
         answer:
           `Yes. We photograph food and dishes for restaurants and food brands, products for websites and online stores, and team headshots for businesses that want everyone to look consistent, on location across Toronto and the GTA. Every shoot is directed by your brand, so a menu photo, a product shot and a team portrait still feel like one company. Planning a launch? Pair a shoot with [a new website](/services/digital-design) so you go live with real imagery, or [book a discovery call](${DISCOVERY_CALL_URL}) to plan your shoot.`,
       },
+      ...SERVICE_PAGES["visual-media"].faqs,
     ],
     ctaHeading: "Ready to build a content system?",
   },
@@ -325,14 +324,14 @@ export const services: ServiceData[] = [
     number: "03",
     name: "Digital Design and Experience",
     subtitle: "Digital Design and Experience",
-    seoH1: "Website design for brands in Toronto",
+    seoH1: "Website design and redesign in Toronto",
     headline:
       "Your website exists. But it does not work for your business.",
     description: "We design the visual direction, content architecture, and interface systems for websites and digital platforms. Your site should work as hard as your sales team.",
     tagline: "Your highest traffic brand touchpoint, designed.",
     seoTitle: "Website Design Toronto | House of Singh Studios",
     seoDescription:
-      "Website design for Toronto and GTA businesses whose site no longer sells. Strategy, UX and interface design that turns visits into enquiries.",
+      "Web design and website redesign for Toronto and GTA businesses. Strategy, UX and design that turn visits into enquiries, built to be found in search.",
     gradient: "linear-gradient(135deg, #2C3D4A 0%, #1A2530 100%)",
     deliverables: [
       {
@@ -382,7 +381,7 @@ export const services: ServiceData[] = [
     },
     localSection: {
       heading: "Who we work with across the GTA",
-      intro: `${GTA_INTRO} For website design, that means a site built around the customers you actually serve, wherever they find you.`,
+      intro: "Our website work is built for businesses whose website is their front desk: clinics and health practices, professional firms, hospitality businesses and independent retailers. We work across Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, in person or on a call, and with clients across Canada and the United States.",
       rows: [
         { name: "A website that no longer sells", description: "The business has moved on, the site has not, and enquiries show it." },
         { name: "A new brand that needs a home", description: "An identity is ready and the website has to carry it with the same care." },
@@ -440,7 +439,7 @@ export const services: ServiceData[] = [
       {
         question: "Squarespace, Wix or WordPress: which is best for a business website?",
         answer:
-          "Squarespace is the easiest to manage and suits simple sites with strong visuals. Wix is flexible for small businesses that want to build themselves. WordPress is the most extensible but needs ongoing maintenance and security care. Shopify is the standard for online stores. A business outgrows templates when it needs a distinctive design, faster pages, deeper search performance or connected systems. That is when a custom build with a modern content system pays off. If you are weighing the cost of each route, [read our website cost guide](/insights/how-much-does-a-website-cost-in-canada).",
+          "We recommend the platform in the proposal, based on how your team will update the site and what it needs to do, and the build runs through our development partners or your own developers. As a guide: Squarespace is the easiest to manage and suits simple sites with strong visuals. Wix is flexible for small businesses that want to build themselves. WordPress is the most extensible but needs ongoing maintenance and security care. Shopify is the standard for online stores. A business outgrows templates when it needs a distinctive design, faster pages, deeper search performance or connected systems. That is when a custom build with a modern content system pays off. If you are weighing the cost of each route, [read our website cost guide](/insights/how-much-does-a-website-cost-in-canada).",
       },
       {
         question: "How do I choose a web design company in Toronto?",
@@ -452,6 +451,7 @@ export const services: ServiceData[] = [
         answer:
           "You should own your domain, your content and your design files outright, with accounts set up in your business's name, never the designer's. We build every site on a content management system, so your team can edit pages, publish articles and add projects without calling anyone, and we hand over documentation and a walkthrough at launch. If your current site is held in someone else's account, that is worth fixing before anything else. [Plan your project](/start) to see what a handover includes, or [ask us directly](/contact).",
       },
+      ...SERVICE_PAGES["digital-design"].faqs,
     ],
     ctaHeading: "Ready to redesign your digital presence?",
   },
@@ -467,7 +467,7 @@ export const services: ServiceData[] = [
     tagline: "Strategy before design. Clarity before everything.",
     seoTitle: "Brand Strategy Consultant Toronto | House of Singh Studios",
     seoDescription:
-      "Brand strategy and positioning for Toronto and GTA businesses at a turning point. Audits, workshops and frameworks that make every design decision clear.",
+      "Brand strategy and positioning for Toronto and GTA businesses at a turning point. Audits, workshops and a written strategy that make decisions clear.",
     gradient: "linear-gradient(135deg, #3A3A3A 0%, #1A1A1A 100%)",
     deliverables: [
       {
@@ -512,7 +512,7 @@ export const services: ServiceData[] = [
     },
     localSection: {
       heading: "Who we work with across the GTA",
-      intro: `${GTA_INTRO} For brand strategy, workshops run at your office or on a call, with your leadership team in the room.`,
+      intro: "Our strategy work is built for owner led businesses at a turning point: firms moving to larger clients, family businesses preparing for a new generation, and companies entering a new market. Workshops run at your office anywhere in Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, or on a call with your leadership team, and we work with clients across Canada and the United States.",
       rows: [
         { name: "Decisions without a playbook", description: "A team making brand choices by instinct, with a different result each time." },
         { name: "Growth that outpaced the brand", description: "A business whose positioning no longer matches what it sells or who it serves." },
@@ -577,6 +577,7 @@ export const services: ServiceData[] = [
         answer:
           "A brand strategy workshop brings your leadership team together, at your office or on a call, to agree on the essentials: who you serve, how you are different, what you want to be known for and how you should sound. We prepare by reviewing your business, market and competitors, then guide the session with structured exercises, so decisions come from evidence rather than opinion. Afterwards, everything agreed is documented as a framework your team can use. The best preparation is a clear brief; read [how to brief a design studio](/insights/how-to-brief-a-design-studio-so-you-actually-get-what-you-want), or [tell us about your team](/contact).",
       },
+      ...SERVICE_PAGES["creative-strategy"].faqs,
     ],
     ctaHeading: "Ready to get a strategic framework?",
   },

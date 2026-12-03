@@ -7,10 +7,11 @@ export type ServiceSlug = (typeof SERVICE_SLUGS)[number];
 
 // "Related thinking" on each service page, in this order. Each entry is the start of an article slug.
 export const RELATED_THINKING: Record<ServiceSlug, string[]> = {
-  "brand-identity": ["what-a-brand-identity-system-actually-includes", "brand-guidelines-what-to-include", "branding-agency-pricing-toronto"],
-  "digital-design": ["how-much-does-a-website-cost-in-canada", "how-to-brief-a-design-studio", "why-your-brand-looks-different-everywhere"],
-  "visual-media": ["why-your-brand-looks-different-everywhere", "ai-made-design-faster"],
-  "creative-strategy": ["5-signs-your-brand-is-actively-costing-you", "what-ai-can-and-cannot-do-for-your-brand"],
+  // In priority order, three at most (Service Pages Fix Brief, approved 3 Dec 2026).
+  "brand-identity": ["how-much-does-brand-identity-design-cost", "branding-agency-pricing-toronto", "full-cost-of-rebranding-in-canada"],
+  "digital-design": ["how-much-does-a-website-cost-in-canada", "website-or-brand-first", "web-design-trends-2027"],
+  "visual-media": ["brand-photography-toronto-cost", "corporate-video-production-toronto-cost"],
+  "creative-strategy": ["what-is-brand-strategy-and-what-does-it-cost", "brand-positioning-statement", "brand-audit-checklist"],
 };
 
 // The one line under each article's title in "Related thinking", by the same slug prefixes. An
@@ -27,6 +28,14 @@ export const ARTICLE_LINES: Record<string, string> = {
   "brand-guidelines-what-to-include": "What brand guidelines should include, and why most teams stop using them.",
   "branding-agency-pricing-toronto": "What Toronto studios and agencies charge, and how to compare their quotes.",
   "how-much-does-a-website-cost-in-canada": "What a business website costs in Canada, by who builds it, with real numbers.",
+  "full-cost-of-rebranding-in-canada": "What a rebrand really costs in Canada once signage, print and rollout are counted.",
+  "website-or-brand-first": "Whether to fix the brand or the website first, and how to decide for your business.",
+  "web-design-trends-2027": "The web design trends for 2027 that matter for Canadian businesses, and the ones to skip.",
+  "brand-photography-toronto-cost": "What brand photography costs in Toronto, and what changes the price of a shoot.",
+  "corporate-video-production-toronto-cost": "What corporate video production costs in Toronto, from a short social cut to a brand film.",
+  "what-is-brand-strategy-and-what-does-it-cost": "What brand strategy is in plain terms, what you should receive, and what it costs.",
+  "brand-positioning-statement": "How to write a positioning statement that makes real choices, with an example.",
+  "brand-audit-checklist": "A checklist for auditing your brand before you change it.",
 };
 
 // The line for an article card: the configured line, otherwise the fallback (its SEO description).

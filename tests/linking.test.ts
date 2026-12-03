@@ -29,6 +29,14 @@ const ARTICLES = [
   "brand-guidelines-what-to-include",
   "branding-agency-pricing-toronto",
   "how-much-does-a-website-cost-in-canada",
+  "full-cost-of-rebranding-in-canada",
+  "website-or-brand-first",
+  "web-design-trends-2027",
+  "brand-photography-toronto-cost",
+  "corporate-video-production-toronto-cost",
+  "what-is-brand-strategy-and-what-does-it-cost",
+  "brand-positioning-statement",
+  "brand-audit-checklist",
 ];
 const posts = ARTICLES.map((slug) => ({ slug }));
 
@@ -43,10 +51,11 @@ test("every prefix in the map matches exactly one real article", () => {
 });
 
 test("each service page gets two or three related articles, in the configured order", () => {
-  assert.deepEqual(relatedThinking("brand-identity", posts).map((p) => p.slug), ["what-a-brand-identity-system-actually-includes-and-why-a-logo-is-not-enough", "brand-guidelines-what-to-include", "branding-agency-pricing-toronto"]);
-  assert.equal(relatedThinking("digital-design", posts)[0].slug, "how-much-does-a-website-cost-in-canada", "the website cost guide leads on Website Design");
-  assert.deepEqual(relatedThinking("visual-media", posts).map((p) => p.slug.slice(0, 20)), ["why-your-brand-looks", "ai-made-design-faste"]);
-  assert.deepEqual(relatedThinking("creative-strategy", posts).map((p) => p.slug.slice(0, 20)), ["5-signs-your-brand-i", "what-ai-can-and-cann"]);
+  // The brief's priorities (3 Dec 2026): the cost and decision guides for each service.
+  assert.deepEqual(relatedThinking("brand-identity", posts).map((p) => p.slug), ["how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown", "branding-agency-pricing-toronto", "full-cost-of-rebranding-in-canada"]);
+  assert.deepEqual(relatedThinking("digital-design", posts).map((p) => p.slug), ["how-much-does-a-website-cost-in-canada", "website-or-brand-first", "web-design-trends-2027"]);
+  assert.deepEqual(relatedThinking("visual-media", posts).map((p) => p.slug), ["brand-photography-toronto-cost", "corporate-video-production-toronto-cost"]);
+  assert.deepEqual(relatedThinking("creative-strategy", posts).map((p) => p.slug), ["what-is-brand-strategy-and-what-does-it-cost", "brand-positioning-statement", "brand-audit-checklist"]);
   for (const service of SERVICE_SLUGS) {
     const n = relatedThinking(service, posts).length;
     assert.ok(n >= 2 && n <= 3, `${service}: ${n}`);
@@ -65,8 +74,9 @@ test("discipline tags map to services, as stored or as display names; unknown ta
 });
 
 test("an article's services: Sanity first, then the slug prefix map, then brand identity", () => {
-  assert.deepEqual(servicesForArticle(ARTICLES[0]), ["visual-media", "digital-design"]);
-  assert.deepEqual(servicesForArticle(ARTICLES[4]), ["creative-strategy"]);
+  assert.deepEqual(servicesForArticle("brand-photography-toronto-cost"), ["visual-media"]);
+  assert.deepEqual(servicesForArticle("brand-audit-checklist"), ["creative-strategy"]);
+  assert.deepEqual(servicesForArticle(ARTICLES[0]), ["brand-identity"], "an article on no service page falls back to brand identity");
   assert.deepEqual(servicesForArticle(ARTICLES[0], ["creative-strategy", "strategy"]), ["creative-strategy"], "old service slugs in Sanity are ignored");
   assert.deepEqual(servicesForArticle("a-new-article"), ["brand-identity"]);
   for (const slug of ARTICLES) assert.ok(servicesForArticle(slug).length > 0, slug);
@@ -87,7 +97,7 @@ test("related work: chosen first, then matching disciplines, then newest; at mos
 
 test("descriptive link names keep the visible text first", () => {
   assert.equal(serviceLinkLabel("brand-identity", "Learn more"), "Learn more: Brand identity design and rebranding in Toronto");
-  assert.equal(serviceLinkLabel("digital-design", "Digital Design and Experience"), "Digital Design and Experience: Website design for brands in Toronto");
+  assert.equal(serviceLinkLabel("digital-design", "Digital Design and Experience"), "Digital Design and Experience: Website design and redesign in Toronto");
   assert.equal(serviceLinkLabel("unknown", "Learn more"), "Learn more");
 });
 
@@ -104,8 +114,8 @@ test("every related article has a one line summary in house style; new articles 
 
 test("/services: each Learn more link carries its topic as hidden text, and no aria-label", async () => {
   assert.equal(serviceLinkTopic("brand-identity"), " about brand identity design and rebranding in Toronto");
-  assert.equal(serviceLinkTopic("visual-media"), " about brand photography and video production in Toronto");
-  assert.equal(serviceLinkTopic("digital-design"), " about website design for brands in Toronto");
+  assert.equal(serviceLinkTopic("visual-media"), " about brand photography, headshots and video production in Toronto");
+  assert.equal(serviceLinkTopic("digital-design"), " about website design and redesign in Toronto");
   assert.equal(serviceLinkTopic("creative-strategy"), " about brand strategy and positioning in Toronto");
   assert.equal(serviceLinkTopic("unknown"), "");
   const { readFileSync } = await import("node:fs");

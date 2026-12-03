@@ -4,7 +4,21 @@ import type { Draft } from "./engine";
 import { MAX_NEEDS, SERVICE_IDS, type DeliveredId, type ServiceId } from "./types";
 
 // Where a visitor came from inside the site (?from=), recorded as attribution.entryPlacement.
-export const ENTRY_PLACEMENTS = ["services", "case_study", "brand_pulse", "contact", "home_band_chip", "home_band_button", "home_start"] as const;
+// service_<slug>: the "Plan your project" button on that service page (since 3 Dec 2026), so Airtable
+// shows which service page produces briefs; "services" stays for the /services overview.
+export const ENTRY_PLACEMENTS = [
+  "services",
+  "case_study",
+  "brand_pulse",
+  "contact",
+  "home_band_chip",
+  "home_band_button",
+  "home_start",
+  "service_brand_identity",
+  "service_digital_design",
+  "service_visual_media",
+  "service_creative_strategy",
+] as const;
 export type EntryPlacement = (typeof ENTRY_PLACEMENTS)[number];
 
 const first = (v: unknown): unknown => (Array.isArray(v) ? v[0] : v);
@@ -56,8 +70,10 @@ const SERVICE_FOR_SITE_SLUG: Record<string, ServiceId> = {
   "creative-strategy": "strategy",
 };
 
-export function startHref(from: EntryPlacement, service?: ServiceId | null): string {
-  return service ? `/start?service=${service}&from=${from}` : `/start?from=${from}`;
+// One service, or several in order (the planner reads up to three: parseService).
+export function startHref(from: EntryPlacement, service?: ServiceId | readonly ServiceId[] | null): string {
+  const list = service == null ? [] : typeof service === "string" ? [service] : [...service];
+  return list.length ? `/start?service=${list.join(",")}&from=${from}` : `/start?from=${from}`;
 }
 // The case study's first delivered type, or no preselection.
 export function serviceForCaseStudy(workDelivered: string[] | undefined): ServiceId | null {

@@ -6,6 +6,8 @@ import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import { DEFAULT_SHARE_IMAGE, WEBSITE_OG } from "@/lib/seo";
 import { AREA_SERVED, SERVICE_TERMS, orgRef } from "@/lib/schema";
 import { getAllProjectsGroupedByService } from "@/lib/sanity/projects";
+import { getServiceTestimonial } from "@/lib/sanity/testimonials";
+import { orderServiceProjects, servicePageCopy } from "@/data/service-pages";
 import { getArticleCards } from "@/lib/sanity/articles";
 import { articleLine, relatedThinking } from "@/lib/linking";
 import { jsonLd } from "@/lib/json-ld";
@@ -80,8 +82,13 @@ export default async function ServiceDetailPage({
   if (!service) return redirectOrNotFound(`/services/${slug}`, { notFoundIfUnreachable: true });
   const schema = serviceSchemaMap[slug];
   // Real case studies from Sanity that list this service. Empty if none, or if Sanity is unreachable.
-  const [grouped, articleCards] = await Promise.all([getAllProjectsGroupedByService(), getArticleCards()]);
-  const projects = grouped[slug] || [];
+  const [grouped, articleCards, testimonial] = await Promise.all([
+    getAllProjectsGroupedByService(),
+    getArticleCards(),
+    getServiceTestimonial(servicePageCopy(slug)?.testimonialId),
+  ]);
+  // The page's lead case studies first, then client work before explorations and Parallel projects.
+  const projects = orderServiceProjects(slug, grouped[slug] || []);
   // "Related thinking": two or three articles chosen by slug in src/lib/linking.ts.
   const articles = relatedThinking(slug, articleCards).map((a) => ({ ...a, line: articleLine(a.slug, a.line) }));
   return (
@@ -116,7 +123,7 @@ export default async function ServiceDetailPage({
           }}
         />
       )}
-      <ServiceDetail slug={slug} projects={projects} articles={articles} />
+      <ServiceDetail slug={slug} projects={projects} articles={articles} testimonial={testimonial} />
     </>
   );
 }

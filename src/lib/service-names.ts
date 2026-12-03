@@ -12,8 +12,8 @@ export const SERVICE_NAMES = {
 
 export const SERVICE_TOPICS: Record<ServiceNameSlug, string> = {
   "brand-identity": "Brand identity design and rebranding in Toronto",
-  "visual-media": "Brand photography and video production in Toronto",
-  "digital-design": "Website design for brands in Toronto",
+  "visual-media": "Brand photography, headshots and video production in Toronto",
+  "digital-design": "Website design and redesign in Toronto",
   "creative-strategy": "Brand strategy and positioning in Toronto",
 };
 
