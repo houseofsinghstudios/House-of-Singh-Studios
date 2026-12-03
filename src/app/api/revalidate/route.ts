@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
+import { indexNowForDocument } from "@/lib/indexnow";
 import { checkSignature, REVALIDATE_TARGETS, SIGNATURE_HEADER } from "@/lib/revalidate";
 import { parseJson, readBodyText } from "@/lib/request-body";
 
@@ -13,6 +14,9 @@ import { parseJson, readBodyText } from "@/lib/request-body";
 // five minutes old (checkSignature in src/lib/revalidate.ts). A valid delivery then waits three
 // seconds for Sanity's eventual consistency, as next-sanity's parseBody did, so the pages rebuild
 // with the new content. Logs carry the "[revalidate]" prefix and never the body.
+//
+// Once the site is refreshed, IndexNow is told about the published document's pages (src/lib/indexnow.ts)
+// in after(), which runs once the answer has been sent: it never delays or fails the webhook.
 //
 // Answers: 500 without the secret; 400 for a body that cannot be read or a signature header in the
 // wrong format; 401 for a missing, wrong or expired signature; 500 when the refresh itself fails, so
@@ -55,6 +59,15 @@ export async function POST(req: NextRequest): Promise<Response> {
     return Response.json({ message: "Could not refresh" }, { status: 500 });
   }
   console.log("[revalidate] site refreshed");
+  const documentId = req.headers.get("sanity-document-id");
+  if (documentId) {
+    const operation = req.headers.get("sanity-operation");
+    try {
+      after(() => indexNowForDocument(documentId, operation));
+    } catch {
+      // Outside a request (never on Vercel): no IndexNow, the refresh above already happened.
+    }
+  }
   return Response.json({ revalidated: true, now: Date.now() });
 }
 
