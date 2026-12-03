@@ -86,7 +86,14 @@ test("structure: a server section, the h2 sentence in the island, rows as h3 lin
   assert.doesNotMatch(island, /Client work first|explorations are marked/);
   assert.match(island, /<div className="hw-close">\s*<Link href=\{all\.href\} className="hw-all"/);
   const rows = code("src/components/work/index/WorkRows.tsx");
-  assert.match(rows, /const stripMax = home \? 3 : 6;/);
+  // Home rows: the name and the meta line, no strip; the home window: no frame code (Dec 2026).
+  assert.match(rows, /strip=\{!home\}/);
+  assert.match(rows, /\{strip && <Strip /);
+  assert.match(island, /codes=\{false\}/);
+  assert.doesNotMatch(island, /<WorkRows[^>]*armed=/, "no strip, so nothing in the rows waits for intent");
+  const homeCss = read("src/components/work/index/home-work.css");
+  assert.match(homeCss, /\.wi-index--home \.wi-row \{\s*padding: 20px 0;/);
+  assert.match(homeCss, /\.wi-index--home \.wi-meta \{\s*margin-top: 6px;/);
   assert.match(rows, /<p className="editorial-label wi-other">More from the studio<\/p>/);
   assert.match(rows, /<h3 className="wi-name" style=\{\{ viewTransitionName: `project-\$\{item\.slug\}` \}\}>/);
   assert.match(read("src/app/(site)/(home)/page.tsx"), /<SelectedWorkSection projects=\{indexProjects\} \/>/);

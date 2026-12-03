@@ -33,9 +33,11 @@ interface Props {
   // False until the visitor shows intent (the homepage): the frame stays empty, so nothing here
   // loads alongside the hero image. /work shows its first image at once.
   armed?: boolean;
+  // The frame code and counter ("04B", "02 / 03"): /work only; the homepage caption starts at the name.
+  codes?: boolean;
 }
 
-export default function WorkWindow({ item, image, step, cycling, onCycleEnd, windowRef, armed = true }: Props) {
+export default function WorkWindow({ item, image, step, cycling, onCycleEnd, windowRef, armed = true, codes = true }: Props) {
   const shown = item?.images[image] ?? item?.images[0];
   const total = item?.images.length ?? 0;
   return (
@@ -58,10 +60,12 @@ export default function WorkWindow({ item, image, step, cycling, onCycleEnd, win
       </div>
       {item && (
         <div className="wi-caption">
-          <p className="wi-caption-codes">
-            <span>{frameCode(item.number, shown ? item.images.indexOf(shown) : 0)}</span>
-            {total > 1 && <span>{`${String(image + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}</span>}
-          </p>
+          {codes && (
+            <p className="wi-caption-codes">
+              <span>{frameCode(item.number, shown ? item.images.indexOf(shown) : 0)}</span>
+              {total > 1 && <span>{`${String(image + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}</span>}
+            </p>
+          )}
           <p className="wi-caption-name">
             {item.title} <span className="editorial-label">{item.kind}</span>
           </p>

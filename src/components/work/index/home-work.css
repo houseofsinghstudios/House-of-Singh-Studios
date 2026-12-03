@@ -35,6 +35,17 @@
 .wi-index--home .wi-name {
   font-size: 44px;
 }
+/* Home rows are the name and the meta line only (no strip): 20px above and below, 6px between them.
+   The number keeps its place against the name's first line (10px below the row's padding). */
+.wi-index--home .wi-row {
+  padding: 20px 0;
+}
+.wi-index--home .wi-num {
+  top: 30px;
+}
+.wi-index--home .wi-meta {
+  margin-top: 6px;
+}
 
 /* The closing row, across the grid under the list: a hairline above and the way to /work on the right. */
 .hw-close {

@@ -28,7 +28,7 @@ import type { WorkItem } from "./types";
 import "./work-index.css";
 import "./home-work.css";
 
-// The window's and the strips' images wait for intent, so nothing here loads with the hero image (the
+// The window's images wait for intent (the home rows have no strip), so nothing here loads with the hero image (the
 // LCP): a pointer or keyboard focus in the section, or the window itself scrolling into view once the
 // page has finished loading.
 function useFirstIntent(windowRef: React.RefObject<HTMLDivElement | null>) {
@@ -95,8 +95,8 @@ export default function HomeWorkIndex({ items, orders, label, headingId }: Props
         {statusText(choice, matches.length, rest.length)}
       </p>
       <div className="wi-index wi-index--home">
-        <WorkRows home matches={matches} rest={rest} hasChoice={Boolean(sector)} question={invitationQuestion(choice)} listRef={listRef} armed={armed} {...rowHandlers} />
-        <WorkWindow item={win.item} image={win.image} step={win.step} cycling={win.cycling} onCycleEnd={win.next} windowRef={windowRef} armed={armed} />
+        <WorkRows home matches={matches} rest={rest} hasChoice={Boolean(sector)} question={invitationQuestion(choice)} listRef={listRef} {...rowHandlers} />
+        <WorkWindow item={win.item} image={win.image} step={win.step} cycling={win.cycling} onCycleEnd={win.next} windowRef={windowRef} armed={armed} codes={false} />
       </div>
       {/* The closing row, across the grid under the list: the choice carries forward to /work?for=. */}
       <div className="hw-close">
