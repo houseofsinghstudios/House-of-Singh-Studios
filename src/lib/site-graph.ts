@@ -2,6 +2,7 @@
 // Other nodes reference them by @id. The founder's and the parent brand's @ids are shared with
 // houseofsingh.com, the founder's own site, which owns those entities; this site describes the
 // same person and brand.
+import { STUDIO_PROOF_LINE } from "@/lib/constants/studio-proof";
 import { STUDIO_EMAIL } from "@/lib/constants/contact";
 import { FOUNDER_PROFILES, STUDIO_PROFILES, profileUrls } from "@/lib/constants/profiles";
 import { AREA_SERVED, ORG_ID, PARENT_ORG_ID, PERSON_ID, orgRef, personRef } from "@/lib/schema";
@@ -35,7 +36,7 @@ export function siteGraph({ founderImage }: { founderImage?: string } = {}) {
         logo: "https://studios.houseofsingh.com/hos-studios-logo.svg",
         image: "https://studios.houseofsingh.com/share-image.png",
         description:
-          "Brand identity and design studio in Toronto. We change how businesses are seen, chosen and valued through strategy, identity, digital design and visual media, led by creative direction, with AI built into how the studio works.",
+          `Brand identity and design studio in Toronto, with ${STUDIO_PROOF_LINE}. We change how businesses are seen, chosen and valued through strategy, identity, digital design and visual media, led by creative direction, with AI built into how the studio works.`,
         email: STUDIO_EMAIL,
         address: {
           "@type": "PostalAddress",

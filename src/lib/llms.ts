@@ -2,6 +2,7 @@
 // one paragraph summary, then sections of links with one line each). Every line uses the page's own
 // meta description, from the same data the pages use. Pure, so it is tested without Sanity; the
 // Sanity read is passed in (src/lib/sanity/articles.ts).
+import { STUDIO_PROOF_LINE } from "@/lib/constants/studio-proof";
 import { services } from "@/data/services";
 import { readSanity, type SanityEnv } from "@/lib/sanity/resilience";
 import { PAGE as PLANNER } from "@/lib/project-planner/content";
@@ -70,7 +71,7 @@ export function buildLlmsTxt(articles: LlmsArticle[]): string {
   return [
     "# House of Singh Studios",
     "",
-    "> House of Singh Studios is a Toronto design studio for brand identity, websites, photography and video, and brand strategy. It serves businesses across the GTA and Canada.",
+    `> House of Singh Studios is a Toronto design studio for brand identity, websites, photography and video, and brand strategy, with ${STUDIO_PROOF_LINE}. It serves businesses across the GTA and Canada.`,
     "",
     "## Who is who",
     "",
