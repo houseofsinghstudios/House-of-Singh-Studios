@@ -5,9 +5,12 @@ import { programmePage } from "@/lib/initiatives/pages";
 import { getInitiatives } from "@/lib/sanity/initiatives";
 import { STATIC_PAGES, latestUpdatedAt, staticLastmod } from "@/lib/sitemap-dates";
 
-// Rebuilt hourly, and at once when Sanity publishes (src/app/api/revalidate), so a newly published
-// project or article appears without a redeploy.
-export const revalidate = 3600;
+// Rebuilt every five minutes, and at once when Sanity publishes (src/app/api/revalidate), so a newly
+// published project or article appears without a redeploy.
+export const revalidate = 300;
+// Static, refreshed by the revalidate above, and its Sanity read never cached (see below): with
+// force-static, a fetch with revalidate 0 is fetched fresh and does not turn the route dynamic.
+export const dynamic = "force-static";
 
 const baseUrl = "https://studios.houseofsingh.com";
 
@@ -61,12 +64,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (programmePage(i.slug, initiatives)) add(`/initiatives/${i.slug}`, staticLastmod(`/initiatives/${i.slug}`));
   });
 
-  // If Sanity is unreachable the sitemap still serves the pages above, and retries next hour.
+  // If Sanity is unreachable the sitemap still serves the pages above, and retries at the next rebuild.
+  // Never from Next's fetch cache (revalidate 0), so each rebuild reads what Sanity's CDN has now. With
+  // { next: { revalidate } } the answer sat in Vercel's data cache: on 3 Dec 2026 the sitemap still
+  // listed the 36 posts of the 28 Nov deployment while Sanity had 41 (tests/sitemap-posts.test.ts).
   try {
     const { caseStudies, posts } = await client.fetch<{ caseStudies: SitemapDoc[]; posts: SitemapDoc[] }>(
       sitemapQuery,
       {},
-      { next: { revalidate } }
+      { next: { revalidate: 0 } }
     );
     (caseStudies || []).forEach((doc) => add(`/work/${doc.slug}`, doc._updatedAt));
     add("/insights", latestUpdatedAt(posts || []) ?? staticLastmod("/insights"));

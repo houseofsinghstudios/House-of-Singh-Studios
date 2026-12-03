@@ -483,7 +483,7 @@ Live domain: https://studios.houseofsingh.com (canonical everywhere). Hosting: V
 | /about, /careers, /initiatives, /initiatives/[slug] (parallel, commons) | ISR 60 s |
 | /ai, /partners, /privacy, /terms | Static, refreshed daily (the founder portrait in every page's structured data is read daily) |
 | /start, /brand-pulse, /contact | Rendered on every request (they read query parameters) |
-| /sitemap.xml, /llms.txt | Refreshed hourly, and at once when Sanity publishes (/api/revalidate) |
+| /sitemap.xml, /llms.txt | Static, refreshed every five minutes (dynamic force-static, revalidate 300), and at once when Sanity publishes (/api/revalidate). Their Sanity reads use revalidate 0, so they never sit in Next's fetch cache (Vercel's data cache): until 3 Dec 2026 the sitemap kept serving the posts of the 28 Nov deployment. Guard: tests/sitemap-posts.test.ts |
 | /robots.txt, og and share images | Static |
 | Any address no route matches | The root not-found (/_not-found), built ahead, status 404, drawn on the server inside the site shell |
 | /initiatives/[slug]/share-image | Rendered on request; redirects to /share-image.png when there is no logo |
