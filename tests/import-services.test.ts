@@ -228,7 +228,7 @@ test("questions: optional; written to Sanity only when the code has them, and co
   delete without.faqs;
   assert.equal(withFaqs.slug, "brand-identity");
   const doc = toServiceDocument(withFaqs, 1);
-  assert.equal(doc.faqs.length, 6);
+  assert.equal(doc.faqs.length, 10);
   assert.deepEqual(doc.faqs[0], { _type: "serviceFaq", _key: "faq-01", ...withFaqs.faqs![0] });
   assert.ok(!("faqs" in toServiceDocument(without, 2)), "no faqs field at all without questions");
   assert.deepEqual(fromServiceDocument(toServiceDocument(without, 2)), without);
@@ -240,5 +240,5 @@ test("questions: optional; written to Sanity only when the code has them, and co
   assert.equal(compareService(withFaqs, edited, 1).filter((d) => d.startsWith("faqs[4].answer")).length, 1);
   assert.match(checkShape({ ...without, faqs: [{ question: "Q?" }] } as unknown as ServiceData).join(), /faqs\[0\] is missing answer/);
   assert.equal(Object.fromEntries(describeService(without)).faqs, "none");
-  assert.equal(Object.fromEntries(describeService(withFaqs)).faqs, "6");
+  assert.equal(Object.fromEntries(describeService(withFaqs)).faqs, "10");
 });

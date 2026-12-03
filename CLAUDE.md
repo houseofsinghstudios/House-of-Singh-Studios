@@ -309,15 +309,19 @@ As built (src/app/(site)/services/page.tsx, ServiceBlocks.tsx):
 - No "Services Unpacked" grid: never built.
 
 ### Service Detail (/services/[slug])
-As built (src/components/services/ServiceDetail.tsx; copy from src/data/services.ts):
-- Hero, padding only (no fixed height): the back link to /services, "(Services)", the h1 (the page topic in the small label style, protected H1 swap), the h2 hero line, the description. No view transition name (the unpaired service-<slug> name was removed on 23 Nov 2026).
+As built (src/components/services/ServiceDetail.tsx; copy from src/data/services.ts, and the Phase 1 additions from src/data/service-pages.ts, HoS Service Pages Fix Brief v2, approved 3 Dec 2026; guard tests/service-pages.test.ts):
+- Titles: "Brand Identity Design Toronto", "Website Design Toronto", "Video & Photo Production Toronto", "Brand Strategy Consultant Toronto", each with " | House of Singh Studios". H1s for Website Design ("Website design and redesign in Toronto") and Photography and Video ("Brand photography, headshots and video production in Toronto").
+- Hero, padding only (no fixed height): the back link to /services, "(Services)", the h1 (the page topic in the small label style, protected H1 swap), the h2 hero line, the opening paragraph (who the studio is, what it makes and the proof, in the description's style), the description. No view transition name (the unpaired service-<slug> name was removed on 23 Nov 2026).
+- The proof strip under the hero: four short statements in the /partners at a glance row (ServiceProofStrip; two by two on phones). The numbers come from one constant, STUDIO_PROOF_LINE in src/lib/constants/studio-proof.ts ("110+ brand projects across 15 industries"), shared with llms.txt and the Organization description.
 - (01) What you get: the deliverables as one column of rows (ServiceDeliverableRow), beside a spacer.
 - (02) Why it matters: the impact heading and text, on Silver Mist.
+- The added sections (ServicePageSections, in the Why it matters layout with a hairline above, unnumbered labels): Logo design and Rebranding (brand identity); Website redesign and "Accessible websites for Ontario businesses" (digital design); Headshots, Product photography and Video (photography and video); What you receive (brand strategy, a list and a Brand Pulse line).
+- "(In their words)": one client quote per page from Sanity, chosen by testimonial id in src/data/service-pages.ts (owner approved, permission confirmed): Yanina on brand identity, Lovejot on digital design, Keval on brand strategy, none on photography and video. The full quote with name and role only; no Review or AggregateRating schema (ServiceTestimonial, getServiceTestimonial).
 - "Is this for you?" (the qualifier), unnumbered.
-- (04) Across the GTA (ServiceLocalSection), then Related thinking (articles; protected module).
+- (04) Across the GTA (ServiceLocalSection): "We often work with..." the kinds of business, then the areas served (Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham); no "most of our" claims and no city paired with a client. Then Related thinking (articles; protected module; up to three in the brief's priority order, RELATED_THINKING in src/lib/linking.ts).
 - (05) How we do it: the process as the services accordion (ServiceDetailAccordion, protected).
-- (06) Related work (ProjectCardRow), when there is any; then Questions, (07) or (06), with the FAQPage JSON-LD (protected).
-- The Next link, then the dark call to action: the service's own heading, Book a discovery call, and "Plan your project" to /start?service=<id> (owner decision, 23 Nov 2026).
+- (06) Related work (ProjectCardRow), when there is any, ordered by orderServiceProjects: the page's lead case studies first (Christmas Carnival and Tairn and Co. on digital design, Bruno Bakehouse on brand strategy), then client and Commons work; then Questions, (07) or (06), with the FAQPage JSON-LD (protected). The added questions close each page's list, so the FAQPage data carries them.
+- The Next link, then the dark call to action: the service's own heading, Book a discovery call, and "Plan your project" to /start with the page's planner services chosen and its own placement (startHref): ?service=identity, website, photo,video or strategy, and from=service_brand_identity, service_digital_design, service_visual_media or service_creative_strategy, which parsePlacement accepts and the brief records as attribution.entryPlacement.
 
 ### Case Study (/work/[slug])
 As built (src/components/casestudy/CaseStudyTemplate.tsx; data from Sanity):
@@ -581,7 +585,7 @@ document `_.schemas.hos-studios` in the production dataset), which tools such as
 Actions and Canvas validate against. It hosts nothing and changes no content. The embedded Studio never updates
 that copy itself, so .github/workflows/sanity-schema-deploy.yml runs `npx sanity schema deploy --workspace
 hos-studios` on every push to main that changes sanity/, sanity.config.ts or a file under src/ that they import,
-directly or through their imports (twelve today, listed in the workflow; tests/sanity-schema-deploy.test.ts walks
+directly or through their imports (fourteen today, listed in the workflow; tests/sanity-schema-deploy.test.ts walks
 the imports and fails when one is missing from the trigger), and by hand from the Actions tab. A second step then
 runs that one exception, `sanity deploy --external --url https://studios.houseofsingh.com/studio --schema-required`: Sanity's tools
 validate against the registered Studio (user application h8sx77qg2395sepru27oouhh, urlType external), whose schema

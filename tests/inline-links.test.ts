@@ -39,10 +39,10 @@ test("brackets without a path or web address stay as text", () => {
   }
 });
 
-test("Brand Identity answers: 13 links, the call link from the shared constant, every path a site page", () => {
+test("Brand Identity answers: 16 links, the call link from the shared constant, every path a site page", () => {
   const faqs = services.find((s) => s.slug === "brand-identity")!.faqs!;
   const links = faqs.flatMap((f) => parseInlineLinks(f.answer).filter((p) => p.href));
-  assert.equal(links.length, 13);
+  assert.equal(links.length, 16);
   assert.deepEqual(links.filter((l) => isExternal(l.href!)).map((l) => l.href), [DISCOVERY_CALL_URL]);
   for (const l of links) if (!isExternal(l.href!)) assert.match(l.href!, /^\/(insights|work|start|contact|services|brand-pulse)(\/[a-z0-9-]+)?$/, l.href);
 });
@@ -68,11 +68,11 @@ test("question marks inside an answer are ordinary text, beside links", () => {
   assert.equal(plainText(text), "Ask: Who will design my site? Who writes the content? See our work?");
 });
 
-test("Website Design answers: 12 links, both calls from the shared constant, every path a site page", () => {
+test("Website Design answers: 13 links, both calls from the shared constant, every path a site page", () => {
   const faqs = services.find((s) => s.slug === "digital-design")!.faqs!;
-  assert.equal(faqs.length, 6);
+  assert.equal(faqs.length, 9);
   const links = faqs.flatMap((f) => parseInlineLinks(f.answer).filter((p) => p.href));
-  assert.equal(links.length, 12);
+  assert.equal(links.length, 13);
   assert.deepEqual(links.filter((l) => isExternal(l.href!)).map((l) => l.href), [DISCOVERY_CALL_URL, DISCOVERY_CALL_URL]);
   for (const l of links) if (!isExternal(l.href!)) assert.match(l.href!, /^\/(insights|work|start|contact|services|brand-pulse)(\/[a-z0-9-]+)?$/, l.href);
   const five = plainText(faqs[4].answer);
@@ -82,7 +82,7 @@ test("Website Design answers: 12 links, both calls from the shared constant, eve
 
 test("Photography and Video answers: 9 links, both calls from the shared constant; a mid answer question mark and a semicolon survive", () => {
   const faqs = services.find((s) => s.slug === "visual-media")!.faqs!;
-  assert.equal(faqs.length, 5);
+  assert.equal(faqs.length, 7);
   const links = faqs.flatMap((f) => parseInlineLinks(f.answer).filter((p) => p.href));
   assert.equal(links.length, 9);
   assert.deepEqual(links.filter((l) => isExternal(l.href!)).map((l) => l.href), [DISCOVERY_CALL_URL, DISCOVERY_CALL_URL]);
@@ -92,11 +92,11 @@ test("Photography and Video answers: 9 links, both calls from the shared constan
   assert.ok(plainText(faqs[3].answer).endsWith("Questions about a specific use? Ask us directly."));
 });
 
-test("Brand Strategy answers: 9 links, the call from the shared constant, every path a site page", () => {
+test("Brand Strategy answers: 10 links, the call from the shared constant, every path a site page", () => {
   const faqs = services.find((s) => s.slug === "creative-strategy")!.faqs!;
-  assert.equal(faqs.length, 5);
+  assert.equal(faqs.length, 7);
   const links = faqs.flatMap((f) => parseInlineLinks(f.answer).filter((p) => p.href));
-  assert.equal(links.length, 9);
+  assert.equal(links.length, 10);
   assert.deepEqual(links.filter((l) => isExternal(l.href!)).map((l) => l.href), [DISCOVERY_CALL_URL]);
   for (const l of links) if (!isExternal(l.href!)) assert.match(l.href!, /^\/(insights|work|start|contact|services|brand-pulse)(\/[a-z0-9-]+)?$/, l.href);
   assert.ok(plainText(faqs[1].answer).includes("from your website to your pricing"), "pricing here is the client's own");

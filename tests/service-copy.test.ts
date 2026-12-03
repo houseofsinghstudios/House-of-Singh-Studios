@@ -45,7 +45,7 @@ test("price only where it is asked: a dollar figure only in answers to cost ques
   // Market figures only (decided 20 Nov 2026): the video answer gives the market in words, since its only
   // figure was the studio's own starting price.
   assert.ok(asked.length >= 3, "the cost questions still answer with market figures");
-  const branding = services.find((s) => s.slug === "brand-identity")!.faqs!.find((f) => f.question === "How much does branding cost in Canada?")!;
+  const branding = services.find((s) => s.slug === "brand-identity")!.faqs!.find((f) => f.question === "How much does brand identity design cost in Toronto?")!;
   assert.doesNotMatch(plainText(branding.answer), /projects start from/i, "no studio starting price");
   assert.ok(plainText(branding.answer).includes("Plan your project in two minutes with the Project Planner. We come to the call prepared."));
 });
@@ -61,7 +61,10 @@ test("every title and h1 names Toronto; titles carry the studio name once", () =
     // The studio name once: "House of Singh Studios", or "House of Singh" where the title is long.
     assert.equal(s.seoTitle.split("House of Singh").length, 2, s.slug);
     assert.equal(s.localSection.rows.length, 3, s.slug);
-    assert.ok(s.localSection.intro.startsWith("House of Singh Studios works from Toronto and Mississauga"), s.slug);
+    // Who we often work with and the areas served (3 Dec 2026): no "most of our" claims, no city paired with a client.
+    assert.ok(s.localSection.intro.startsWith("We often work with"), s.slug);
+    assert.doesNotMatch(s.localSection.intro, /most of our/i, s.slug);
+    assert.match(s.localSection.intro, /Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham/, s.slug);
   }
 });
 

@@ -79,19 +79,20 @@ test("S-02: a part not yet shown is inert", () => {
   assert.match(view, /export function staged\(shown: boolean\) \{\s*return \{ "data-shown": shown \? "true" : "false", inert: !shown \} as const;\s*\}/);
 });
 
-test("the services titles: exact and 59 characters", () => {
+test("the services titles: exact, and within 60 characters", () => {
   const page = read("src/app/(site)/services/page.tsx");
   const overview = "Branding & Design Services Toronto | House of Singh Studios";
   assert.equal(overview.length, 59);
   assert.ok(page.includes(`title: { absolute: '${overview}' }`), "the page title");
   assert.ok(page.includes(`title: '${overview}',`), "the openGraph title");
   const identity = services.find((s) => s.slug === "brand-identity")!.seoTitle;
-  assert.equal(identity, "Branding & Brand Identity, Toronto | House of Singh Studios");
-  assert.equal(identity.length, 59);
+  // Service pages Phase 1 (3 Dec 2026): the search term first.
+  assert.equal(identity, "Brand Identity Design Toronto | House of Singh Studios");
+  assert.ok(identity.length <= 60);
 });
 
 test("every service title ends with the studio's full name and fits in 60 characters (S-17)", () => {
-  assert.equal(services.find((s) => s.slug === "visual-media")!.seoTitle, "Photo & Video Production Toronto | House of Singh Studios");
+  assert.equal(services.find((s) => s.slug === "visual-media")!.seoTitle, "Video & Photo Production Toronto | House of Singh Studios");
   for (const s of services) {
     assert.ok(s.seoTitle.endsWith(" | House of Singh Studios"), s.slug);
     assert.ok(s.seoTitle.length <= 60, `${s.slug}: ${s.seoTitle.length}`);

@@ -13,7 +13,13 @@ import type { ArticleCard } from "@/lib/sanity/articles";
 import NextPageLink from "@/components/layout/NextPageLink";
 import type { ServiceProject } from "@/lib/sanity/projects";
 import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
-import { serviceForSiteSlug, startHref } from "@/lib/project-planner/start-links";
+import { startHref, type EntryPlacement } from "@/lib/project-planner/start-links";
+import type { ServiceId } from "@/lib/project-planner/types";
+import { servicePageCopy } from "@/data/service-pages";
+import type { ServiceTestimonialDoc } from "@/lib/sanity/testimonials";
+import ServiceProofStrip from "./ServiceProofStrip";
+import ServicePageSections from "./ServicePageSections";
+import ServiceTestimonial from "./ServiceTestimonial";
 import "./service-detail.css";
 
 const CLIENT_QUALIFIER: Record<string, string> = {
@@ -31,16 +37,22 @@ export default function ServiceDetail({
   slug,
   projects,
   articles = [],
+  testimonial = null,
 }: {
   slug: string;
   // Two or three articles for "Related thinking", chosen in src/lib/linking.ts.
   articles?: ArticleCard[];
   // Sanity case studies that list this service. The section is hidden when there are none.
   projects: ServiceProject[];
+  // The approved client quote for this page (src/data/service-pages.ts), or none.
+  testimonial?: ServiceTestimonialDoc | null;
 }) {
   const service = getServiceBySlug(slug);
-  // The planner service to preselect. Visual Media spans photo and video, so it opens with none.
-  const planService = slug === "visual-media" ? null : serviceForSiteSlug(slug);
+  // Phase 1 copy: the opening paragraph, proof strip, added sections and where the planner opens.
+  const copy = servicePageCopy(slug);
+  // "Plan your project": the planner with this page's services chosen and its own placement (both
+  // checked against the planner in tests/service-pages.test.ts).
+  const planHref = copy ? startHref(copy.plan.from as EntryPlacement, copy.plan.services as ServiceId[]) : startHref("services");
 
   if (!service) return null;
 
@@ -70,10 +82,18 @@ export default function ServiceDetail({
         >
           {service.headline}
         </h2>
+        {/* The page's answer first: the opening paragraph is the first body text under the hero line. */}
+        {copy && (
+          <p className="svcd-hero-body css-reveal" style={{ transitionDelay: "160ms" }}>
+            {copy.opening}
+          </p>
+        )}
         <p className="svcd-hero-body css-reveal" style={{ transitionDelay: "200ms" }}>
           {service.description}
         </p>
       </section>
+
+      {copy && <ServiceProofStrip items={copy.proof} />}
 
       {/* ═══ (01) WHAT YOU GET — Deliverables ═══ */}
       <section
@@ -123,6 +143,9 @@ export default function ServiceDetail({
           </div>
         </div>
       </section>
+
+      {copy && <ServicePageSections sections={copy.sections} />}
+      <ServiceTestimonial testimonial={testimonial} />
 
       {/* ═══ (03) WHO THIS IS FOR — Client Qualifier ═══ */}
       <section
@@ -202,7 +225,7 @@ export default function ServiceDetail({
             <Button href={DISCOVERY_CALL_URL} variant="primary-inverted" data-cursor="link" target="_blank" rel="noopener noreferrer">
               Book a discovery call
             </Button>
-            <Button href={startHref("services", planService)} variant="secondary-inverted" data-cursor="link">
+            <Button href={planHref} variant="secondary-inverted" data-cursor="link">
               Plan your project
             </Button>
           </div>
