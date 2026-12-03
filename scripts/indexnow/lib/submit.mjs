@@ -1,4 +1,5 @@
-// IndexNow submission, shared by `npm run indexnow` and the two imports.
+// IndexNow submission, shared by `npm run indexnow`, the two imports and the site itself (the Sanity
+// webhook and the daily cron, src/lib/indexnow.ts, which pass the key from INDEXNOW_KEY).
 // Nothing here throws on a failed submission: callers get a result and decide what to print.
 
 import { BATCH_SIZE, ENDPOINT, HOST, KEY, KEY_LOCATION } from "../config.mjs";
@@ -34,19 +35,26 @@ export function checkUrls(urls) {
   return { ok: [...new Set(ok)], rejected };
 }
 
-// One payload per batch of up to BATCH_SIZE URLs.
-export function buildPayloads(urls) {
+// One payload per batch of up to BATCH_SIZE URLs. The key defaults to the one in config.mjs; the key
+// file is always https://HOST/<key>.txt.
+export function buildPayloads(urls, { key = KEY } = {}) {
+  const keyLocation = key === KEY ? KEY_LOCATION : `https://${HOST}/${key}.txt`;
   const payloads = [];
   for (let i = 0; i < urls.length; i += BATCH_SIZE) {
-    payloads.push({ host: HOST, key: KEY, keyLocation: KEY_LOCATION, urlList: urls.slice(i, i + BATCH_SIZE) });
+    payloads.push({ host: HOST, key, keyLocation, urlList: urls.slice(i, i + BATCH_SIZE) });
   }
   return payloads;
 }
 
 // Sends each batch once. Returns [{ count, status, ok, message }]. A network error becomes status 0.
-export async function submitUrls(urls, { endpoint = ENDPOINT, fetchImpl = globalThis.fetch } = {}) {
+/**
+ * @param {string[]} urls
+ * @param {{ endpoint?: string, fetchImpl?: typeof fetch, key?: string }} [options]
+ * @returns {Promise<{ count: number, status: number, ok: boolean, message: string }[]>}
+ */
+export async function submitUrls(urls, { endpoint = ENDPOINT, fetchImpl = globalThis.fetch, key } = {}) {
   const results = [];
-  for (const payload of buildPayloads(urls)) {
+  for (const payload of buildPayloads(urls, { key })) {
     try {
       const res = await fetchImpl(endpoint, {
         method: "POST",
