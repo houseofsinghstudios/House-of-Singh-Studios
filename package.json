@@ -46,7 +46,9 @@
   "//": [
     "overrides: @oclif/core asks for minimatch ^10 and typeid-js for uuid ^10, but every 10.x of both is under a moderate advisory (minimatch GHSA-g3hv-75wg-m249, fixed in 11.0.1; uuid GHSA-w5hq-g745-h8pq, fixed in 11.1.1).",
     "These two overrides force the patched majors outside the declared ranges (22 Nov 2026). Both packages run only inside Sanity's command line tools, never on the website.",
-    "Remove both once Sanity accepts these versions (an @oclif/core 5 and a typeid-js on uuid 11, or Sanity 6; see chore/sanity-6)."
+    "Remove both once Sanity accepts these versions (an @oclif/core 5 and a typeid-js on uuid 11, or Sanity 6; see chore/sanity-6).",
+    "tar (3 Dec 2026): tar 7.5.24 is the newest 7.x; the remaining tar and skills high alerts are fixed only in tar 8 (8.0.2), a new API that breaks sanity dataset export (our content backup) and sanity init --template, so there is no tar 8 override.",
+    "They clear with the Sanity 6 upgrade (planned January), whose CLI asks for tar 8; skills (still on tar ^7) may then need an override to tar 8. Everything on tar runs only in Sanity's command line tools, never on the website."
   ],
   "overrides": {
     "@vercel/frameworks": {
