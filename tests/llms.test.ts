@@ -17,7 +17,7 @@ const txt = buildLlmsTxt(ARTICLES);
 test("llms.txt format: title, one paragraph summary, then the sections in order", () => {
   const lines = txt.split("\n");
   assert.equal(lines[0], "# House of Singh Studios");
-  assert.match(lines[2], /^> House of Singh Studios is a Toronto design studio for brand identity, websites, photography and video, and brand strategy, with 110\+ brand projects across 15 industries\. It serves businesses across the GTA and Canada\.$/);
+  assert.match(lines[2], /^> House of Singh Studios is a Toronto design studio for brand identity, websites, photography and video, and brand strategy, with 110\+ brand projects across 15 industries\. It serves businesses across the GTA, Canada and the United States\.$/);
   assert.deepEqual(lines.filter((l) => l.startsWith("## ")), ["## Who is who", "## Services", "## Tools", "## Work", "## Insights", "## Studio"]);
   for (const l of lines.filter((l) => l.startsWith("- "))) assert.match(l, /^- \[[^\]]+\]\(https:\/\/studios\.houseofsingh\.com\/[a-z0-9/-]*\): \S/, l);
 });

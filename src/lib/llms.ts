@@ -71,7 +71,7 @@ export function buildLlmsTxt(articles: LlmsArticle[]): string {
   return [
     "# House of Singh Studios",
     "",
-    `> House of Singh Studios is a Toronto design studio for brand identity, websites, photography and video, and brand strategy, with ${STUDIO_PROOF_LINE}. It serves businesses across the GTA and Canada.`,
+    `> House of Singh Studios is a Toronto design studio for brand identity, websites, photography and video, and brand strategy, with ${STUDIO_PROOF_LINE}. It serves businesses across the GTA, Canada and the United States.`,
     "",
     "## Who is who",
     "",

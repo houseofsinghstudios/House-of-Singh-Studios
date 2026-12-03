@@ -123,7 +123,7 @@ export const services: ServiceData[] = [
     },
     localSection: {
       heading: "Who we work with across the GTA",
-      intro: "We often work with local businesses moving upmarket, family businesses handing over to a new generation, and founders turning a name and a logo into a real brand. We work across Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, in person or on a call, and with clients across Canada and the United States.",
+      intro: "Our identity work is built for local businesses moving upmarket, family businesses handing over to a new generation, and founders turning a name and a logo into a real brand. We work across Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, in person or on a call, and with clients across Canada and the United States.",
       rows: [
         { name: "Outgrown the brand it started with", description: "A business that has grown past the identity it launched with, and is losing credibility to competitors who look sharper." },
         { name: "Preparing to launch", description: "A founder who wants to start with a brand that looks established on day one." },
@@ -250,7 +250,7 @@ export const services: ServiceData[] = [
     },
     localSection: {
       heading: "Who we work with across the GTA",
-      intro: "We often work with restaurants and food producers, retailers and product brands, and professional firms that need their whole team photographed in one visit. We shoot on location across Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, and work with clients across Canada.",
+      intro: "Our photography and video work is built for restaurants and food producers, retailers and product brands, and teams that need everyone photographed in one visit. We shoot on location across Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, and work with clients across Canada.",
       rows: [
         { name: "Content that looks different everywhere", description: "Photography and video made ad hoc, with no thread connecting them to the brand." },
         { name: "A launch that needs real imagery", description: "Products, spaces or people that stock photography cannot represent." },
@@ -381,7 +381,7 @@ export const services: ServiceData[] = [
     },
     localSection: {
       heading: "Who we work with across the GTA",
-      intro: "We often work with clinics and health practices, professional firms, hospitality businesses and independent retailers whose website is their front desk. We work across Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, in person or on a call, and with clients across Canada.",
+      intro: "Our website work is built for businesses whose website is their front desk: clinics and health practices, professional firms, hospitality businesses and independent retailers. We work across Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, in person or on a call, and with clients across Canada and the United States.",
       rows: [
         { name: "A website that no longer sells", description: "The business has moved on, the site has not, and enquiries show it." },
         { name: "A new brand that needs a home", description: "An identity is ready and the website has to carry it with the same care." },
@@ -512,7 +512,7 @@ export const services: ServiceData[] = [
     },
     localSection: {
       heading: "Who we work with across the GTA",
-      intro: "We often work with owner led businesses at a turning point: firms moving to larger clients, family businesses preparing for a new generation, and companies entering a new market. Workshops run at your office anywhere in Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, or on a call with your leadership team.",
+      intro: "Our strategy work is built for owner led businesses at a turning point: firms moving to larger clients, family businesses preparing for a new generation, and companies entering a new market. Workshops run at your office anywhere in Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham, or on a call with your leadership team, and we work with clients across Canada and the United States.",
       rows: [
         { name: "Decisions without a playbook", description: "A team making brand choices by instinct, with a different result each time." },
         { name: "Growth that outpaced the brand", description: "A business whose positioning no longer matches what it sells or who it serves." },

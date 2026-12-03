@@ -61,8 +61,10 @@ test("every title and h1 names Toronto; titles carry the studio name once", () =
     // The studio name once: "House of Singh Studios", or "House of Singh" where the title is long.
     assert.equal(s.seoTitle.split("House of Singh").length, 2, s.slug);
     assert.equal(s.localSection.rows.length, 3, s.slug);
-    // Who we often work with and the areas served (3 Dec 2026): no "most of our" claims, no city paired with a client.
-    assert.ok(s.localSection.intro.startsWith("We often work with"), s.slug);
+    // Who the work is built for, then the areas served (owner decision, 3 Dec 2026): never past clients
+    // ("We often work with", "most of our"), and no city paired with a client.
+    assert.match(s.localSection.intro, /^Our [a-z ]+ work is built for /, s.slug);
+    assert.doesNotMatch(s.localSection.intro, /often work with/i, s.slug);
     assert.doesNotMatch(s.localSection.intro, /most of our/i, s.slug);
     assert.match(s.localSection.intro, /Toronto, Mississauga, Brampton, Oakville, Vaughan and Markham/, s.slug);
   }

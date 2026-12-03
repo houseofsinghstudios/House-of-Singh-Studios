@@ -65,7 +65,7 @@ test("the copy: every page has it, in house style, with no studio prices", () =>
   assert.deepEqual(Object.keys(SERVICE_PAGES).sort(), [...SLUGS].sort());
   assert.equal(servicePageCopy("unknown"), undefined);
   assert.equal(servicePageCopy("constructor"), undefined, "no inherited keys");
-  const BANNED = ["bespoke", "holistic", "transformative", "synergy", "curated", "elevated", "journey", "passionate", "cutting edge", "timeless", "visionary", "full service", "end to end", "established business", "most of our"];
+  const BANNED = ["bespoke", "holistic", "transformative", "synergy", "curated", "elevated", "journey", "passionate", "cutting edge", "timeless", "visionary", "full service", "end to end", "established business", "most of our", "often work with"];
   for (const slug of SLUGS) {
     const copy = SERVICE_PAGES[slug];
     assert.match(copy.opening, /Toronto/, slug);
@@ -161,4 +161,19 @@ test("Related work: the lead case studies first, then client and Commons work, o
   assert.deepEqual(orderServiceProjects("digital-design", projects).map((p) => p.slug), ["christmas-carnival", "tairn-and-co", "y", "x", "z"]);
   assert.deepEqual(orderServiceProjects("visual-media", projects).map((p) => p.slug), ["tairn-and-co", "y", "christmas-carnival", "x", "z"]);
   assert.deepEqual(orderServiceProjects("unknown", []), []);
+});
+
+test("Across the GTA: who the work is built for, never past clients; the reach includes the United States", () => {
+  const intro = (slug: string) => service(slug).localSection.intro;
+  assert.ok(intro("brand-identity").startsWith("Our identity work is built for local businesses moving upmarket,"));
+  assert.ok(intro("digital-design").startsWith("Our website work is built for businesses whose website is their front desk: clinics"));
+  assert.ok(intro("visual-media").startsWith("Our photography and video work is built for restaurants and food producers,"));
+  assert.ok(intro("creative-strategy").startsWith("Our strategy work is built for owner led businesses at a turning point:"));
+  for (const slug of ["brand-identity", "digital-design", "creative-strategy"]) assert.match(intro(slug), /with clients across Canada and the United States\.$/, slug);
+  // Nowhere in the code: the site does not claim past clients it cannot show.
+  const files: string[] = [];
+  const walk = (dir: string) => readdirSync(dir).forEach((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : files.push(join(dir, f))));
+  walk("src");
+  for (const f of files) if (/\.(ts|tsx)$/.test(f)) assert.doesNotMatch(readFileSync(f, "utf8"), /we often work with/i, f);
+  assert.match(readFileSync("src/lib/llms.ts", "utf8"), /It serves businesses across the GTA, Canada and the United States\./);
 });
