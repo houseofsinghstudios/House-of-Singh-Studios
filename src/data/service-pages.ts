@@ -9,7 +9,7 @@
 // them against SERVICE_IDS and ENTRY_PLACEMENTS.
 type PlannerService = "identity" | "website" | "photo" | "video" | "strategy";
 type ServicePlacement = "service_brand_identity" | "service_digital_design" | "service_visual_media" | "service_creative_strategy";
-import { STUDIO_PROJECTS, STUDIO_INDUSTRIES } from "@/lib/constants/studio-proof";
+import { STUDIO_PROJECTS, STUDIO_INDUSTRIES, STUDIO_PROOF_LINE } from "@/lib/constants/studio-proof";
 
 export type ServicePageSection = {
   // The small editorial label, in brackets, sentence case.
@@ -33,7 +33,8 @@ export type ServicePageCopy = {
   plan: { services: PlannerService[]; from: ServicePlacement };
 };
 
-const STUDIO_STRIP = [`${STUDIO_PROJECTS} brand projects.`, `${STUDIO_INDUSTRIES} industries.`, "TEDxToronto identity system.", "Clients in Canada and the US."];
+// Four statements, so the strip keeps its four columns (two by two on phones).
+const STUDIO_STRIP = [`${STUDIO_PROOF_LINE}.`, "TEDxToronto identity system.", "Led by an RGD member.", "Clients in Canada and the US."];
 
 const POST = {
   identityCost: "/insights/how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown",
@@ -90,7 +91,7 @@ export const SERVICE_PAGES: Record<string, ServicePageCopy> = {
 
   "digital-design": {
     opening: "House of Singh Studios designs and redesigns websites for Toronto and GTA businesses whose site no longer brings in enquiries. We plan the structure, the path to contact and every page around your brand, so the site works for customers, is built to be found in Google and AI search, and is easy for your team to update.",
-    proof: ["Christmas Carnival website, from structure to launch.", "Tairn and Co. ecommerce website.", `${STUDIO_PROJECTS} brand projects.`, "Clients in Canada and the US."],
+    proof: ["Christmas Carnival website, from structure to launch.", "Tairn and Co. ecommerce website.", `${STUDIO_PROJECTS} brand projects, led by an RGD member.`, "Clients in Canada and the US."],
     sections: [
       {
         label: "(Website redesign)",

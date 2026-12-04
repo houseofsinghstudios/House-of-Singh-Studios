@@ -45,10 +45,12 @@ test("proof: one constant, in the strip, llms.txt and the Organization; the old 
   assert.equal(STUDIO_PROOF_LINE, "110+ brand projects across 15 industries");
   for (const slug of SLUGS) {
     const copy = servicePageCopy(slug)!;
+    // Four statements, so the strip keeps its four columns (3 Dec 2026).
     assert.equal(copy.proof.length, 4, slug);
-    assert.ok(copy.proof.includes("110+ brand projects."), slug);
     assert.ok(copy.proof.includes("Clients in Canada and the US."), slug);
-    if (slug !== "digital-design") assert.ok(copy.proof.includes("15 industries."), slug);
+    assert.ok(copy.proof.some((p) => /RGD member/.test(p)), `${slug}: led by an RGD member`);
+    if (slug !== "digital-design") assert.deepEqual(copy.proof, ["110+ brand projects across 15 industries.", "TEDxToronto identity system.", "Led by an RGD member.", "Clients in Canada and the US."], slug);
+    else assert.deepEqual(copy.proof, ["Christmas Carnival website, from structure to launch.", "Tairn and Co. ecommerce website.", "110+ brand projects, led by an RGD member.", "Clients in Canada and the US."]);
   }
   assert.match(readFileSync("src/lib/llms.ts", "utf8"), /\$\{STUDIO_PROOF_LINE\}/);
   assert.match(readFileSync("src/lib/site-graph.ts", "utf8"), /\$\{STUDIO_PROOF_LINE\}/);
@@ -142,12 +144,14 @@ test("Plan your project: the page's planner services and its own placement, whic
   assert.match(detail, /<Button href=\{planHref\}/);
 });
 
-test("the opening paragraph sits under the hero line, before the description", () => {
+test("the opening paragraph sits under the hero line, and the old description is not repeated under it", () => {
   const detail = readFileSync("src/components/services/ServiceDetail.tsx", "utf8");
   const headline = detail.indexOf('className="svcd-headline');
   const opening = detail.indexOf("{copy.opening}");
-  const description = detail.indexOf("{service.description}");
-  assert.ok(headline > 0 && opening > headline && description > opening, "headline, opening, description");
+  assert.ok(headline > 0 && opening > headline, "headline, then the opening");
+  assert.ok(!detail.includes("{service.description}"), "the description is not rendered on the service pages");
+  // It stays in the data for the homepage What we do rows.
+  assert.ok(services.every((s) => s.description.length > 0));
 });
 
 test("Related work: the lead case studies first, then client and Commons work, otherwise as given", () => {

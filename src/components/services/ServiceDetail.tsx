@@ -82,15 +82,13 @@ export default function ServiceDetail({
         >
           {service.headline}
         </h2>
-        {/* The page's answer first: the opening paragraph is the first body text under the hero line. */}
+        {/* The page's answer first: the opening paragraph is the only body text under the hero line. service.description
+            stays in src/data/services.ts for the homepage What we do rows and the Sanity mirror; it said the same thing again here. */}
         {copy && (
           <p className="svcd-hero-body css-reveal" style={{ transitionDelay: "160ms" }}>
             {copy.opening}
           </p>
         )}
-        <p className="svcd-hero-body css-reveal" style={{ transitionDelay: "200ms" }}>
-          {service.description}
-        </p>
       </section>
 
       {copy && <ServiceProofStrip items={copy.proof} />}
