@@ -21,7 +21,10 @@ export type CaseStudyBlock =
   | { key: string; type: "full"; image: BlockImage; caption?: string }
   | { key: string; type: "pair"; images: [BlockImage, BlockImage] }
   | { key: string; type: "statement"; quote: string; body?: PortableTextBlock[] }
-  | { key: string; type: "feature"; image: BlockImage; detail: BlockImage; caption?: string };
+  | { key: string; type: "feature"; image: BlockImage; detail: BlockImage; caption?: string }
+  // Full length page mockups from our design files, scrolling in browser frames. The site address is
+  // shown in the frame's top bar, never linked.
+  | { key: string; type: "website"; desktop: BlockImage; phone?: BlockImage; site?: string; caption?: string };
 
 interface ProjectDetailStat {
   value: string;

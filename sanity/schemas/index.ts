@@ -16,6 +16,7 @@ import blockFull from "./blocks/blockFull";
 import blockPair from "./blocks/blockPair";
 import blockStatement from "./blocks/blockStatement";
 import blockFeature from "./blocks/blockFeature";
+import blockWebsite from "./blocks/blockWebsite";
 
 export const schemaTypes = [
   service,
@@ -36,4 +37,5 @@ export const schemaTypes = [
   blockPair,
   blockStatement,
   blockFeature,
+  blockWebsite,
 ];

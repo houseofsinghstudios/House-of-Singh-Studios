@@ -42,6 +42,7 @@ export const BLOCK_TYPES = {
   pair: "blockPair",
   statement: "blockStatement",
   feature: "blockFeature",
+  website: "blockWebsite",
 };
 
 const HELP = `

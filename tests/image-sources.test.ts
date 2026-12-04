@@ -28,7 +28,7 @@ test("the case study images: 2400 at most, through the one shared builder", () =
   assert.equal(CASE_IMAGE_WIDTH, 2400);
   const projects = read("src/lib/sanity/projects.ts");
   assert.match(projects, /return imageSource\(img as SanityImageSource, CASE_IMAGE_WIDTH\);/, "hero, cards and related rows");
-  assert.match(projects, /const src = imageSource\(\{ _id: id \}, CASE_IMAGE_WIDTH\);/, "block images");
+  assert.match(projects, /maxWidth: number = CASE_IMAGE_WIDTH\): BlockImage \| null \{[\s\S]*?const src = imageSource\(\{ _id: id \}, maxWidth\);/, "block images: 2400 unless a website mockup");
   assert.doesNotMatch(projects, /urlFor\(/, "no builder of its own");
 });
 

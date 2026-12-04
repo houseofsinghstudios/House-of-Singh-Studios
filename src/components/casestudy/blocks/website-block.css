@@ -1,0 +1,181 @@
+/* The website mockup block (WebsiteBlock): browser frames around full length page mockups.
+   A 1px Marble Ash frame, no radius, no shadow; a thin top bar with the site address in the label
+   style; a fixed viewport (16:10 desktop, 9:19.5 phone) that scrolls, so loading the mockup never
+   moves the page. Above 1080px the desktop frame takes 8 of 12 columns and the phone frame 3; one
+   column below, desktop first. */
+
+.cs-web-figure {
+  margin: 0;
+}
+
+.cs-web-frames {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 32px;
+  align-items: start;
+}
+
+.cs-web-frame {
+  min-width: 0;
+  border: 1px solid var(--text-muted);
+  background: var(--bg);
+}
+.cs-web-frame--phone {
+  width: 100%;
+  max-width: 300px;
+}
+
+.cs-web-bar {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--text-muted);
+}
+.cs-web-site {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--text-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-web-view {
+  position: relative;
+}
+.cs-web-scroll {
+  aspect-ratio: 16 / 10;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--bg-shift);
+}
+/* Once the page runs, the viewport is no native scroller: a swipe or a wheel over it scrolls the page,
+   and the mockup moves only by the auto scroll and, once the visitor engages, by the wheel and keys
+   (use-website-scroll.ts). Without JavaScript it stays a plain scroll box. */
+html[data-js] .cs-web-scroll {
+  overflow-y: hidden;
+}
+.cs-web-frame--phone .cs-web-scroll {
+  aspect-ratio: 9 / 19.5;
+}
+.cs-web-scroll:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+/* With JavaScript the position line replaces the native scrollbar; without it, the scrollbar stays. */
+html[data-js] .cs-web-scroll {
+  scrollbar-width: none;
+}
+html[data-js] .cs-web-scroll::-webkit-scrollbar {
+  display: none;
+}
+.cs-web-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The position line: 2px along the right edge, its thumb the share of the page in view. */
+.cs-web-track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2px;
+  pointer-events: none;
+}
+.cs-web-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--text-muted);
+  will-change: transform;
+}
+
+/* The pause button, as the homepage hero's: 32px, bottom right of the desktop frame. */
+.cs-web-pause {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: var(--overlay-28);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: background 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) {
+  .cs-web-pause:hover {
+    background: var(--overlay-42);
+  }
+}
+.cs-web-pause:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+.cs-web-pause-bars {
+  width: 10px;
+  height: 12px;
+  border-left: 3px solid var(--bg);
+  border-right: 3px solid var(--bg);
+}
+.cs-web-pause-play {
+  width: 10px;
+  height: 12px;
+  background: var(--bg);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.cs-web-caption {
+  margin-top: 16px;
+}
+
+@media (min-width: 1081px) {
+  .cs-web-frames {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .cs-web-frame--desktop {
+    grid-column: 1 / span 8;
+  }
+  .cs-web-frame--phone {
+    grid-column: 10 / span 3;
+    max-width: none;
+  }
+}
+
+/* One pause button shows: the desktop frame's above 1080px, the phone frame's at 1080px and below. */
+@media (min-width: 1081px) {
+  .cs-web-pause--phone {
+    display: none;
+  }
+}
+
+/* Phones: with a phone mockup, only the phone frame shows; the desktop frame only without one. The
+   pause button keeps its 32px square with an invisible 46px tap layer, as the hero's. */
+@media (max-width: 1080px) {
+  .cs-web-frames[data-phone] .cs-web-frame--desktop {
+    display: none;
+  }
+  .cs-web-pause::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-web-pause {
+    display: none;
+    transition: none;
+  }
+}

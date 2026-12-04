@@ -1,5 +1,5 @@
 import { client } from "./client";
-import { CASE_IMAGE_WIDTH, imageSource, shareImageUrl, wwdPreviewUrl } from "./image";
+import { CASE_IMAGE_WIDTH, WEBSITE_IMAGE_WIDTH, imageSource, shareImageUrl, wwdPreviewUrl } from "./image";
 import type { SanityImageSource } from "@sanity/image-url";
 import { readSanity, sanityFallbackAllowed } from "./resilience";
 import { disciplineLabel } from "@/lib/disciplines";
@@ -30,7 +30,8 @@ const blocksProjection = `blocks[] {
   _type == "blockFull" => { caption, image ${blockImageProjection} },
   _type == "blockPair" => { "images": images[] ${blockImageProjection} },
   _type == "blockStatement" => { quote, body },
-  _type == "blockFeature" => { caption, image ${blockImageProjection}, detail ${blockImageProjection} }
+  _type == "blockFeature" => { caption, image ${blockImageProjection}, detail ${blockImageProjection} },
+  _type == "blockWebsite" => { site, caption, desktop ${blockImageProjection}, phone ${blockImageProjection} }
 }`;
 
 // Published documents only, the same filter in every query (and the client reads the published
@@ -136,7 +137,9 @@ const indexProjectsQuery = `*[_type == "caseStudy" && defined(slug.current) && $
   overview,
   "indexImages": indexImages[defined(asset)] ${indexImageProjection},
   "featuredImage": featuredImage ${indexImageProjection},
-  "blockImages": blocks[] {
+  // Website mockups (blockWebsite) are full length pages: never a strip or window image.
+  "blockImages": blocks[_type != "blockWebsite"] {
+    _type,
     "image": image ${indexImageProjection},
     "detail": detail ${indexImageProjection},
     "images": images[] ${indexImageProjection}
@@ -243,17 +246,20 @@ interface RawBlock {
   image?: RawBlockImage | null;
   detail?: RawBlockImage | null;
   images?: (RawBlockImage | null)[] | null;
+  site?: string;
+  desktop?: RawBlockImage | null;
+  phone?: RawBlockImage | null;
 }
 
 // Block images keep their natural aspect ratio: no crop, never enlarged past the original, a clean
-// source up to 2400px wide (imageSource), as the hero.
-function toBlockImage(raw: RawBlockImage | null | undefined, fallbackAlt: string): BlockImage | null {
+// source up to 2400px wide (imageSource), as the hero; website mockups to their frame's width.
+function toBlockImage(raw: RawBlockImage | null | undefined, fallbackAlt: string, maxWidth: number = CASE_IMAGE_WIDTH): BlockImage | null {
   const id = raw?.asset?._id;
   const width = raw?.asset?.metadata?.dimensions?.width;
   const height = raw?.asset?.metadata?.dimensions?.height;
   if (!id || !width || !height) return null;
   try {
-    const src = imageSource({ _id: id }, CASE_IMAGE_WIDTH);
+    const src = imageSource({ _id: id }, maxWidth);
     // fallbackAlt is the project name: "<project>: <what is shown>".
     return { src, alt: projectAlt(fallbackAlt, raw?.alt), width, height };
   } catch {
@@ -303,6 +309,14 @@ function mapBlock(raw: RawBlock, index: number, title: string): CaseStudyBlock |
       const detail = toBlockImage(raw.detail, title);
       if (!image || !detail) return "missing main or detail image, or its asset";
       return { key, type: "feature", image, detail, caption: raw.caption || undefined };
+    }
+    case "blockWebsite": {
+      const desktop = toBlockImage(raw.desktop, title, WEBSITE_IMAGE_WIDTH.desktop);
+      if (!desktop) return "missing desktop mockup or its asset";
+      // A phone mockup without its asset is left out; the desktop frame still shows.
+      const phone = toBlockImage(raw.phone, title, WEBSITE_IMAGE_WIDTH.phone) || undefined;
+      const site = (raw.site || "").trim().replace(/^https?:\/\//i, "") || undefined;
+      return { key, type: "website", desktop, phone, site, caption: raw.caption || undefined };
     }
     default:
       return `unknown block type "${raw._type}"`;

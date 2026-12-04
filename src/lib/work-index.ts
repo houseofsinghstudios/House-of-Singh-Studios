@@ -109,6 +109,8 @@ export interface IndexProject {
 }
 
 export const INDEX_IMAGE_MAX = 6;
+// The website mockup block's Sanity type: its full length pages never feed the strip or the window.
+export const WEBSITE_BLOCK = "blockWebsite";
 export const HOME_MAX = 6;
 
 // "Identity", "Identity and packaging", "Identity, packaging and photography".
@@ -151,7 +153,7 @@ export interface IndexProjectDoc {
   indexImages?: (IndexImageDoc | null)[] | null;
   featuredImage?: IndexImageDoc | null;
   // The page blocks in page order, each with whichever images it has.
-  blockImages?: ({ image?: IndexImageDoc | null; detail?: IndexImageDoc | null; images?: (IndexImageDoc | null)[] | null } | null)[] | null;
+  blockImages?: ({ _type?: string; image?: IndexImageDoc | null; detail?: IndexImageDoc | null; images?: (IndexImageDoc | null)[] | null } | null)[] | null;
 }
 
 
@@ -185,9 +187,12 @@ function toIndexImage(doc: IndexImageDoc | null | undefined, title: string): Ind
 
 // The images for the strip and the image window: the Index images when there are any; otherwise
 // the featured image, then the images in the page blocks in page order. Each asset once, six at most.
+// Never a website mockup (blockWebsite): a full length page is no strip or window image (the query
+// leaves those blocks out too).
 export function indexImages(doc: IndexProjectDoc, title: string): IndexImage[] {
   const own = (doc.indexImages || []).filter(Boolean) as IndexImageDoc[];
-  const fromPage = [doc.featuredImage, ...(doc.blockImages || []).flatMap((b) => (b ? [b.image, b.detail, ...(b.images || [])] : []))];
+  const pageBlocks = (doc.blockImages || []).filter((b) => b && b._type !== WEBSITE_BLOCK);
+  const fromPage = [doc.featuredImage, ...pageBlocks.flatMap((b) => (b ? [b.image, b.detail, ...(b.images || [])] : []))];
   const candidates = own.length > 0 ? own : fromPage;
   const seen = new Set<string>();
   const out: IndexImage[] = [];

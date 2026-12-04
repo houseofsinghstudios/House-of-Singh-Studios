@@ -55,7 +55,7 @@ Every case study page has three parts:
 2. **The middle, made of blocks:** you choose the blocks and their order.
 3. **The bottom, always the same:** deliverables, the next project and the "Start a project" panel.
 
-### The six blocks
+### The seven blocks
 
 | Block | What it looks like |
 | --- | --- |
@@ -65,6 +65,7 @@ Every case study page has three parts:
 | `pair` | Two images side by side, edge to edge. |
 | `statement` | One or two sentences shown large, with optional smaller text beside them. |
 | `feature` | A large main image with a small detail image beside it, and an optional caption. |
+| `website` | Our website design: full length page mockups scrolling slowly inside a browser frame, the desktop page and, if you add one, the phone page beside it. |
 
 Blocks with text (split, offset and statement) get a thin line above them, which gives the page its rhythm. Alternating text blocks with image blocks reads best.
 
@@ -106,6 +107,7 @@ Use only lowercase letters, numbers and hyphens. No spaces, capitals, `&` or ful
 - Name the other images however you like, for example `01-chair.jpg`. Starting with a number keeps them in order in your folder, but the page order comes from your block list, not the file names.
 - JPG, PNG and WebP files all work. Everything is converted to JPG on upload.
 - The same image can appear in more than one block. It is uploaded once.
+- Website mockups follow their own rules: see "Website mockups" below.
 
 Send the largest, best quality files you have. The tool prepares them for you:
 
@@ -115,6 +117,22 @@ Send the largest, best quality files you have. The tool prepares them for you:
 - It turns photos taken sideways on a phone the right way up.
 
 A typical photo ends up between about 300 KB and 700 KB.
+
+### Website mockups
+
+The `website` block shows our website design from **our own design files**, never a screenshot of the client's live site. Export each page from Figma:
+
+1. Select the page's frame: **1440 wide** for desktop, **390 wide** for phone, at its **full page height**.
+2. Export as **PNG**: the desktop frame at **2x** (2880 wide), the phone frame at **3x** (1170 wide).
+3. Name them clearly, for example `website-desktop.png` and `website-phone.png`, and give each alt text in `images`, like any other image.
+
+The tool treats mockups differently from photos, so the text stays readable:
+
+- They are **not** shrunk to 2800 on their longest side. They keep their width: up to 2880 for desktop and 1170 for phone (wider exports are narrowed to that).
+- A desktop mockup can be at most **16,000 pixels tall** (about 8,000 points in Figma), a phone mockup **20,000**. A longer page stops the import: export a shorter page, or split it into two website blocks.
+- They are saved as JPG at higher quality with full colour detail, so small text stays crisp. Expect about 2 to 5 MB for a long desktop page. The dry run warns about any mockup over 6 MB.
+- A mockup can only be used in a `website` block. Anywhere else it would show as one very tall image.
+- On the site, mockups never become the work list's thumbnails, the homepage images or any card image. Those always come from your other images.
 
 ---
 
@@ -245,7 +263,8 @@ Do not add an SEO title. The site adds the studio name to every page title autom
   { "type": "offset", "section": "process", "image": "04-room.jpg" },
   { "type": "full", "image": "05-applied.jpg", "caption": "Optional caption" },
   { "type": "split", "side": "right", "section": "results", "image": "06-detail.jpg" },
-  { "type": "feature", "image": "07-shelf.jpg", "detail": "08-label.jpg", "caption": "Optional caption" }
+  { "type": "feature", "image": "07-shelf.jpg", "detail": "08-label.jpg", "caption": "Optional caption" },
+  { "type": "website", "desktop": "website-desktop.png", "phone": "website-phone.png", "site": "kave.com", "caption": "Homepage design" }
 ]
 ```
 
@@ -257,6 +276,7 @@ Do not add an SEO title. The site adds the studio name to every page title autom
 | `pair` | `images`: exactly two file names | |
 | `statement` | `section` | |
 | `feature` | `image` (the main one), `detail` (the small one) | `caption`, shown under the detail image |
+| `website` | `desktop`: the full page desktop mockup | `phone`: the phone mockup, shown beside it. `site`: the address shown in the frame's top bar, like `"kave.com"` (plain text, no `https://`, not a link). `caption`, shown under the frames. Never describe the mockup as the live site. |
 
 How text is used:
 
@@ -349,7 +369,7 @@ The project is skipped and nothing is uploaded. Fix it and run again.
 | --- | --- |
 | `copy.md is missing "## Overview"` | Add an `## Overview` section at the top of copy.md. |
 | `"blocks" is missing or empty` | Add the `blocks` list to project.json. Copy it from the example. |
-| `"carousel" is not a block type` | Use one of: split, offset, full, pair, statement, feature. |
+| `"carousel" is not a block type` | Use one of: split, offset, full, pair, statement, feature, website. |
 | `"the challenge" does not exist in copy.md` | Use the section key, with hyphens: `the-challenge`. The message suggests the right one. |
 | `a full block does not take a section` | Only split, offset and statement show text. Remove `section`, or change the block type. |
 | `"01-Chair.jpg" does not exist in the folder` | Check the spelling and capitals. The message suggests the right name. |
@@ -362,6 +382,11 @@ The project is skipped and nothing is uploaded. Fix it and run again.
 | `lists "brand-identity" more than once` | List each service once. |
 | `cover.jpg is reserved for the hero` | Use a different image in the block. The cover only appears at the top. |
 | `"detail": missing` | Add the field the block needs. See the table of blocks above. |
+| `a website block needs "desktop"` | Add the desktop mockup's file name to the block. |
+| `is a website mockup and can only be used in a website block` | Use a photo or a screen in that other block, not the full page mockup. |
+| `A desktop mockup can be at most 16000px tall` | Export a shorter page from Figma, or split it into two website blocks. |
+| `write the address without http:// or https://` | Write `"kave.com"`, not `"https://kave.com"`. |
+| `is also the desktop mockup` | Export one page for desktop and one for phone. |
 | `both become the section key` | Two headings clash. Rename one of them. |
 | `text before the first ## heading` | Move the text under a heading, or delete it. |
 | `the link "..." must start with https://` | Write the full address, starting `https://`. |
@@ -381,6 +406,8 @@ The project still imports. Read them and decide whether anything needs changing.
 | `is not used by any block` | A copy.md section no block shows. It will not appear on the page. |
 | `is used in blocks 2 and 5` | The same image appears twice. Fine if you meant it; it is uploaded once. |
 | `the quote ... is 304 characters` | A long statement dominates the page. Keep the first paragraph to one or two sentences. |
+| `is 1440px wide: export the desktop frame at 1440 wide, exported at 2x` | The mockup was exported at 1x, so its text will look soft. Export it again at 2x (phone: 3x). |
+| `is 7.2 MB after processing` | A very long or photo heavy page. It uploads, but shows slowly. Export a shorter page if you can. |
 | `two split (left) blocks back to back` | The page loses its rhythm. Alternate the side, or put an image block between them. |
 | `A case study with this slug already exists` | It is already on the site. Add `--overwrite` only if you mean to replace it. |
 | `images were uploaded before the failure` | Fix the problem and run again. The images are reused, not duplicated. |

@@ -83,6 +83,10 @@ export function buildDocument(project, refs) {
       }
       case "feature":
         return withOptional({ ...base, image: blockImage(b.image), detail: blockImage(b.detail) }, "caption", b.caption);
+      case "website": {
+        const block = { ...base, desktop: blockImage(b.desktop), ...(b.phone && { phone: blockImage(b.phone) }) };
+        return withOptional(withOptional(block, "site", b.site), "caption", b.caption);
+      }
       default:
         throw new Error(`Unhandled block type "${b.type}"`);
     }

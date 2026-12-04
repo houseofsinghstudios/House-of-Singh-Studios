@@ -6,6 +6,7 @@ import path from "node:path";
 import { IMPORT_DIR, PARALLEL_REMINDER } from "./config.mjs";
 import { validateProject } from "./project.mjs";
 import { outputFilename, processImage } from "./images.mjs";
+import { WEBSITE } from "./website.mjs";
 import { buildDocument, decideTarget, findExisting, uploadImage, writeDocument } from "./sanity.mjs";
 
 export async function runProject(slug, { dryRun, client, overwrite, showJson = false, importDir = IMPORT_DIR }) {
@@ -51,7 +52,12 @@ export async function runProject(slug, { dryRun, client, overwrite, showJson = f
     // Each file is processed once, even when several blocks use it.
     const processed = new Map();
     for (const file of project.uploadFiles) {
-      processed.set(file, await processImage(path.join(project.dir, file)));
+      const mockup = project.mockups.get(file);
+      const p = await processImage(path.join(project.dir, file), mockup);
+      processed.set(file, p);
+      if (mockup && p.after.bytes > WEBSITE.bigBytes) {
+        project.warnings.push(`${file} is ${size(p.after.bytes)} after processing. It will upload, but the page will be slow to show it: export a shorter page, or check it has no large photos at full resolution.`);
+      }
     }
     result.images = processed.size;
     result.bytes = [...processed.values()].reduce((sum, p) => sum + p.after.bytes, 0);
@@ -116,6 +122,7 @@ function printPage(project, processed) {
       const [first, ...rest] = b.section.paragraphs;
       text = `${b.section.heading}  (quote ${first.plain.length} chars, ${rest.length ? `${paragraphs(rest.length).replace("paragraph", "body paragraph")}` : "no body"})`;
     }
+    if (b.site) text += `${text ? "  " : ""}site: ${b.site}`;
     if (b.caption) text += `${text ? "  " : ""}caption: "${b.caption.length > 50 ? `${b.caption.slice(0, 50)}…` : b.caption}"`;
     console.log(`    ${String(b.n).padEnd(5)} ${kind.padEnd(15)} ${text}`);
 
@@ -123,6 +130,9 @@ function printPage(project, processed) {
     else if (b.type === "feature") {
       imageLine(b.image, "main");
       imageLine(b.detail, "detail");
+    } else if (b.type === "website") {
+      imageLine(b.desktop, "desktop");
+      if (b.phone) imageLine(b.phone, "phone");
     } else if (b.image) imageLine(b.image);
   }
 }
