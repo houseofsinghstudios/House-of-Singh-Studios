@@ -4,10 +4,13 @@
 import fs from "node:fs/promises";
 import sharp from "sharp";
 import { JPEG_QUALITY, MAX_EDGE } from "./config.mjs";
+import { WEBSITE } from "./website.mjs";
 
 const HAS_MOZJPEG = Boolean(sharp.versions && sharp.versions.mozjpeg);
 
-export async function processImage(filePath) {
+// mockup: "desktop" or "phone" for a website block's mockup, capped by width only (website.mjs), so a
+// full length page keeps readable text; anything else keeps the longest side rule.
+export async function processImage(filePath, mockup) {
   const input = await fs.readFile(filePath);
   const meta = await sharp(input).metadata();
 
@@ -22,8 +25,8 @@ export async function processImage(filePath) {
   let pipeline = sharp(input)
     // Apply the EXIF rotation to the pixels before EXIF is stripped, or phone photos upload sideways.
     .rotate()
-    // Shrink only when the longest edge is over the limit. Never upscale, never crop.
-    .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true });
+    // Shrink only when the longest edge (a mockup: its width) is over the limit. Never upscale, never crop.
+    .resize(mockup ? { width: WEBSITE[mockup].width, withoutEnlargement: true } : { width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true });
 
   if (meta.hasAlpha) pipeline = pipeline.flatten({ background: "#ffffff" });
 
@@ -31,7 +34,8 @@ export async function processImage(filePath) {
     .toColorspace("srgb")
     // Embed an sRGB profile to match the converted pixels. All other metadata (EXIF, XMP, GPS) is dropped.
     .withIccProfile("srgb")
-    .jpeg({ quality: JPEG_QUALITY, progressive: true, mozjpeg: HAS_MOZJPEG })
+    // A mockup keeps full colour detail (4:4:4) at quality 90, so small text stays crisp.
+    .jpeg(mockup ? { quality: WEBSITE.quality, chromaSubsampling: "4:4:4", progressive: true, mozjpeg: HAS_MOZJPEG } : { quality: JPEG_QUALITY, progressive: true, mozjpeg: HAS_MOZJPEG })
     .toBuffer({ resolveWithObject: true });
 
   return {

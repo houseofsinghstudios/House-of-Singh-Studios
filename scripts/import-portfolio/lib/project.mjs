@@ -6,6 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { DISCIPLINES, PROJECT_TYPES, SERVICE_CATEGORIES } from "./config.mjs";
 import { OVERVIEW_KEY, readCopy, sectionKey } from "./copy.mjs";
+import { checkMockupShapes, checkMockupUse, checkSite, mockupRoles } from "./website.mjs";
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -37,6 +38,8 @@ const BLOCK_FIELDS = {
   pair: { required: ["images"], optional: [] },
   statement: { required: ["section"], optional: [] },
   feature: { required: ["image", "detail"], optional: ["caption"] },
+  // Full length page mockups from our design files (scripts/import-portfolio/lib/website.mjs).
+  website: { required: ["desktop"], optional: ["phone", "site", "caption"] },
 };
 const TEXT_BLOCKS = new Set(["split", "offset", "statement"]);
 const LONG_QUOTE = 280;
@@ -58,12 +61,16 @@ export async function validateProject(slug, dir) {
   const { plan, usage, mentioned } = validateBlocks(meta, copy, files, altMap, errors, warnings);
   checkImageFiles(files, altMap, mentioned, errors, warnings);
   await checkCoverShape(dir, errors, warnings);
+  // Website mockups: only in website blocks, wide enough to stay sharp, not taller than the limit.
+  const mockups = mockupRoles(plan);
+  checkMockupUse(mockups, usage, plan, errors);
+  await checkMockupShapes(dir, mockups, errors, warnings);
 
   // Each file is processed and uploaded once: the cover first, then in order of first use.
   const uploadFiles = [COVER_FILE, ...[...usage.keys()].filter((f) => f !== COVER_FILE)];
   const cover = { file: COVER_FILE, alt: altText(altMap, COVER_FILE) };
 
-  return { slug, dir, meta, copy, cover, plan, usage, uploadFiles, altMap, errors, warnings };
+  return { slug, dir, meta, copy, cover, plan, usage, uploadFiles, altMap, mockups, errors, warnings };
 }
 
 // The site shows the cover in a fixed 16:9 frame (3:2 on mobile), so a portrait cover loses its top and bottom.
@@ -303,7 +310,8 @@ function validateBlocks(meta, copy, files, altMap, errors, warnings) {
     }
     for (const field of spec.required) {
       if (raw[field] === undefined || raw[field] === null || raw[field] === "") {
-        errors.push(`${at(field)}: missing. A ${type} block needs ${spec.required.map((f) => `"${f}"`).join(" and ")}.`);
+        const needs = type === "website" ? `"desktop", the full page desktop mockup, for example "website-desktop.png"` : spec.required.map((f) => `"${f}"`).join(" and ");
+        errors.push(`${at(field)}: missing. A ${type} block needs ${needs}.`);
       }
     }
 
@@ -328,6 +336,10 @@ function validateBlocks(meta, copy, files, altMap, errors, warnings) {
 
     const image = raw.image !== undefined && allowed.has("image") ? useImage(raw.image, "image") : null;
     const detail = raw.detail !== undefined && allowed.has("detail") ? useImage(raw.detail, "detail") : null;
+    const desktop = raw.desktop !== undefined && allowed.has("desktop") ? useImage(raw.desktop, "desktop") : null;
+    const phone = raw.phone !== undefined && raw.phone !== "" && allowed.has("phone") ? useImage(raw.phone, "phone") : null;
+    if (desktop && desktop === phone) errors.push(`${at("phone")}: "${phone}" is also the desktop mockup. Export one page for each.`);
+    const site = allowed.has("site") ? checkSite(raw.site, at("site"), errors) : undefined;
 
     let images = null;
     if (type === "pair" && raw.images !== undefined) {
@@ -349,6 +361,7 @@ function validateBlocks(meta, copy, files, altMap, errors, warnings) {
     if (errors.length > errorsBefore) return;
 
     const entry = { n, type, section, image, detail, images };
+    if (type === "website") Object.assign(entry, { desktop, phone, ...(site && { site }) });
     if (type === "split") entry.side = raw.side || "left";
     if (typeof raw.caption === "string" && raw.caption.trim()) entry.caption = raw.caption.trim();
 
