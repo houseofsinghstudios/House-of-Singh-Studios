@@ -26,6 +26,11 @@ export function imageSource(source: SanityImageSource, maxWidth: number) {
 // the hero is full width, 2880 device px at 1440 on a 2x screen, so the cap is the site's 2400.
 export const CASE_IMAGE_WIDTH = 2400;
 
+// A website mockup block (blockWebsite): the desktop frame is 8 of 12 columns (about 830 css px at 1440,
+// so 1800 covers 2x) and the phone frame 3 (about 300 css px, so 900 covers 3x). Width only: the mockups
+// are full length pages, and their height follows the width.
+export const WEBSITE_IMAGE_WIDTH = { desktop: 1800, phone: 900 } as const;
+
 // A share image (og:image) from a Sanity image: 1200x630, cropped around its hotspot, automatic
 // format, quality 80. Never the original upload, however large.
 export function shareImageUrl(source: SanityImageSource) {

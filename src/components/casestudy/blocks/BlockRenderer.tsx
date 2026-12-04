@@ -5,6 +5,7 @@ import FullBlock from "./FullBlock";
 import PairBlock from "./PairBlock";
 import StatementBlock from "./StatementBlock";
 import FeatureBlock from "./FeatureBlock";
+import WebsiteBlock from "./WebsiteBlock";
 
 function renderBlock(block: CaseStudyBlock) {
   switch (block.type) {
@@ -20,6 +21,8 @@ function renderBlock(block: CaseStudyBlock) {
       return <StatementBlock key={block.key} block={block} />;
     case "feature":
       return <FeatureBlock key={block.key} block={block} />;
+    case "website":
+      return <WebsiteBlock key={block.key} block={block} />;
     default: {
       // Fails to compile if a new block type is added without a component.
       const unhandled: never = block;

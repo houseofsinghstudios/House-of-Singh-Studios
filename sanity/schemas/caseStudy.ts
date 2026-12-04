@@ -425,6 +425,7 @@ export default defineType({
         { type: "blockPair" },
         { type: "blockStatement" },
         { type: "blockFeature" },
+        { type: "blockWebsite" },
       ],
     }),
     defineField({
