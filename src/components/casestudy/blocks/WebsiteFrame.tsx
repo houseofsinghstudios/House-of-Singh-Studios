@@ -1,7 +1,7 @@
 "use client";
-// A client component: one browser frame of the website mockup block. Its viewport is a real scroll
-// container the visitor scrolls by hand (wheel, trackpad, swipe, arrow keys once focused) and the auto
-// scroll moves (use-website-scroll.ts); the thin line on the right shows how far through the page it is.
+// A client component: one browser frame of the website mockup block. Its viewport moves by the auto
+// scroll and, once the visitor engages, by the wheel or the keys (use-website-scroll.ts); a swipe
+// always scrolls the page. The thin line on the right shows how far through the page it is.
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
@@ -16,7 +16,9 @@ interface Props {
   sizes: string;
   paused: boolean;
   enabled: boolean;
-  // The pause button, on the desktop frame only.
+  // A tap on touch pauses or plays (only with motion allowed).
+  onTap?: () => void;
+  // The pause button (WebsiteFrames).
   children?: React.ReactNode;
 }
 
@@ -47,18 +49,19 @@ function useProgress(scroller: React.RefObject<HTMLDivElement | null>, thumb: Re
   }, [scroller, thumb]);
 }
 
-export default function WebsiteFrame({ kind, image, site, sizes, paused, enabled, children }: Props) {
+export default function WebsiteFrame({ kind, image, site, sizes, paused, enabled, onTap, children }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const thumb = useRef<HTMLSpanElement>(null);
-  useWebsiteScroll(frame, scroller, { paused, enabled });
+  useWebsiteScroll(frame, scroller, { paused, enabled, onTap });
   useProgress(scroller, thumb);
   return (
     <div ref={frame} className={`cs-web-frame cs-web-frame--${kind}`}>
       <div className="cs-web-bar">{site && <span className="cs-web-site">{site}</span>}</div>
       <div className="cs-web-view">
-        {/* A scroll region: focusable so the keyboard can scroll it, out of Lenis so the wheel does. */}
-        <div ref={scroller} className="cs-web-scroll" tabIndex={0} role="region" aria-label={`Website design, ${kind}`} data-lenis-prevent>
+        {/* A region the keyboard can focus and scroll with the arrow keys. The wheel scrolls it only once
+            the visitor engages; until then, and always on touch, the page scrolls (use-website-scroll.ts). */}
+        <div ref={scroller} className="cs-web-scroll" tabIndex={0} role="region" aria-label={`Website design, ${kind}`}>
           <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizes} className="cs-web-img" onLoad={() => placeThumb(scroller.current, thumb.current)} />
         </div>
         <span className="cs-web-track needs-js" aria-hidden="true">

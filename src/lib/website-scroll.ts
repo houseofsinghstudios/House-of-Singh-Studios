@@ -3,9 +3,14 @@
 // scrollTop, so auto and manual scrolling share one position and never jump.
 //
 // The loop: scroll down at a slow reading pace, hold at the bottom, glide back to the top, hold, and
-// again. A pointer, a touch or keyboard focus hands control to the visitor at once; when they leave,
-// the auto scroll waits, then resumes from wherever they left it. Paused, it stays put until played,
-// and the visitor can still scroll by hand. Guard: tests/website-block.test.ts.
+// again. A mouse over the frame or keyboard focus stops it at once; when they leave, the auto scroll
+// waits, then resumes from wherever they left it. Paused, it stays put until played.
+//
+// The page always comes first: a wheel over the frame scrolls the page until the visitor engages with
+// the frame (the pointer rests on it for 600ms with no page scroll, or a click); only then does the
+// wheel scroll the mockup, and at its top or bottom it passes on to the page again. On touch the
+// mockup only scrolls on its own: a swipe always scrolls the page, and a tap pauses or plays.
+// Guard: tests/website-block.test.ts.
 
 export const WEBSITE_SCROLL = {
   // CSS px a second: a steady reading pace.
@@ -16,6 +21,8 @@ export const WEBSITE_SCROLL = {
   glide: 1200,
   // After the visitor lets go.
   resumeAfter: 1500,
+  // How long the pointer rests on the frame, with no page scroll, before the wheel scrolls the mockup.
+  engageAfter: 600,
 } as const;
 
 export type ScrollPhase = "down" | "bottom" | "up" | "top";
@@ -101,5 +108,44 @@ export function step(s: ScrollState, dt: number, top: number, max: number): Scro
       const phaseTime = s.phaseTime + dt;
       return phaseTime >= T.holdTop ? { ...s, phase: "down", phaseTime: 0 } : { ...s, phaseTime };
     }
+  }
+}
+
+// Where a wheel turn goes: into the mockup only once the visitor has engaged with the frame and the
+// mockup can still move that way; otherwise to the page, so the frame never traps the scroll.
+export function wheelGoesTo(engaged: boolean, top: number, max: number, delta: number): "frame" | "page" {
+  if (!engaged || max <= 0 || delta === 0) return "page";
+  if (delta > 0) return top < max - 0.5 ? "frame" : "page";
+  return top > 0.5 ? "frame" : "page";
+}
+
+// A wheel event's vertical distance in CSS px, whatever unit the device reports it in.
+export function wheelPixels(deltaY: number, deltaMode: number, viewHeight: number): number {
+  if (deltaMode === 1) return deltaY * 16;
+  if (deltaMode === 2) return deltaY * viewHeight;
+  return deltaY;
+}
+
+// The arrow, page and Home and End keys on a focused frame: how far each moves the mockup (null for
+// any other key, which is left to the browser).
+export function keyPixels(key: string, shift: boolean, viewHeight: number, max: number, top: number): number | null {
+  const page = Math.round(viewHeight * 0.9);
+  switch (key) {
+    case "ArrowDown":
+      return 40;
+    case "ArrowUp":
+      return -40;
+    case "PageDown":
+      return page;
+    case "PageUp":
+      return -page;
+    case " ":
+      return shift ? -page : page;
+    case "Home":
+      return -top;
+    case "End":
+      return max - top;
+    default:
+      return null;
   }
 }

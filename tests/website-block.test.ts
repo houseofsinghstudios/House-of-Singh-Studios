@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { initialScroll, mayRun, pauseLabel, release, step, take, togglePause, WEBSITE_SCROLL, type ScrollState } from "@/lib/website-scroll";
+import { initialScroll, keyPixels, mayRun, pauseLabel, release, step, take, togglePause, wheelGoesTo, wheelPixels, WEBSITE_SCROLL, type ScrollState } from "@/lib/website-scroll";
 import { indexImages, WEBSITE_BLOCK, type IndexImageDoc } from "@/lib/work-index";
 
 process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ||= "test";
@@ -43,7 +43,7 @@ test("the loop: hold at the top, read down at 40px a second, hold at the bottom,
   s = run(s, WEBSITE_SCROLL.glide, max);
   assert.equal(s.phase, "top");
   assert.equal(s.pos, 0);
-  assert.deepEqual(WEBSITE_SCROLL, { speed: 40, holdBottom: 2000, holdTop: 2000, glide: 1200, resumeAfter: 1500 });
+  assert.deepEqual(WEBSITE_SCROLL, { speed: 40, holdBottom: 2000, holdTop: 2000, glide: 1200, resumeAfter: 1500, engageAfter: 600 });
 });
 
 test("hand over: a pointer, touch or focus stops it at once; letting go resumes after 1.5s from the same place", () => {
@@ -106,27 +106,45 @@ test("it runs only on screen, in a visible tab, with motion allowed; it waits fo
   assert.equal(s.phase, "down", "nothing to scroll yet, so it waits");
 });
 
-test("the island: the frame is a real scroll container out of Lenis; hands, focus, view and visibility are watched", () => {
+test("the island: the page comes first; hover, a click, focus, the view and visibility are watched; a tap pauses", () => {
   const hook = read("src/components/casestudy/blocks/use-website-scroll.ts");
-  for (const event of ["pointerenter", "pointerleave", "touchstart", "touchend", "touchcancel", "focusin", "focusout"]) assert.match(hook, new RegExp(`"${event}"`), event);
+  for (const event of ["pointerenter", "pointerleave", "pointerdown", "click", "focusin", "focusout", "wheel", "keydown"]) assert.match(hook, new RegExp(`"${event}"`), event);
   assert.match(hook, /new IntersectionObserver/);
   assert.match(hook, /visibilitychange/);
   assert.match(hook, /requestAnimationFrame/);
   assert.match(hook, /el\.scrollTop = next\.pos/, "the auto scroll only moves scrollTop");
   const frame = read("src/components/casestudy/blocks/WebsiteFrame.tsx");
-  assert.match(frame, /className="cs-web-scroll" tabIndex=\{0\} role="region" aria-label=\{`Website design, \$\{kind\}`\} data-lenis-prevent/);
+  assert.match(frame, /className="cs-web-scroll" tabIndex=\{0\} role="region" aria-label=\{`Website design, \$\{kind\}`\}>/);
+  // Lenis is told to leave a wheel event alone only when the mockup takes it, never always.
+  assert.doesNotMatch(frame, /data-lenis-prevent/);
+  assert.match(hook, /el\.setAttribute\("data-lenis-prevent", ""\);\s*w\.preventDefault\(\);/);
+  assert.match(hook, /el\.removeAttribute\("data-lenis-prevent"\);/);
+  // Engaging: a rest of engageAfter with no page scroll, or a click (mouse or pen only); a tap pauses.
+  assert.match(hook, /WEBSITE_SCROLL\.engageAfter/);
+  assert.match(hook, /\[window, "scroll", onPageScroll/);
+  assert.match(hook, /"pointerdown", \(e\) => \{ lastPointer = \(e as PointerEvent\)\.pointerType; if \(mouse\(e\)\)/);
+  assert.match(hook, /lastPointer === "touch" && !\(e\.target as Element\)\.closest\("\.cs-web-pause"\)\) onTap\.current\?\.\(\)/);
+  assert.doesNotMatch(hook, /"touchstart"|"touchend"/, "a finger never takes the mockup: the swipe is the page's");
   assert.doesNotMatch(frame, /priority|fetchPriority/, "never priority");
   const frames = code("src/components/casestudy/blocks/WebsiteFrames.tsx");
   // One button for both frames, named for what it will do, no aria-pressed, only with motion allowed.
+  // One button element, placed in each frame; the CSS shows the one in the frame on screen.
   assert.equal(frames.match(/<button/g)?.length, 1);
   assert.match(frames, /const moving = reduced === false;/);
-  assert.match(frames, /\{moving && \(\s*<button type="button" className="cs-web-pause needs-js" aria-label=\{pauseLabel\(paused\)\}/);
+  assert.match(frames, /moving && \(\s*<button type="button" className=\{`cs-web-pause cs-web-pause--\$\{kind\} needs-js`\} aria-label=\{pauseLabel\(paused\)\}/);
+  assert.match(frames, /onTap: moving \? toggle : undefined/);
   assert.doesNotMatch(frames, /aria-pressed/);
-  assert.match(frames, /enabled=\{moving\}/);
+  assert.match(frames, /const shared = \{ site, paused, enabled: moving, /);
   const css = read("src/components/casestudy/blocks/website-block.css");
   assert.doesNotMatch(css, /border-radius|box-shadow|gradient/);
   assert.match(css, /aspect-ratio: 16 \/ 10;/);
   assert.match(css, /aspect-ratio: 9 \/ 19\.5;/);
+  // Once the page runs the viewport is no native scroller, so a swipe or an unengaged wheel is the page's.
+  assert.match(css, /html\[data-js\] \.cs-web-scroll \{\s*overflow-y: hidden;/);
+  // Tops aligned; at 1080px and below only the phone frame when there is one.
+  assert.match(css, /\.cs-web-frames \{[^}]*align-items: start;/);
+  assert.match(css, /@media \(max-width: 1080px\) \{\s*\.cs-web-frames\[data-phone\] \.cs-web-frame--desktop \{\s*display: none;/);
+  assert.match(css, /@media \(min-width: 1081px\) \{\s*\.cs-web-pause--phone \{\s*display: none;/);
 });
 
 test("mapping: the block maps with its frame widths, a plain site address, and an optional phone", async () => {
@@ -186,4 +204,23 @@ test("Studio: the block is registered, its desktop mockup required, described as
   assert.match(schema, /Never a screenshot of the client's live site/);
   assert.match(read("sanity/schemas/index.ts"), /blockWebsite,/);
   assert.match(read("sanity/schemas/caseStudy.ts"), /\{ type: "blockWebsite" \}/);
+});
+
+test("the wheel: the page's until the visitor engages; then the mockup's, passing on to the page at either end", () => {
+  assert.equal(wheelGoesTo(false, 300, 1000, 100), "page", "not engaged: always the page");
+  assert.equal(wheelGoesTo(true, 300, 1000, 100), "frame");
+  assert.equal(wheelGoesTo(true, 300, 1000, -100), "frame");
+  assert.equal(wheelGoesTo(true, 1000, 1000, 100), "page", "at the bottom, down goes to the page");
+  assert.equal(wheelGoesTo(true, 0, 1000, -100), "page", "at the top, up goes to the page");
+  assert.equal(wheelGoesTo(true, 0, 1000, 100), "frame");
+  assert.equal(wheelGoesTo(true, 0, 0, 100), "page", "nothing loaded yet");
+  assert.equal(wheelPixels(3, 1, 500), 48, "lines");
+  assert.equal(wheelPixels(1, 2, 500), 500, "pages");
+  assert.equal(wheelPixels(120, 0, 500), 120, "pixels");
+  assert.equal(keyPixels("ArrowDown", false, 500, 2000, 100), 40);
+  assert.equal(keyPixels("PageUp", false, 500, 2000, 100), -450);
+  assert.equal(keyPixels(" ", true, 500, 2000, 100), -450);
+  assert.equal(keyPixels("End", false, 500, 2000, 100), 1900);
+  assert.equal(keyPixels("Home", false, 500, 2000, 100), -100);
+  assert.equal(keyPixels("Tab", false, 500, 2000, 100), null, "other keys stay the browser's");
 });

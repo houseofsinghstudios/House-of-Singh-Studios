@@ -12,7 +12,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: 32px;
-  align-items: end;
+  align-items: start;
 }
 
 .cs-web-frame {
@@ -50,9 +50,13 @@
   aspect-ratio: 16 / 10;
   overflow-y: auto;
   overflow-x: hidden;
-  /* At the top or bottom edge, scrolling carries on to the page: a swipe never traps the visitor. */
-  overscroll-behavior: auto;
   background: var(--bg-shift);
+}
+/* Once the page runs, the viewport is no native scroller: a swipe or a wheel over it scrolls the page,
+   and the mockup moves only by the auto scroll and, once the visitor engages, by the wheel and keys
+   (use-website-scroll.ts). Without JavaScript it stays a plain scroll box. */
+html[data-js] .cs-web-scroll {
+  overflow-y: hidden;
 }
 .cs-web-frame--phone .cs-web-scroll {
   aspect-ratio: 9 / 19.5;
@@ -149,8 +153,19 @@ html[data-js] .cs-web-scroll::-webkit-scrollbar {
   }
 }
 
-/* Phones: the pause button keeps its 32px square with an invisible 46px tap layer, as the hero's. */
+/* One pause button shows: the desktop frame's above 1080px, the phone frame's at 1080px and below. */
+@media (min-width: 1081px) {
+  .cs-web-pause--phone {
+    display: none;
+  }
+}
+
+/* Phones: with a phone mockup, only the phone frame shows; the desktop frame only without one. The
+   pause button keeps its 32px square with an invisible 46px tap layer, as the hero's. */
 @media (max-width: 1080px) {
+  .cs-web-frames[data-phone] .cs-web-frame--desktop {
+    display: none;
+  }
   .cs-web-pause::before {
     content: "";
     position: absolute;

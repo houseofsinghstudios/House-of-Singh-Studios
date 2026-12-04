@@ -1,14 +1,18 @@
 "use client";
-// A client hook: the website mockup frame's auto scroll (src/lib/website-scroll.ts), driven once a
-// frame with requestAnimationFrame, only while the frame is on screen and the tab is visible. A
-// pointer, a touch or keyboard focus hands control to the visitor; letting go resumes after the wait,
-// from wherever they left it. The frame is a real scroll container, so this only sets its scrollTop.
+// A client hook: the website mockup frame's motion and input (the rules in src/lib/website-scroll.ts).
+// The auto scroll runs once a frame (requestAnimationFrame), only while the frame is on screen and
+// the tab is visible. The page always comes first: once the page runs, the viewport is not a native
+// scroller (overflow hidden, website-block.css), so a swipe always scrolls the page, and the wheel and
+// keys move the mockup only through the handlers below: the wheel once the visitor has engaged (the
+// pointer rested 600ms with no page scroll, or a click), the keys while the frame has focus.
 
 import { useEffect, useRef } from "react";
-import { initialScroll, release, step, take, type ScrollState } from "@/lib/website-scroll";
+import { initialScroll, keyPixels, release, step, take, wheelGoesTo, wheelPixels, WEBSITE_SCROLL, type ScrollState } from "@/lib/website-scroll";
+
+type StateRef = { current: ScrollState };
 
 // Starts and stops the loop with the frame's visibility; returns the cleanup.
-function runWhileShown(el: HTMLElement, state: { current: ScrollState }): () => void {
+function runWhileShown(el: HTMLElement, state: StateRef): () => void {
   let raf = 0;
   let last = 0;
   let inView = false;
@@ -47,50 +51,107 @@ function runWhileShown(el: HTMLElement, state: { current: ScrollState }): () => 
   };
 }
 
-// The hand over: a mouse or pen over the frame, a finger on it, or focus inside it.
-function listenForHands(el: HTMLElement, state: { current: ScrollState }): () => void {
-  const grab = () => {
-    state.current = take(state.current);
-  };
-  const letGo = () => {
-    state.current = release(state.current);
-  };
-  // Touch is handled by the touch events below, so a finger never counts twice.
-  const mouse = (e: Event) => (e as PointerEvent).pointerType !== "touch";
-  const events: [string, EventListener][] = [
-    ["pointerenter", (e) => mouse(e) && grab()],
-    ["pointerleave", (e) => mouse(e) && letGo()],
-    ["touchstart", grab],
-    ["touchend", letGo],
-    ["touchcancel", letGo],
-    ["focusin", grab],
-    ["focusout", (e) => !el.contains((e as FocusEvent).relatedTarget as Node | null) && letGo()],
-  ];
-  for (const [type, fn] of events) el.addEventListener(type, fn, { passive: true });
+type Listeners = [EventTarget, string, EventListener, AddEventListenerOptions?][];
+const listen = (list: Listeners) => {
+  for (const [target, type, fn, options] of list) target.addEventListener(type, fn, options);
   return () => {
-    for (const [type, fn] of events) el.removeEventListener(type, fn);
+    for (const [target, type, fn] of list) target.removeEventListener(type, fn);
+  };
+};
+
+// A mouse or pen over the frame stops the auto scroll at once and, after resting 600ms with no page
+// scroll (or on a click), engages the frame. Leaving ends it, and the auto scroll resumes after the
+// wait. Focus does the same as a hover. On touch, a tap pauses or plays (never on the pause button).
+function watchHands(frame: HTMLElement, state: StateRef, onTap: { current?: () => void }) {
+  let engaged = false;
+  let timer = 0;
+  let lastPointer = "";
+  const arm = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      timer = 0;
+      engaged = true;
+    }, WEBSITE_SCROLL.engageAfter);
+  };
+  // The page scrolled while the pointer rested: the 600ms start again.
+  const onPageScroll = () => timer && arm();
+  const mouse = (e: Event) => (e as PointerEvent).pointerType !== "touch";
+  const off = listen([
+    [frame, "pointerenter", (e) => { if (mouse(e)) { state.current = take(state.current); arm(); } }],
+    [frame, "pointerleave", (e) => { if (mouse(e)) { window.clearTimeout(timer); timer = 0; engaged = false; state.current = release(state.current); } }],
+    [frame, "pointerdown", (e) => { lastPointer = (e as PointerEvent).pointerType; if (mouse(e)) { window.clearTimeout(timer); timer = 0; engaged = true; } }],
+    [frame, "click", (e) => { if (lastPointer === "touch" && !(e.target as Element).closest(".cs-web-pause")) onTap.current?.(); }],
+    [frame, "focusin", () => { state.current = take(state.current); }],
+    [frame, "focusout", (e) => { if (!frame.contains((e as FocusEvent).relatedTarget as Node | null)) state.current = release(state.current); }],
+    [window, "scroll", onPageScroll, { passive: true }],
+  ]);
+  return {
+    engaged: () => engaged,
+    stop: () => {
+      window.clearTimeout(timer);
+      off();
+    },
   };
 }
 
-// `hands` is the frame (the pointer, touch and focus area); `scroller` its scrolling viewport.
+// The wheel moves the mockup only once engaged, and passes on to the page at either end; the keys move
+// it while it has focus. Lenis is told to leave an event alone only when the mockup takes it.
+function watchScrollInput(el: HTMLElement, engaged: () => boolean): () => void {
+  const move = (delta: number) => {
+    el.scrollTop = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, el.scrollTop + delta));
+  };
+  const onWheel = (e: Event) => {
+    const w = e as WheelEvent;
+    const delta = wheelPixels(w.deltaY, w.deltaMode, el.clientHeight);
+    if (wheelGoesTo(engaged(), el.scrollTop, el.scrollHeight - el.clientHeight, delta) === "frame") {
+      el.setAttribute("data-lenis-prevent", "");
+      w.preventDefault();
+      move(delta);
+    } else {
+      el.removeAttribute("data-lenis-prevent");
+    }
+  };
+  const onKey = (e: Event) => {
+    const k = e as KeyboardEvent;
+    if (k.target !== el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    const delta = keyPixels(k.key, k.shiftKey, el.clientHeight, max, el.scrollTop);
+    if (delta === null || wheelGoesTo(true, el.scrollTop, max, delta) === "page") return;
+    k.preventDefault();
+    move(delta);
+  };
+  return listen([
+    [el, "wheel", onWheel, { passive: false }],
+    [el, "keydown", onKey],
+  ]);
+}
+
+// `hands` is the frame (the pointer and focus area); `scroller` its viewport.
 export function useWebsiteScroll(
   hands: React.RefObject<HTMLElement | null>,
   scroller: React.RefObject<HTMLElement | null>,
-  { paused, enabled }: { paused: boolean; enabled: boolean },
+  { paused, enabled, onTap }: { paused: boolean; enabled: boolean; onTap?: () => void },
 ) {
   const state = useRef<ScrollState>(initialScroll());
+  const tap = useRef(onTap);
+  useEffect(() => {
+    tap.current = onTap;
+  }, [onTap]);
   useEffect(() => {
     state.current = { ...state.current, paused };
   }, [paused]);
   useEffect(() => {
     const frame = hands.current;
     const el = scroller.current;
-    if (!enabled || !frame || !el) return;
-    const stopLoop = runWhileShown(el, state);
-    const stopHands = listenForHands(frame, state);
+    if (!frame || !el) return;
+    // Scrolling by hand works with or without motion; the auto scroll only with it.
+    const watched = watchHands(frame, state, tap);
+    const stopInput = watchScrollInput(el, watched.engaged);
+    const stopLoop = enabled ? runWhileShown(el, state) : () => {};
     return () => {
       stopLoop();
-      stopHands();
+      stopInput();
+      watched.stop();
     };
   }, [hands, scroller, enabled]);
 }
