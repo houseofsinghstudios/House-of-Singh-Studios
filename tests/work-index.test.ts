@@ -58,7 +58,7 @@ test("the lists: five business types with their words, four buyer disciplines, a
   ]);
   assert.equal(DEFAULT_BUSINESS_WORD, "your kind of business");
   assert.deepEqual(BUYER_DISCIPLINES.map((d) => d.id), ["identity", "packaging", "websites", "photography"]);
-  // The /work line before a discipline is chosen: "Work for your kind of business, in every discipline".
+  // The /work line before a discipline is chosen: "Work for your kind of business in every discipline".
   assert.equal(DEFAULT_DISCIPLINE_WORD, "every discipline");
   assert.deepEqual(SECTOR_OPTIONS.map((o) => o.value), ["food-and-drink", "events", "beauty-and-fragrance", "fashion-and-jewellery", "home-and-lifestyle", "other"]);
   assert.equal(SECTOR_OPTIONS[5].title, "Other (shows on /work, but in no business type)");

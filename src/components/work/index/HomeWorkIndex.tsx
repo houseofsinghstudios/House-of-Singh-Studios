@@ -1,6 +1,6 @@
 "use client";
 // A client component: the homepage's (01) Selected work, a short Living Index. The visitor finishes
-// "See our work for [your kind of business]." and the six rows reorder: that business type's work from
+// "See our work for [your kind of business]" (no full stop) and the six rows reorder: that business type's work from
 // the whole portfolio first, then the curated six fill the places left. The same rows, lists and image
 // window as /work (index-shared.ts); the choice is page state only (the address does not change) and
 // carries forward through the closing link to /work?for=.
@@ -87,7 +87,7 @@ export default function HomeWorkIndex({ items, orders, label, headingId }: Props
         {label}
         <h2 id={headingId} className="hw-sentence">
           See our work for{" "}
-          <Choice words={sentenceWords(choice).business} open={lists.open === "business"} controls={panelId} onToggle={() => lists.toggle("business")} choiceRef={lists.refs.business} />.
+          <Choice words={sentenceWords(choice).business} open={lists.open === "business"} controls={panelId} onToggle={() => lists.toggle("business")} choiceRef={lists.refs.business} />
         </h2>
         <WorkChoicePanel id={panelId} open={lists.open === "business"} label="Your kind of business" options={businessOptions(items, choice, choose)} withOther onClose={lists.close} />
       </div>

@@ -154,6 +154,9 @@ test("phones: the window follows the header, from the one hidden state the heade
 test("the sentence is the page's h2, so the outline runs H1, H2, then the project H3s (site audit S-07)", () => {
   const sentence = readFileSync("src/components/work/index/WorkSentence.tsx", "utf8");
   assert.match(sentence, /<h2 className="wi-sentence">\s*Work for\{" "\}/);
+  // No comma and no full stop (Dec 2026): "Work for food and drink in packaging".
+  assert.match(sentence, /choiceRef=\{refs\.business\} \/>\s*<br className="wi-br" \/> in\{" "\}/);
+  assert.match(sentence, /choiceRef=\{refs\.discipline\} \/>\s*<\/h2>/);
   assert.doesNotMatch(sentence, /<p className="wi-sentence">/);
   assert.match(readFileSync("src/app/(site)/work/page.tsx", "utf8"), /<h1 className="sr-only">Work: /, "the hidden H1 stays");
 });

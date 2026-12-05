@@ -81,6 +81,8 @@ test("structure: a server section, the h2 sentence in the island, rows as h3 lin
   assert.match(section, /<EditorialLabel number="01" text="Selected work" \/>/);
   const island = code("src/components/work/index/HomeWorkIndex.tsx");
   assert.match(island, /<h2 id=\{headingId\} className="hw-sentence">\s*See our work for\{" "\}\s*<Choice /);
+  // No full stop after the choice (Dec 2026): "See our work for food and drink".
+  assert.match(island, /choiceRef=\{lists\.refs\.business\} \/>\s*<\/h2>/);
   assert.doesNotMatch(island, /useRouter|router\.|useSearchParams|history\./, "the choice is page state only");
   // The closing row holds the link to /work only (owner decision, Nov 2026); the type labels stay.
   assert.doesNotMatch(island, /Client work first|explorations are marked/);
@@ -89,6 +91,8 @@ test("structure: a server section, the h2 sentence in the island, rows as h3 lin
   // Home rows: the name and the meta line, no strip; the home window: no frame code (Dec 2026).
   assert.match(rows, /strip=\{!home\}/);
   assert.match(rows, /\{strip && <Strip /);
+  // Home rows have no year (Dec 2026); the type label stays where it was. /work keeps the year.
+  assert.match(rows, /\(\(strip && item\.year\) \|\| item\.typeLabel\) && \(\s*<span className="wi-year">\s*\{strip && item\.year\}/);
   assert.match(island, /codes=\{false\}/);
   assert.doesNotMatch(island, /<WorkRows[^>]*armed=/, "no strip, so nothing in the rows waits for intent");
   const homeCss = read("src/components/work/index/home-work.css");
