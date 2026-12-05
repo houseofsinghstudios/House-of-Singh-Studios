@@ -49,9 +49,10 @@ function Row({ item, dim, strip, onRowEnter, onRowFocus, onImageEnter, onImageLe
       {strip && <Strip item={item} onImageEnter={onImageEnter} onImageLeave={onImageLeave} />}
       <p className="wi-meta">
         <span>{item.meta}</span>
-        {(item.year || item.typeLabel) && (
+        {/* The year on /work only; the homepage rows keep just the type label, in the same place. */}
+        {((strip && item.year) || item.typeLabel) && (
           <span className="wi-year">
-            {item.year}
+            {strip && item.year}
             {item.typeLabel && <span className="editorial-label wi-type">{item.typeLabel}</span>}
           </span>
         )}
