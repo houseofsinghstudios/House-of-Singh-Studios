@@ -1,9 +1,13 @@
 "use client";
-// One Project Planner question. Client component: it holds the step's validation message and
-// moves focus to the step heading when it appears.
+// One Project Planner question. Client component: it holds the step's validation message, moves
+// focus to the step heading when it appears, and on the three single answer questions moves on by
+// itself 300ms after an answer is tapped or clicked (never on the arrow keys or Space: a radio group's
+// keyboard behaviour stays as it is). Continue stays on every question.
 
 import { useEffect, useRef, useState } from "react";
 import IntentLink from "@/components/IntentLink";
+import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
+import { AUTO_ADVANCE, AUTO_ADVANCE_MS } from "@/lib/project-planner/auto-advance";
 import { FLOW, GOAL, NEEDS, PRIORITIES, SERVICE_LABELS, START, TIMING } from "@/lib/project-planner/content";
 import { priorityOptions, toggleMulti, type Draft } from "@/lib/project-planner/engine";
 import { GOAL_IDS, HELP, MAX_NEEDS, MAX_PRIORITIES, SERVICE_IDS, START_IDS, TIMING_IDS, type ServiceId } from "@/lib/project-planner/types";
@@ -21,8 +25,13 @@ interface Props {
   onChange: (patch: Partial<Draft>) => void;
   onContinue: () => void;
   onBack: () => void;
+  // "Rather talk now? Book a discovery call" was followed from this question.
+  onTalk: () => void;
   isLast: boolean;
 }
+
+// A click counts as a tap or a click only right after a pointer went down on the answer.
+const POINTER_WINDOW_MS = 1000;
 
 const QUESTIONS: Record<StepKey, { question: string; helper: string }> = {
   needs: NEEDS,
@@ -71,17 +80,37 @@ function MainFocus({ draft, onPrimary }: { draft: Draft; onPrimary: (p: ServiceI
   );
 }
 
-export default function PlannerStep({ step, index, total, draft, onNeeds, onPrimary, onChange, onContinue, onBack, isLast }: Props) {
+export default function PlannerStep({ step, index, total, draft, onNeeds, onPrimary, onChange, onContinue, onBack, onTalk, isLast }: Props) {
   const [message, setMessage] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { question, helper } = QUESTIONS[step];
   const selected = selectedFor(step, draft);
   const multi = step === "needs" || step === "priorities";
+  const auto = AUTO_ADVANCE.includes(step);
+  const pointerAt = useRef(0);
+  const advance = useRef<number | undefined>(undefined);
+  // The latest Continue, so the advance sees the answer just chosen (it renders before the wait ends).
+  const continueRef = useRef(onContinue);
+  useEffect(() => {
+    continueRef.current = onContinue;
+  });
 
   // Each step mounts fresh (the flow keys it by step), so only focus needs setting here.
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
   }, [step]);
+
+  // Back, or anything else that leaves the question, cancels a pending advance.
+  useEffect(() => () => window.clearTimeout(advance.current), []);
+
+  // A tap or click on an answer (the answer already chosen included): on after 300ms. A second tap
+  // restarts the wait. Arrow keys and Space also click a radio, but no pointer went down, so they stay.
+  function pick() {
+    if (Date.now() - pointerAt.current > POINTER_WINDOW_MS) return;
+    pointerAt.current = 0;
+    window.clearTimeout(advance.current);
+    advance.current = window.setTimeout(() => continueRef.current(), AUTO_ADVANCE_MS);
+  }
 
   function toggle(id: string) {
     setMessage("");
@@ -107,9 +136,20 @@ export default function PlannerStep({ step, index, total, draft, onNeeds, onPrim
     <div className="pp-step">
       <p className="pp-progress">{FLOW.progress(index + 1, total)}</p>
       <h2 ref={headingRef} id={`pp-q-${step}`} className="pp-question" tabIndex={-1}>{question}</h2>
+      {/* Read with the question, before an answer is chosen: VoiceOver and TalkBack taps move on too. */}
+      {auto && <p id={`pp-auto-${step}`} className="sr-only">{FLOW.autoAdvance}</p>}
       <p id={`pp-help-${step}`} className="pp-helper">{helper}</p>
       <fieldset className="pp-fieldset" aria-labelledby={`pp-q-${step}`}>
-        <OptionList name={`pp-${step}`} type={multi ? "checkbox" : "radio"} options={optionsFor(step, draft)} selected={selected} onToggle={toggle} describedBy={`pp-help-${step}`} />
+        <OptionList
+          name={`pp-${step}`}
+          type={multi ? "checkbox" : "radio"}
+          options={optionsFor(step, draft)}
+          selected={selected}
+          onToggle={toggle}
+          describedBy={auto ? `pp-auto-${step} pp-help-${step}` : `pp-help-${step}`}
+          onPointer={auto ? () => (pointerAt.current = Date.now()) : undefined}
+          onPick={auto ? pick : undefined}
+        />
       </fieldset>
       <p className="pp-message" role="status" aria-live="polite">{message}</p>
       {step === "needs" && (
@@ -124,6 +164,10 @@ export default function PlannerStep({ step, index, total, draft, onNeeds, onPrim
         <button type="button" className="btn-primary pp-btn" onClick={next}>{isLast ? FLOW.seeBrief : FLOW.continue}</button>
         <button type="button" className="pp-quiet" onClick={onBack}>{FLOW.back}</button>
       </div>
+      <p className="pp-small pp-talk">
+        {FLOW.talkLead}{" "}
+        <a href={DISCOVERY_CALL_URL} className="pp-link" target="_blank" rel="noopener noreferrer" onClick={onTalk}>{FLOW.talkLink}</a>
+      </p>
     </div>
   );
 }
