@@ -44,6 +44,13 @@ For each row: do the action once, then find the event in DebugView, open it, and
 | 21 | Homepage (03) Proof above 1080px wide, a promise in the index | `proof_index_click` | `promise` |
 | 22 | Homepage (04) Start, a chip, twice | `home_start_chip` | `service` the planner id, `selected` true, then false |
 | 23 | Homepage (04) Start, "Plan your project" | `home_start_plan_click` | `services_count` |
+| 24 | /start?from=home_start (the planner opens on its intro) | `planner_view` | `entry_placement` home_start, `preselected_count` 0, `opened_on` intro |
+| 25 | /start?service=identity,website&begin=1 | `planner_view` | `entry_placement` direct, `preselected_count` 2, `opened_on` step_2 |
+| 26 | /start, Start, then each question in turn | `planner_step_view` | `step_number` 1 to 5, `step_id` needs, start, goal, priorities, timing, `total_steps` 5 (4, without priorities, when "I need help defining the work" is chosen) |
+| 27 | /start, Continue on each question | `planner_step_answer` | `step_number` and `step_id` of the question just answered |
+| 28 | /start, the finished brief | `planner_brief_view` | `primary_service` the main service id (for example identity) |
+| 29 | The brief, "Choose a time for your call" | `planner_call_click` | `primary_service` |
+| 30 | The brief, "Send my brief" (the form opens) | `planner_send_open` | none |
 
 ## Network panel: what each collect request contains
 
@@ -53,6 +60,26 @@ In the browser's developer tools, Network, filter by `collect`. Each hit is a re
 - [ ] Each click to another page: one more `en=page_view` with the new `dl`, `dt`, `ep.content_group` and `ep.page_path`.
 - [ ] Every other event (`home_start_chip`, `generate_lead` and the rest) carries the same `dl`, `ep.content_group` and `ep.page_path` of the page it happened on, plus its own `ep.` parameters (for example `ep.lead_type=contact`).
 - [ ] A `page_view` hit **without** `ep.content_group` is not the site's: it is GA's own history page view. Turn off "Page changes based on browser history events" (see Before you start).
+
+## The planner funnel
+
+Rows 24 to 30 are Google Analytics only: nothing about them goes to n8n. Each counts once per brief: go
+Back to a question and forward again, and DebugView shows no second `planner_step_view` or
+`planner_step_answer` for it. "Start again" begins a new brief, so its run counts again. None of them
+carries a name, an email, a company, a note or any other text the visitor typed.
+
+`planner_view`, and the first question on a `?begin=1` link, fire as the page mounts, before the
+tracker has read consent. They wait (funnelSender) and arrive a moment after the page view, in order.
+In a strict region they arrive only once the visitor accepts analytics; without consent they never go.
+Each funnel event also carries the shared page context (`page_location`, `page_path`, `page_title`,
+`content_group`), as every event does. "Choose a time for your call" also sends the site wide
+`discovery_call_click` (row 11) just before `planner_call_click`.
+
+To read the drop-off, register these event parameters as custom dimensions (Admin, Custom definitions;
+event scope): `entry_placement`, `opened_on`, `step_id`, `primary_service`, and as custom metrics or
+dimensions `step_number`, `total_steps` and `preselected_count`. Then build a funnel exploration:
+`planner_view`, `planner_step_view` with `step_number` 1, 2, 3, 4 and 5 (or by `step_id`),
+`planner_brief_view`, `planner_call_click`, and `generate_lead` with `lead_type` project_planner.
 
 ## Check it never fires twice
 
