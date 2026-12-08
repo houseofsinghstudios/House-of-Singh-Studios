@@ -136,7 +136,7 @@ export const SERVICE_PAGES: Record<string, ServicePageCopy> = {
       {
         label: "(Product photography)",
         heading: "Product photography for Toronto brands",
-        body: "Product photography for online stores, packaging launches and wholesale catalogues: clean shots on white for marketplaces, styled scenes for your website and social, and detail images that answer the questions buyers ask, all planned from your brand and packaging.",
+        body: "Product photography for online stores, packaging launches and wholesale catalogues: clean shots on white for marketplaces, styled scenes for your website and social, and detail images that answer the questions buyers ask, all planned from your brand and packaging. See [product photography](/services/visual-media/product-photography).",
       },
       {
         label: "(Video)",
