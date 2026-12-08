@@ -51,6 +51,7 @@ For each row: do the action once, then find the event in DebugView, open it, and
 | 28 | /start, the finished brief | `planner_brief_view` | `primary_service` the main service id (for example identity) |
 | 29 | The brief, "Choose a time for your call" | `planner_call_click` | `primary_service` |
 | 30 | The brief, "Send my brief" (the form opens) | `planner_send_open` | none |
+| 31 | Any question, "Rather talk now? Book a discovery call" | `planner_skip_to_call`, and `discovery_call_click` (row 11) just before it | `step_id` of the question left from |
 
 ## Network panel: what each collect request contains
 
@@ -63,7 +64,7 @@ In the browser's developer tools, Network, filter by `collect`. Each hit is a re
 
 ## The planner funnel
 
-Rows 24 to 30 are Google Analytics only: nothing about them goes to n8n. Each counts once per brief: go
+Rows 24 to 31 are Google Analytics only: nothing about them goes to n8n. Each counts once per brief: go
 Back to a question and forward again, and DebugView shows no second `planner_step_view` or
 `planner_step_answer` for it. "Start again" begins a new brief, so its run counts again. None of them
 carries a name, an email, a company, a note or any other text the visitor typed.

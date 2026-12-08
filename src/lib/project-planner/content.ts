@@ -37,6 +37,11 @@ export const FLOW = {
   chooseMainFocus: "Which one is the main focus?",
   updated: "Your plan has been updated.",
   required: "Choose an option to continue.",
+  // Read with the question on the three single answer questions, which move on when an answer is tapped.
+  autoAdvance: "Choosing an answer moves to the next question.",
+  // Under every question's buttons: straight to the call.
+  talkLead: "Rather talk now?",
+  talkLink: "Book a discovery call",
 };
 
 export const SERVICE_LABELS: Record<ServiceId, string> = {

@@ -223,6 +223,42 @@
 .pp-step-actions .pp-quiet {
   margin-top: 24px;
 }
+/* Under the buttons on every question: straight to the call. */
+.pp-talk {
+  margin-top: 16px;
+}
+/* Phones and tablets: Continue and Back stay on screen, in a bar at the foot of the window, on Silver
+   Mist with a hairline above. It is sticky inside its question, so it rests under the last option at
+   the end of the scroll and covers nothing there, and it leaves with the question. Under the header and
+   the drawer (z-index 130, 121, 120). */
+@media (max-width: 1080px) {
+  .pp-step-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin-top: 24px;
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+  .pp-step-actions .pp-btn {
+    margin-top: 0;
+    min-height: 44px;
+  }
+  .pp-step-actions .pp-quiet {
+    margin-top: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+}
+/* Tablets: the consent card is fixed in the bottom left there, so it rises above the bar. */
+@media (min-width: 768px) and (max-width: 1080px) {
+  body:has(.pp-step-actions) .cx-root {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
 .pp-focus {
   margin-top: 24px;
 }
@@ -317,6 +353,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 16px;
+}
+/* The call under the headline, before the brief's sections. */
+.pp-actions-top {
+  margin-bottom: 40px;
+}
+.pp-actions-top .pp-btn {
+  margin-top: 4px;
 }
 /* Under the actions: what happens to the answers before the call. */
 .pp-call-line {

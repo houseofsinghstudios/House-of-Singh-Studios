@@ -55,6 +55,12 @@ export function callClick(briefId: string, primary: ServiceId): FunnelEvent {
   return { event: "planner_call_click", key: briefId, params: { primary_service: primary } };
 }
 
+// "Rather talk now? Book a discovery call" under a question: which question the visitor left from.
+// Once per brief and question.
+export function skipToCall(briefId: string, step: FunnelStep): FunnelEvent {
+  return { event: "planner_skip_to_call", key: `${briefId}:${step}`, params: { step_id: step } };
+}
+
 // The send form opens ("Send my brief").
 export function sendOpen(briefId: string): FunnelEvent {
   return { event: "planner_send_open", key: briefId, params: {} };

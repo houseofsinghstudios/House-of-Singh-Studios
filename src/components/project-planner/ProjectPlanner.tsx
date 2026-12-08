@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { buildBrief, validateAnswers, withNeeds, withPrimary, type Draft } from "@/lib/project-planner/engine";
 import { bookingUrl } from "@/lib/project-planner/links";
 import { parsePlacement, plannerOpening } from "@/lib/project-planner/start-links";
-import { briefView, callClick, funnelSender, openedOn, plannerView, sendOpen, stepAnswer, stepView } from "@/lib/project-planner/funnel";
+import { briefView, callClick, funnelSender, openedOn, plannerView, sendOpen, skipToCall, stepAnswer, stepView } from "@/lib/project-planner/funnel";
 import { FLOW, INTRO } from "@/lib/project-planner/content";
 import type { ActionId, Optional, ServiceId } from "@/lib/project-planner/types";
 import PlannerIntro from "./PlannerIntro";
@@ -159,6 +159,12 @@ export default function ProjectPlanner({ related, initialServices, begin = false
     requestAnimationFrame(() => document.getElementById("pp-send-heading")?.focus());
   }
 
+  // "Rather talk now? Book a discovery call" under a question (the site wide discovery_call_click
+  // goes on its own). Nothing to n8n: no brief exists yet.
+  function onTalk() {
+    if (session.current) sendFunnel(skipToCall(session.current.briefId, steps[stepIndex]));
+  }
+
   async function onSend(contact: Contact, honeypot: string, heard: Heard): Promise<boolean> {
     if (!session.current || !answers) return false;
     // The brief goes with where this session began (session only).
@@ -196,6 +202,7 @@ export default function ProjectPlanner({ related, initialServices, begin = false
             onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))}
             onContinue={continueFrom}
             onBack={() => (stepIndex === 0 ? go("intro", 0) : go("step", stepIndex - 1))}
+            onTalk={onTalk}
             isLast={stepIndex === steps.length - 1}
           />
         )}

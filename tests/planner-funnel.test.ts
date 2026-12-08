@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { briefView, callClick, funnelSender, openedOn, plannerView, sendOpen, stepAnswer, stepView, type FunnelEvent, type FunnelStep } from "@/lib/project-planner/funnel";
+import { briefView, callClick, funnelSender, openedOn, plannerView, sendOpen, skipToCall, stepAnswer, stepView, type FunnelEvent, type FunnelStep } from "@/lib/project-planner/funnel";
 import { setAllowed, trackOnce } from "@/lib/analytics";
 import { ENTRY_PLACEMENTS } from "@/lib/project-planner/start-links";
 import { SERVICE_IDS } from "@/lib/project-planner/types";
@@ -49,6 +49,10 @@ test("brief view, call click and send open: once per brief; the first two carry 
   assert.deepEqual(sendOpen("b1"), { event: "planner_send_open", key: "b1", params: {} });
 });
 
+test("skip to call: which question the visitor left from, once per brief and question", () => {
+  assert.deepEqual(skipToCall("b1", "goal"), { event: "planner_skip_to_call", key: "b1:goal", params: { step_id: "goal" } });
+});
+
 test("anonymous only: every parameter is on the allow list, with fixed values", () => {
   const ALLOWED: Record<string, (v: unknown) => boolean> = {
     entry_placement: (v) => v === "direct" || (ENTRY_PLACEMENTS as readonly string[]).includes(v as string),
@@ -66,9 +70,10 @@ test("anonymous only: every parameter is on the allow list, with fixed values", 
     ...UNSURE.map((_, i) => stepAnswer("b", UNSURE, i)),
     ...SERVICE_IDS.flatMap((id) => [briefView("b", id), callClick("b", id)]),
     sendOpen("b"),
+    ...FIVE.map((step) => skipToCall("b", step)),
   ];
   for (const e of events) {
-    assert.match(e.event, /^planner_(view|step_view|step_answer|brief_view|call_click|send_open)$/);
+    assert.match(e.event, /^planner_(view|step_view|step_answer|brief_view|call_click|send_open|skip_to_call)$/);
     for (const [key, value] of Object.entries(e.params)) {
       assert.ok(ALLOWED[key], `${e.event}: ${key} is not on the allow list`);
       assert.ok(ALLOWED[key](value), `${e.event}: ${key}=${String(value)} is not a fixed value`);

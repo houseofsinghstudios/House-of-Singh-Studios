@@ -71,6 +71,10 @@ export default function PlannerBrief(p: Props) {
       <p className="pp-label">{brief.intro}</p>
       <h2 className="pp-headline" tabIndex={-1}>{brief.headline}</h2>
       <p className="pp-announce" role="status" aria-live="polite">{p.announcement}</p>
+      {/* The call, seen without scrolling: the same link, with the brief's notes, as at the foot. */}
+      <div className="pp-actions pp-actions-top pp-no-print">
+        <ActionButton action="book" primary href={p.bookingHref} onAction={p.onAction} />
+      </div>
 
       <Section title={BRIEF.toldTitle}>
         <ul className="pp-chips">

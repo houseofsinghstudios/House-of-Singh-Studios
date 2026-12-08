@@ -14,21 +14,25 @@ interface Props {
   selected: string[];
   onToggle: (id: string) => void;
   describedBy?: string;
+  // A pointer went down on an answer, then an answer was clicked (the auto advance questions).
+  onPointer?: () => void;
+  onPick?: (id: string) => void;
 }
 
-export default function OptionList({ name, type, options, selected, onToggle, describedBy }: Props) {
+export default function OptionList({ name, type, options, selected, onToggle, describedBy, onPointer, onPick }: Props) {
   return (
     <div className="pp-options">
       {options.map((o) => {
         const checked = selected.includes(o.id);
         return (
-          <label key={o.id} className={`pp-option${checked ? " is-selected" : ""}`}>
+          <label key={o.id} className={`pp-option${checked ? " is-selected" : ""}`} onPointerDown={onPointer}>
             <input
               type={type}
               name={name}
               value={o.id}
               checked={checked}
               onChange={() => onToggle(o.id)}
+              onClick={onPick ? () => onPick(o.id) : undefined}
               aria-describedby={describedBy}
               className="pp-input"
             />
