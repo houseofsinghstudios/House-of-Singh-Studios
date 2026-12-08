@@ -3,6 +3,9 @@
 // Client component: it holds the draft in memory only (never stored in the browser), recomputes the
 // brief as answers change and sends the four events. The brief comes from the same rule based
 // engine the server uses. No AI is involved, and nothing is sent until the visitor starts.
+// Google Analytics also sees the funnel (src/lib/project-planner/funnel.ts): the planner's view, each
+// question shown and answered, the brief, the call click and the send form, once per brief through
+// trackOnce, anonymous, and never to n8n.
 // The first screen paints at once, with no fade, so the page's largest text (the LCP) is drawn with
 // the first paint; data-moved on the root, set on the first screen change, lets every later screen
 // fade in as before (site audit S-11, planner.css).
@@ -10,7 +13,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildBrief, validateAnswers, withNeeds, withPrimary, type Draft } from "@/lib/project-planner/engine";
 import { bookingUrl } from "@/lib/project-planner/links";
-import { plannerOpening } from "@/lib/project-planner/start-links";
+import { parsePlacement, plannerOpening } from "@/lib/project-planner/start-links";
+import { briefView, callClick, funnelSender, openedOn, plannerView, sendOpen, stepAnswer, stepView } from "@/lib/project-planner/funnel";
 import { FLOW, INTRO } from "@/lib/project-planner/content";
 import type { ActionId, Optional, ServiceId } from "@/lib/project-planner/types";
 import PlannerIntro from "./PlannerIntro";
@@ -18,7 +22,7 @@ import PlannerStep, { type StepKey } from "./PlannerStep";
 import PlannerBrief, { type CaseStudyLink } from "./PlannerBrief";
 import PlannerSendForm from "./PlannerSendForm";
 import { sendEvent, startSession, type Contact, type Heard, type Session } from "./events";
-import { leadParams, trackOnce } from "@/lib/analytics";
+import { leadParams, submissionId, trackOnce } from "@/lib/analytics";
 import { sessionStore } from "@/lib/campaign";
 import { readLeadSource } from "@/lib/lead-source";
 import "./planner.css";
@@ -32,6 +36,10 @@ interface Props {
 }
 
 type Screen = "intro" | "step" | "brief";
+
+// A funnel event to Google Analytics, once for its key (trackOnce); one that comes before the
+// tracker has read the visitor's consent waits until it has (funnelSender).
+const sendFunnel = funnelSender();
 
 const stepsFor = (d: Draft): StepKey[] => ["needs", "start", "goal", ...(d.needs.includes("unsure") ? [] : (["priorities"] as StepKey[])), "timing"];
 
@@ -57,6 +65,8 @@ export default function ProjectPlanner({ related, initialServices, begin = false
   const session = useRef<Session | null>(null);
   const viewedFor = useRef<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  // This page load's id for planner_view: once per load, even when React runs the effect twice.
+  const loadId = useRef("");
 
   const steps = stepsFor(draft);
   const valid = useMemo(() => validateAnswers(draft), [draft]);
@@ -85,6 +95,22 @@ export default function ProjectPlanner({ related, initialServices, begin = false
     void sendEvent(session.current, { event: "started" });
   }, [begin]);
 
+  // planner_view: where the visit came from, the services chosen before arriving, where it opened.
+  useEffect(() => {
+    loadId.current ||= submissionId();
+    const placement = parsePlacement(new URLSearchParams(window.location.search).get("from"));
+    sendFunnel(plannerView(loadId.current, placement, initialServices.length, openedOn(opening.screen, opening.stepIndex)));
+  }, [initialServices, opening]);
+
+  // planner_step_view: each question as it shows, once per brief (declared after the begin effect,
+  // so a begin link's session exists by now).
+  const stepKey = steps.join(",");
+  useEffect(() => {
+    const s = session.current;
+    if (screen !== "step" || !s) return;
+    sendFunnel(stepView(s.briefId, stepKey.split(",") as StepKey[], stepIndex));
+  }, [screen, stepIndex, stepKey]);
+
   function showBrief() {
     if (session.current) setBriefId(session.current.briefId);
     go("brief");
@@ -96,6 +122,7 @@ export default function ProjectPlanner({ related, initialServices, begin = false
   }
 
   function continueFrom() {
+    if (session.current) sendFunnel(stepAnswer(session.current.briefId, steps, stepIndex));
     const firstMissing = steps.findIndex((s, i) => i > stepIndex && !isAnswered(s, draft));
     if (editing && answers && firstMissing === -1) {
       setEditing(false);
@@ -114,6 +141,7 @@ export default function ProjectPlanner({ related, initialServices, begin = false
     if (screen !== "brief" || !answers || !s || viewedFor.current === s.briefId) return;
     viewedFor.current = s.briefId;
     void sendEvent(s, { event: "viewed", answers });
+    sendFunnel(briefView(s.briefId, answers.primary));
   }, [screen, answers]);
 
   useEffect(() => {
@@ -123,8 +151,10 @@ export default function ProjectPlanner({ related, initialServices, begin = false
   function onAction(action: ActionId) {
     if (action === "book") {
       if (session.current) void sendEvent(session.current, { event: "call_clicked" });
+      if (session.current && answers) sendFunnel(callClick(session.current.briefId, answers.primary));
       return;
     }
+    if (session.current) sendFunnel(sendOpen(session.current.briefId));
     setShowSend(true);
     requestAnimationFrame(() => document.getElementById("pp-send-heading")?.focus());
   }
