@@ -1,4 +1,4 @@
-// "(0N) Questions" on a service page, after Related work, in the editorial split of "Across the GTA":
+// "(0N) Questions" on a service page (unnumbered, "(Questions)", on /services and the sub pages), after Related work, in the editorial split of "Across the GTA":
 // label, heading and a note offering a discovery call on the left, the accordion on the right (the
 // same accordion as the Initiatives and Partners questions: all closed, each question an h3). The
 // answers are in the server HTML while closed. Links written in an answer render as links; the
@@ -14,7 +14,7 @@ import "@/components/initiatives/initiatives.css";
 
 const NOTE = `Have a question that is not here? [Book a 30 minute discovery call](${DISCOVERY_CALL_URL}).`;
 
-export default function ServiceQuestions({ faqs, number }: { faqs?: ServiceFaq[]; number: string }) {
+export default function ServiceQuestions({ faqs, number }: { faqs?: ServiceFaq[]; number?: string }) {
   if (!faqs || faqs.length === 0) return null;
   const steps = faqs.map((f, i) => ({ step: String(i + 1).padStart(2, "0"), name: f.question, description: <InlineLinks text={f.answer} /> }));
   return (

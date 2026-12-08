@@ -277,7 +277,9 @@ test("labels: missing page titles and the error buttons in sentence case", () =>
     assert.match(src, /Go to the homepage/, f);
     assert.match(src, /Contact the studio/, f);
   }
-  assert.match(readFileSync("src/components/services/ServiceDetail.tsx", "utf8"), /\n\s*Plan your project\n/, "the service CTA is the main action name");
+  // The service pages' dark call to action (ServiceCta, shared by the pillars and their sub pages).
+  assert.match(readFileSync("src/components/services/ServiceCta.tsx", "utf8"), /\n\s*Plan your project\n/, "the service CTA is the main action name");
+  assert.match(readFileSync("src/components/services/ServiceDetail.tsx", "utf8"), /<ServiceCta heading=\{service\.ctaHeading\} planHref=\{planHref\} \/>/);
 });
 
 test("labels: the /services Learn more links keep their hidden service names", () => {

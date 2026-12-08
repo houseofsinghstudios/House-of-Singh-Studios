@@ -5,11 +5,14 @@ import DisciplineTags from "@/components/work/DisciplineTags";
 import ServiceProjectCard from "@/components/services/ServiceProjectCard";
 import { serviceLinkTopic } from "@/lib/linking";
 import type { ServiceProject } from "@/lib/sanity/projects";
+import { PILLAR_NAMES } from "@/lib/service-path";
+import { subpagesOf } from "@/data/service-subpages";
+import { HUB_LINE } from "@/data/services-hub";
 
 const BLOCKS = [
   {
     number: "01",
-    label: "Brand identity",
+    label: PILLAR_NAMES["brand-identity"],
     name: "Brand Identity and Visual Design",
     description:
       "Your business has grown. Your brand has not kept up. Prospects compare you to competitors with sharper visuals and walk away. We build complete visual systems that make your business look as established as it actually is.",
@@ -31,7 +34,7 @@ const BLOCKS = [
   },
   {
     number: "02",
-    label: "Visual media",
+    label: PILLAR_NAMES["visual-media"],
     name: "Visual Media and Content Production",
     description:
       "Your content looks different on every platform. Nothing connects. We direct and produce brand photography, video, and content systems that hold together across every channel.",
@@ -50,7 +53,7 @@ const BLOCKS = [
   },
   {
     number: "03",
-    label: "Digital design",
+    label: PILLAR_NAMES["digital-design"],
     name: "Digital Design and Experience",
     description:
       "Your website exists. But it does not work for your business. People browse for 30 seconds and leave. We design digital experiences where every page has a job.",
@@ -71,7 +74,7 @@ const BLOCKS = [
   },
   {
     number: "04",
-    label: "Creative strategy",
+    label: PILLAR_NAMES["creative-strategy"],
     name: "Creative Strategy and Systems",
     description:
       "Your team makes brand decisions without a playbook. Marketing, agencies, freelancers: they all interpret your brand differently. We build the framework that lets your team operate without you.",
@@ -138,6 +141,19 @@ export default function ServiceBlocks({ projectsByCategory }: Props) {
         >
           Four capabilities. Find the one that sounds like yours.
         </p>
+        <p
+          className="svc-hero-stagger"
+          style={{
+            fontFamily: "var(--sans)",
+            fontSize: 15,
+            color: "var(--text-secondary)",
+            lineHeight: 1.65,
+            margin: "12px 0 0",
+            maxWidth: 560,
+          }}
+        >
+          {HUB_LINE}
+        </p>
       </section>
 
       {/* ═══ SERVICE BLOCKS ═══ */}
@@ -159,6 +175,19 @@ export default function ServiceBlocks({ projectsByCategory }: Props) {
                   </li>
                 ))}
               </ul>
+              {/* The service's sub pages, when it has any (src/data/service-subpages.ts). */}
+              {subpagesOf(block.slug).length > 0 && (
+                <>
+                  <p className="svc-del-label">More in {block.label.toLowerCase()}</p>
+                  <ul className="svc-sub-list">
+                    {subpagesOf(block.slug).map((sub) => (
+                      <li key={sub.slug}>
+                        <IntentLink href={sub.path} className="svc-sub-link">{sub.page.name}</IntentLink>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
               {/* "Learn more" on screen; the hidden rest makes the link text itself descriptive. */}
               <IntentLink
                 href={`/services/${block.slug}`}
