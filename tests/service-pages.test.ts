@@ -141,7 +141,8 @@ test("Plan your project: the page's planner services and its own placement, whic
     assert.deepEqual(parseService(params.get("service")), ids, `${slug}: the planner opens with them chosen`);
   }
   const detail = readFileSync("src/components/services/ServiceDetail.tsx", "utf8");
-  assert.match(detail, /<Button href=\{planHref\}/);
+  assert.match(detail, /<ServiceCta heading=\{service\.ctaHeading\} planHref=\{planHref\} \/>/);
+  assert.match(readFileSync("src/components/services/ServiceCta.tsx", "utf8"), /<Button href=\{planHref\}/);
 });
 
 test("the opening paragraph sits under the hero line, and the old description is not repeated under it", () => {

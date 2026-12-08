@@ -11,33 +11,30 @@ import { orderServiceProjects, servicePageCopy } from "@/data/service-pages";
 import { getArticleCards } from "@/lib/sanity/articles";
 import { articleLine, relatedThinking } from "@/lib/linking";
 import { jsonLd } from "@/lib/json-ld";
+import { breadcrumbItems, servicePath } from "@/lib/service-path";
 
 // Same as /services: newly imported projects appear here within a minute, without a deploy.
 export const revalidate = 60;
 
-const serviceSchemaMap: Record<string, { name: string; description: string; breadcrumbName: string; deliverables: string[] }> = {
+const serviceSchemaMap: Record<string, { name: string; description: string; deliverables: string[] }> = {
   "brand-identity": {
     name: "Brand Identity and Visual Design",
     description: "Logo systems, typography, colour architecture, brand guidelines, and visual language that holds across every touchpoint.",
-    breadcrumbName: "Brand Identity",
     deliverables: ["Brand Strategy and Positioning", "Logo System", "Typography System", "Colour Architecture", "Brand Guidelines"],
   },
   "visual-media": {
     name: "Visual Media and Content Production",
     description: "Brand photography, video production, social content systems, and visual storytelling with strategic intent.",
-    breadcrumbName: "Visual Media",
     deliverables: ["Brand Photography", "Video Production", "Social Content Systems", "Creative Direction"],
   },
   "digital-design": {
     name: "Digital Design and Experience",
     description: "Website design direction, interface systems, content architecture, and ongoing digital design support.",
-    breadcrumbName: "Digital Design",
     deliverables: ["UX Research", "UI Design", "Responsive Design", "Development Direction"],
   },
   "creative-strategy": {
     name: "Creative Strategy and Systems",
     description: "Brand positioning, creative direction frameworks, content strategy, and brand governance.",
-    breadcrumbName: "Creative Strategy",
     deliverables: ["Brand Audit", "Positioning", "Content Strategy", "Brand Governance"],
   },
 };
@@ -93,11 +90,8 @@ export default async function ServiceDetailPage({
   const articles = relatedThinking(slug, articleCards).map((a) => ({ ...a, line: articleLine(a.slug, a.line) }));
   return (
     <>
-      <BreadcrumbSchema items={[
-        { name: 'Home', url: 'https://studios.houseofsingh.com' },
-        { name: 'Services', url: 'https://studios.houseofsingh.com/services' },
-        { name: schema?.breadcrumbName || service.name, url: `https://studios.houseofsingh.com/services/${slug}` },
-      ]} />
+      {/* Home, then exactly the path shown at the top of the page (src/lib/service-path.ts). */}
+      <BreadcrumbSchema items={breadcrumbItems(servicePath(slug))} />
       {schema && (
         <script
           type="application/ld+json"

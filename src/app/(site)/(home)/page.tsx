@@ -16,7 +16,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   // absolute: this page sits below the root layout's title template, which would otherwise append the studio name twice.
   title: { absolute: 'House of Singh Studios | Branding and Design Studio, Toronto' },
-  description: 'We design brand identities that change how a business is seen, chosen and valued. Websites and visual media from a design studio in Toronto.',
+  description: 'A Toronto design studio for businesses comparing branding agencies: brand identity, packaging, websites and photography, led by an RGD designer.',
   alternates: { canonical: 'https://studios.houseofsingh.com' },
   openGraph: {
     ...WEBSITE_OG,

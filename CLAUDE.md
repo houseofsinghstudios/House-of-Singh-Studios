@@ -302,16 +302,20 @@ Page endings (as built): most pages end with a "Next" link (NextPageLink, src/co
 
 ### Services Overview (/services)
 As built (src/app/(site)/services/page.tsx, ServiceBlocks.tsx):
-- Hero: text only, no image: the label, the h1 and a line.
+- Hero: text only, no image: the label, the h1, a line, and under it (Search Growth Plan, Dec 2026) "Comparing branding agencies in Toronto? This is what working with a studio looks like: four services, one senior contact, one connected system." (HUB_LINE, src/data/services-hub.ts).
 - Four service blocks, each text left and its project card right (not alternating): "(01) Brand identity" and so on (the block labels in sentence case; the service names are names), the name as h2, the description, the deliverables list, "Learn more" (the dark button with the primary sweep; sr-only service name, protected).
 - Each service block's project card rotates every 5s; every project's image, tags and name are always in the card, stacked in one cell as tall as the tallest, so a change never moves the page (site audit S-12: tags that wrapped to another line shifted the footer by 21px on phones). Without projects the card shows "Project image coming soon" on Cloudy White.
+- Under each block's deliverables, when the service has sub pages: "More in <service>" and a link to each (src/data/service-subpages.ts); nothing without them. The block labels come from PILLAR_NAMES (src/lib/service-path.ts), the names the path at the top of the service pages uses.
+- "(Questions)", unnumbered, before the planner invite (ServiceQuestions with HUB_FAQS, src/data/services-hub.ts, and their FAQPage JSON-LD): "Do you offer the same services as a branding agency?", "Which service should we start with?" (its "plan your project" links to /start?from=services_faq) and "Do you work with businesses outside Toronto?".
 - The planner invite (PlannerInvite: Plan your project, and Book a discovery call as a plain link), the Next link, then the dark call to action "Ready to start a conversation?".
 - No "Services Unpacked" grid: never built.
 
 ### Service Detail (/services/[slug])
 As built (src/components/services/ServiceDetail.tsx; copy from src/data/services.ts, and the Phase 1 additions from src/data/service-pages.ts, HoS Service Pages Fix Brief v2, approved 3 Dec 2026; guard tests/service-pages.test.ts):
 - Titles: "Brand Identity Design Toronto", "Website Design Toronto", "Video & Photo Production Toronto", "Brand Strategy Consultant Toronto", each with " | House of Singh Studios". H1s for Website Design ("Website design and redesign in Toronto") and Photography and Video ("Brand photography, headshots and video production in Toronto").
-- Hero, padding only (no fixed height): the back link to /services, "(Services)", the h1 (the page topic in the small label style, protected H1 swap), the h2 hero line, the opening paragraph (who the studio is, what it makes and the proof), and nothing more: service.description is not shown here (it repeated the opening; it stays in src/data/services.ts for the homepage What we do rows and the Sanity mirror). No view transition name (the unpaired service-<slug> name was removed on 23 Nov 2026).
+- Hero, padding only (no fixed height): the path (ServicePath, since Dec 2026, in place of the back link: "Services / Brand identity" in the label style, every part a link except the page itself, aria-current on it, a nav named "Breadcrumb"; its links 24px tall, 44px at 1080px and below), "(Services)", the h1 (the page topic in the small label style, protected H1 swap), the h2 hero line, the opening paragraph (who the studio is, what it makes and the proof), and nothing more: service.description is not shown here (it repeated the opening; it stays in src/data/services.ts for the homepage What we do rows and the Sanity mirror). No view transition name (the unpaired service-<slug> name was removed on 23 Nov 2026).
+- The path and the BreadcrumbList come from one function (servicePath and breadcrumbItems, src/lib/service-path.ts): Home first in the structured data only, then exactly the visible parts, the same names, addresses and order. The pillar names are the /services block labels in sentence case (PILLAR_NAMES: Brand identity, Visual media, Digital design, Creative strategy); the BreadcrumbList read "Brand Identity" and the like before Dec 2026.
+- "(More in brand identity)" (ServiceMoreLinks, unnumbered, after the added sections): the pillar's sub pages as deliverable rows whose names are links, with their meta descriptions; nothing when the pillar has none.
 - The proof strip under the hero: four short statements in the /partners at a glance row (ServiceProofStrip; two by two on phones), always four: "110+ brand projects across 15 industries.", "TEDxToronto identity system.", "Led by an RGD member.", "Clients in Canada and the US."; on digital design the two website projects, "110+ brand projects, led by an RGD member." and "Clients in Canada and the US.". The numbers come from the shared constants in src/lib/constants/studio-proof.ts (STUDIO_PROOF_LINE, "110+ brand projects across 15 industries"), shared with llms.txt and the Organization description.
 - (01) What you get: the deliverables as one column of rows (ServiceDeliverableRow), beside a spacer.
 - (02) Why it matters: the impact heading and text, on Silver Mist.
@@ -322,6 +326,13 @@ As built (src/components/services/ServiceDetail.tsx; copy from src/data/services
 - (05) How we do it: the process as the services accordion (ServiceDetailAccordion, protected).
 - (06) Related work (ProjectCardRow), when there is any, ordered by orderServiceProjects: the page's lead case studies first (Christmas Carnival and Tairn and Co. on digital design, Bruno Bakehouse on brand strategy), then client and Commons work; then Questions, (07) or (06), with the FAQPage JSON-LD (protected). The added questions close each page's list, so the FAQPage data carries them.
 - The Next link, then the dark call to action: the service's own heading, Book a discovery call, and "Plan your project" to /start with the page's planner services chosen and its own placement (startHref): ?service=identity, website, photo,video or strategy, and from=service_brand_identity, service_digital_design, service_visual_media or service_creative_strategy, which parsePlacement accepts and the brief records as attribution.entryPlacement.
+
+### Service sub pages (/services/[slug]/[sub])
+As built (Search Growth Plan, PR 1, Dec 2026; the route src/app/(site)/services/[slug]/[sub]/page.tsx, ServiceSubpage.tsx; guard tests/service-subpages.test.ts):
+- A sub page exists only when its entry exists in src/data/service-subpages.ts (SERVICE_SUBPAGES, keyed by pillar slug and sub slug; empty until the copy PR). No entry: a redirect set up in Studio or the 404 (redirectOrNotFound), and nothing in the sitemap, llms.txt or any link list. ISR 60 s; generateStaticParams from the entries.
+- An entry: name (the short name in the path and link lists), title (complete, studio name included, at most 60 characters), meta description, H1, a two sentence opening answer, sections (heading and body), case study slugs and Insights slugs (in order; only those that exist show), questions, the planner service and the placement (sub_<sub slug>, unique across pillars). Add the slug to src/data/service-subpage-index.ts (SUBPAGE_INDEX, which the planner reads so the copy never goes into its bundle; parsePlacement accepts sub_<slug> only while the page exists) and its date to STATIC_LASTMOD in src/lib/sitemap-dates.ts in the same commit; the guard fails otherwise. A fixture entry for the tests lives in tests/fixtures/service-subpages.ts, never in the shipped file.
+- The page, from the pillar's own parts and styles: the path ("Services / Brand identity / Rebranding") and its BreadcrumbList, the H1 in the pillar's headline style with the opening under it, the sections in the "Why it matters" layout (no label), "(More in brand identity)" with the pillar first and then the other sub pages, "(Related work)" (ProjectCardRow), Related thinking, "(Questions)" (the questions accordion, with FAQPage JSON-LD), the Next link (to Work) and the pillar's dark call to action (ServiceCta, shared with the pillars): Book a discovery call, and Plan your project to /start?service=<id>&from=sub_<sub>. Labels unnumbered. No Service node of its own.
+- Sitemap: each sub page with its own lastmod from the date map. llms.txt: each sub page indented under its pillar, with its H1 and meta description.
 
 ### Case Study (/work/[slug])
 As built (src/components/casestudy/CaseStudyTemplate.tsx; data from Sanity):
@@ -484,6 +495,7 @@ Live domain: https://studios.houseofsingh.com (canonical everywhere). Hosting: V
 |---|---|
 | / | Static, refreshed every 60 s (ISR) |
 | /services, /services/[slug] (brand-identity, visual-media, digital-design, creative-strategy) | ISR 60 s; service copy from src/data/services.ts |
+| /services/[slug]/[sub] | ISR 60 s; only the sub pages written in src/data/service-subpages.ts (none yet), every other address the 404; in the sitemap and llms.txt only when they exist |
 | /work, /work/[slug] | ISR 60 s; case studies from Sanity |
 | /insights, /insights/[slug] | ISR 60 s; every published article generated ahead |
 | /insights/page/[page] (2 onwards) | ISR 60 s; the archive pages behind "Load more" (a real link), indexed with their own title and canonical, not in the sitemap; 404 past the last page. /insights/page and /insights/page/1 redirect (301) to /insights |
@@ -528,6 +540,8 @@ src/lib/site-graph.ts) and described in plain sentences in llms.txt ("Who is who
   only references them by those @ids (the Person node here describes the same person, with the same
   @id); it never mints its own ids for them.
 - Wording: the studio is a "venture" of House of Singh. Never "division" or "subsidiary".
+- The studio's Organization description (src/lib/site-graph.ts) ends, since Dec 2026 (owner approved, added, nothing removed), with "House of Singh Studios is a Toronto design studio that does the work of a branding agency: brand identity, packaging, websites, photography and brand strategy for established businesses."
+- "Branding agency" in visible text only, never hidden (no sr-only, aria-label, alt or keywords) and never in llms.txt, in these places (tests/service-subpages.test.ts counts them): the homepage meta description ("A Toronto design studio for businesses comparing branding agencies: brand identity, packaging, websites and photography, led by an RGD designer."; the share description is unchanged), the Organization description above, the /services line under the intro and its first question, the brand identity question "Is House of Singh Studios a branding agency?" (unchanged), and the existing link "what Toronto branding agencies charge" in the brand identity cost answer (unchanged; the owner set five places, this sixth was already there).
 - Never publish the studio's exact founding day or month, anywhere (copy, metadata, JSON-LD,
   llms.txt): founded in 2023, nothing more. foundingDate is "2023". The founder's "14+ years" is
   personal experience, not the studio's age; do not change it.
@@ -563,7 +577,7 @@ These look unusual or redundant but are deliberate. Any change touching them nee
 - The structured data graph: ProfessionalService and Organization with @id, founder Person, Service, CreativeWork, Article, BreadcrumbList.
 - RGD links (RgdLink and the auto linker in article bodies).
 - SITE_OG and WEBSITE_OG (og:type, og:locale en_CA, og:site_name) and the share image routes.
-- Related thinking, related work and related services modules, and src/lib/linking.ts.
+- Related thinking, related work and related services modules, and src/lib/linking.ts. The service sub pages (Dec 2026) were added to the structured data, the sitemap date map, llms.txt and these modules by adding only, owner approved.
 - Sitemap lastmod (the static page date map) and llms.txt with its tests.
 - Redirects in next.config.ts, and the intentional /initiatives/foundry 404.
 - Consent gated GA4, Clarity and Speed Insights: in strict regions nothing loads before consent; elsewhere they load by default with notice and opt out (src/lib/consent.ts). Owner decision, 21 Nov 2026: keep this default; analytics outside strict regions load with notice and opt out, which suits PIPEDA (audit finding 22).

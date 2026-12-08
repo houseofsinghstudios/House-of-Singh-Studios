@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { client } from "@/lib/sanity/client";
 import { services } from "@/data/services";
+import { allSubpages } from "@/data/service-subpages";
 import { programmePage } from "@/lib/initiatives/pages";
 import { getInitiatives } from "@/lib/sanity/initiatives";
 import { STATIC_PAGES, latestUpdatedAt, staticLastmod } from "@/lib/sitemap-dates";
@@ -56,6 +57,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   STATIC_PAGES.filter((path) => path !== "/initiatives" && path !== "/insights").forEach((path) => add(path, staticLastmod(path)));
   services.forEach((service) => add(`/services/${service.slug}`, staticLastmod(`/services/${service.slug}`)));
+  // Service sub pages: only the ones written (src/data/service-subpages.ts), each with its own date.
+  allSubpages().forEach(({ path }) => add(path, staticLastmod(path)));
 
   // Initiatives: the landing page and every programme page that renders. Hidden ones never appear.
   const initiatives = await getInitiatives();

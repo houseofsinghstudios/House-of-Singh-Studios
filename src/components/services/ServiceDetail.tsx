@@ -1,8 +1,6 @@
 // A service page, rendered on the server. The browser runs only its interactive parts: the process
 // and questions accordions (ServiceDetailAccordion) and the buttons.
-import IntentLink from "@/components/IntentLink";
 import { getServiceBySlug } from "@/data/services";
-import Button from "@/components/ui/Button";
 import ServiceDeliverableRow from "./ServiceDeliverableRow";
 import ServiceDetailAccordion from "./ServiceDetailAccordion";
 import ServiceLocalSection from "./ServiceLocalSection";
@@ -12,7 +10,6 @@ import ProjectCardRow from "@/components/work/ProjectCardRow";
 import type { ArticleCard } from "@/lib/sanity/articles";
 import NextPageLink from "@/components/layout/NextPageLink";
 import type { ServiceProject } from "@/lib/sanity/projects";
-import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
 import { startHref, type EntryPlacement } from "@/lib/project-planner/start-links";
 import type { ServiceId } from "@/lib/project-planner/types";
 import { servicePageCopy } from "@/data/service-pages";
@@ -20,6 +17,11 @@ import type { ServiceTestimonialDoc } from "@/lib/sanity/testimonials";
 import ServiceProofStrip from "./ServiceProofStrip";
 import ServicePageSections from "./ServicePageSections";
 import ServiceTestimonial from "./ServiceTestimonial";
+import ServicePath from "./ServicePath";
+import ServiceMoreLinks from "./ServiceMoreLinks";
+import ServiceCta from "./ServiceCta";
+import { PILLAR_NAMES, servicePath } from "@/lib/service-path";
+import { subpagesOf } from "@/data/service-subpages";
 import "./service-detail.css";
 
 const CLIENT_QUALIFIER: Record<string, string> = {
@@ -66,9 +68,7 @@ export default function ServiceDetail({
         className="svcd-hero"
         style={{ padding: "var(--hero-pt) var(--page-px) clamp(48px, 6vh, 80px)" }}
       >
-        <IntentLink href="/services" className="svcd-back back-link css-reveal">
-          <span className="back-arrow">←</span> Services
-        </IntentLink>
+        <ServicePath parts={servicePath(slug)} />
         <p className="editorial-label css-reveal" style={{ transitionDelay: "0ms", margin: "24px 0 12px" }}>
           (Services)
         </p>
@@ -143,6 +143,11 @@ export default function ServiceDetail({
       </section>
 
       {copy && <ServicePageSections sections={copy.sections} />}
+      {/* The pillar's sub pages, when it has any (src/data/service-subpages.ts). */}
+      <ServiceMoreLinks
+        pillarName={PILLAR_NAMES[slug] ?? service.name}
+        links={subpagesOf(slug).map((s) => ({ name: s.page.name, path: s.path, line: s.page.description }))}
+      />
       <ServiceTestimonial testimonial={testimonial} />
 
       {/* ═══ (03) WHO THIS IS FOR — Client Qualifier ═══ */}
@@ -204,31 +209,7 @@ export default function ServiceDetail({
       <NextPageLink current={`/services/${slug}`} />
 
       {/* ═══ CTA — Dark Section ═══ */}
-      <section
-        className="css-reveal"
-        style={{
-          background: "var(--text-primary)",
-          color: "var(--bg)",
-          padding: "clamp(80px, 10vw, 120px) var(--page-px)",
-        }}
-      >
-        <div className="cta-centered">
-          <p className="cta-label">(Next step)</p>
-          <h2 className="cta-heading" style={{ fontSize: "clamp(28px, 3.5vw, 40px)", whiteSpace: "normal" }}>{service.ctaHeading}</h2>
-          <p className="cta-sub">
-            Book a discovery call. We will scope your project and recommend
-            the right approach.
-          </p>
-          <div className="cta-buttons">
-            <Button href={DISCOVERY_CALL_URL} variant="primary-inverted" data-cursor="link" target="_blank" rel="noopener noreferrer">
-              Book a discovery call
-            </Button>
-            <Button href={planHref} variant="secondary-inverted" data-cursor="link">
-              Plan your project
-            </Button>
-          </div>
-        </div>
-      </section>
+      <ServiceCta heading={service.ctaHeading} planHref={planHref} />
     </>
   );
 }

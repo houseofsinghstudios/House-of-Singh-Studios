@@ -282,3 +282,88 @@
   line-height: 1.5;
   color: var(--text-secondary);
 }
+
+/* ── The path at the top (ServicePath) ──
+   "Services / Brand identity / Rebranding" in the label style. The links are underlined Accessible
+   Ash and darken to Obsidian on hover; the page itself is Obsidian. Tap area (site audit S-10): an
+   18px line with 3px above and below (24px) at every width, 13px (44px) at 1080px and below, taken
+   back by an equal negative margin so nothing moves. */
+.svc-path ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-label);
+}
+.svc-path li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0 10px;
+}
+.svc-path-link {
+  display: inline-block;
+  padding: 3px 0;
+  margin: -3px 0;
+  color: var(--text-label);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 0.3s ease;
+}
+@media (hover: hover) {
+  .svc-path-link:hover {
+    color: var(--text-primary);
+  }
+}
+.svc-path-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+.svc-path-current {
+  color: var(--text-primary);
+}
+
+/* ── "(More in brand identity)" (ServiceMoreLinks): deliverable rows whose names are links ── */
+.svcd-more-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.svcd-more-link {
+  display: block;
+  padding: 2px 0;
+  margin: -2px 0;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 0.3s ease;
+}
+@media (hover: hover) {
+  .svcd-more-link:hover {
+    color: var(--text-secondary);
+  }
+}
+.svcd-more-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1080px) {
+  .svc-path-link {
+    padding: 13px 0;
+    margin: -13px 0;
+  }
+  .svcd-more-link {
+    padding: 10px 0;
+    margin: -10px 0;
+  }
+}

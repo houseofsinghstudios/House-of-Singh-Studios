@@ -40,11 +40,19 @@ const below1080 = (s: string) => s.slice(s.lastIndexOf("@media (max-width: 1080p
 
 test("site wide: back links, tags, sources, the contact email, Next and the boxed buttons", () => {
   const globals = css("src/app/globals.css");
-  assert.match(globals, /\.cs-back,\s*\.svcd-back \{\s*padding: 3px 0;\s*margin-top: -3px;\s*margin-bottom: -3px;/);
+  assert.match(globals, /\.cs-back \{\s*padding: 3px 0;\s*margin-top: -3px;\s*margin-bottom: -3px;/);
+  // The path at the top of a service page (it replaced the back link there): 24px, and 44px at 1080px and below.
+  const service = css("src/components/services/service-detail.css");
+  assert.match(service, /\.svc-path ol \{[^}]*line-height: 18px;/);
+  assert.match(service, /\.svc-path-link \{[^}]*padding: 3px 0;\s*margin: -3px 0;/);
+  assert.match(below1080(service), /\.svc-path-link \{\s*padding: 13px 0;\s*margin: -13px 0;/);
+  assert.match(below1080(service), /\.svcd-more-link \{\s*padding: 10px 0;\s*margin: -10px 0;/);
+  assert.match(globals, /\.svc-sub-link \{\s*display: inline-block;\s*padding: 3px 0;[^}]*line-height: 18px;/);
+  assert.match(globals, /@media \(max-width: 1080px\) \{\s*\.svc-sub-link \{\s*padding: 13px 0;\s*margin: -13px 0;/);
   assert.match(globals, /a\.dtag \{\s*padding: 4px 0;\s*margin: -4px 0;/);
   assert.match(globals, /\.ai-proof-source a,\s*\.contact-email-link \{\s*padding: 6px 0;/, "inline: vertical padding only");
   const phoneGlobals = below1080(globals);
-  assert.match(phoneGlobals, /\.cs-back,\s*\.svcd-back \{\s*padding: 12px 0;\s*margin-top: -12px;\s*margin-bottom: -12px;/);
+  assert.match(phoneGlobals, /\.cs-back \{\s*padding: 12px 0;\s*margin-top: -12px;\s*margin-bottom: -12px;/);
   // Tags wrap into rows: 4px at every width with rows 8px apart, so no tag covers another (axe target-size).
   assert.doesNotMatch(phoneGlobals, /a\.dtag \{/);
   assert.match(globals, /\.dtags:has\(> a\.dtag\) \{\s*row-gap: 8px;/);

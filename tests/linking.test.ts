@@ -120,7 +120,9 @@ test("/services: each Learn more link carries its topic as hidden text, and no a
   assert.equal(serviceLinkTopic("unknown"), "");
   const { readFileSync } = await import("node:fs");
   const src = readFileSync("src/components/services/ServiceBlocks.tsx", "utf8");
-  const link = src.slice(src.indexOf("<IntentLink"), src.indexOf("</IntentLink>"));
+  // The Learn more link (the block's sub page links come before it, under the deliverables).
+  const start = src.lastIndexOf("<IntentLink", src.indexOf('className="svc-block-btn"'));
+  const link = src.slice(start, src.indexOf("</IntentLink>", start));
   assert.doesNotMatch(link, /aria-label/, "the link text is the accessible name");
   assert.match(link, /Learn more<span className="sr-only">\{serviceLinkTopic\(block\.slug\)\}<\/span>/, "visible words first");
 });

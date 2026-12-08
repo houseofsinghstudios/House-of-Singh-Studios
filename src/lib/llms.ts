@@ -4,6 +4,7 @@
 // Sanity read is passed in (src/lib/sanity/articles.ts).
 import { STUDIO_PROOF_LINE } from "@/lib/constants/studio-proof";
 import { services } from "@/data/services";
+import { SERVICE_SUBPAGES, subpagesOf, type ServiceSubpages } from "@/data/service-subpages";
 import { readSanity, type SanityEnv } from "@/lib/sanity/resilience";
 import { PAGE as PLANNER } from "@/lib/project-planner/content";
 import { PAGE as PULSE } from "@/lib/brand-pulse/content";
@@ -53,10 +54,15 @@ export const WHO_IS_WHO = [
 
 const link = (title: string, path: string, description: string) => `- [${title}](${SITE}${path}): ${description}`;
 
-// Articles in the order given (newest first from the query).
-export function buildLlmsTxt(articles: LlmsArticle[]): string {
+// Articles in the order given (newest first from the query). Each service's sub pages, when it has
+// any, are listed under it, indented.
+export function buildLlmsTxt(articles: LlmsArticle[], subpages: ServiceSubpages = SERVICE_SUBPAGES): string {
+  const serviceLines = services.flatMap((s) => [
+    link(s.name, `/services/${s.slug}`, s.seoDescription),
+    ...subpagesOf(s.slug, subpages).map((sub) => `  ${link(sub.page.h1, sub.path, sub.page.description)}`),
+  ]);
   const sections: [string, string[]][] = [
-    ["Services", services.map((s) => link(s.name, `/services/${s.slug}`, s.seoDescription))],
+    ["Services", serviceLines],
     ["Tools", [link("Project Planner", "/start", PLANNER.description), link("Brand Pulse", "/brand-pulse", PULSE.description)]],
     ["Work", [link("Work", "/work", PAGE_DESCRIPTIONS.work)]],
     ["Insights", articles.map((a) => link(a.title, `/insights/${a.slug}`, a.description || ARTICLE_FALLBACK))],

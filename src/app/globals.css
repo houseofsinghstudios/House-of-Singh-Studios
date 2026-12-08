@@ -873,24 +873,6 @@ body {
   animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.svcd-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-label);
-  text-decoration: none;
-  transition: color 0.3s ease;
-}
-
-@media (hover: hover) {
-  .svcd-back:hover {
-    color: var(--text-primary);
-  }
-
-}
-
 .ins-card .svcd-thinking-meta {
   margin: 12px 0 0;
 }
@@ -2398,6 +2380,44 @@ html:not([data-js]) .needs-js {
   flex-shrink: 0;
 }
 
+/* A service block's sub pages (src/data/service-subpages.ts), under its deliverables. Tap area as the
+   other inline links (site audit S-10): 24px at every width, 44px at 1080px and below. */
+.svc-sub-list {
+  list-style: none;
+  padding: 0;
+  margin: -6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.svc-block-left .svc-del-list + .svc-del-label {
+  margin-top: 24px;
+}
+.svc-sub-link {
+  display: inline-block;
+  padding: 3px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.svc-sub-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 1080px) {
+  .svc-sub-link {
+    padding: 13px 0;
+    margin: -13px 0;
+  }
+  .svc-sub-list {
+    margin-top: 0;
+    gap: 8px 20px;
+  }
+}
+
 @media (hover: hover) {
   .svc-block:hover .svc-del-item {
     color: var(--text-secondary, #5C5B58);
@@ -2599,8 +2619,7 @@ html:not([data-js]) .needs-js {
    links take padding with an equal negative margin, so nothing moves; inline links take vertical
    padding only, which never touches a line; boxes that show their edges (the Learn more button, RGD)
    take an invisible layer instead, so they look exactly as before. Guard: tests/tap-targets.test.ts. */
-.cs-back,
-.svcd-back {
+.cs-back {
   padding: 3px 0;
   margin-top: -3px;
   margin-bottom: -3px;
@@ -2619,8 +2638,7 @@ a.dtag {
   padding: 6px 0;
 }
 @media (max-width: 1080px) {
-  .cs-back,
-  .svcd-back {
+  .cs-back {
     padding: 12px 0;
     margin-top: -12px;
     margin-bottom: -12px;

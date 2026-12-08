@@ -7,6 +7,8 @@ import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import { getAllProjectsGroupedByService } from "@/lib/sanity/projects";
 import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
 import PlannerInvite from "@/components/project-planner/PlannerInvite";
+import ServiceQuestions from "@/components/services/ServiceQuestions";
+import { HUB_FAQS } from "@/data/services-hub";
 
 export const revalidate = 60;
 
@@ -32,6 +34,8 @@ export default async function ServicesPage() {
         { name: 'Services', url: 'https://studios.houseofsingh.com/services' },
       ]} />
       <ServiceBlocks projectsByCategory={projectsByCategory} />
+      {/* "(Questions)", unnumbered, with its FAQPage data (src/data/services-hub.ts). */}
+      <ServiceQuestions faqs={HUB_FAQS} />
       <PlannerInvite />
       <NextPageLink current="/services" />
       <section
