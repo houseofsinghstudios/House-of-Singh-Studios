@@ -61,12 +61,24 @@ function checkEntries(data: ServiceSubpages, index: Record<string, readonly stri
   }
 }
 
-test("the shipped pages, logo design and packaging design, and the fixture follow the rules", () => {
-  assert.deepEqual(SUBPAGE_INDEX, { "brand-identity": ["logo-design", "packaging-design"] });
+test("the shipped pages (PR 2 and PR 3) and the fixture follow the rules", () => {
+  assert.deepEqual(SUBPAGE_INDEX, {
+    "brand-identity": ["logo-design", "packaging-design", "menu-design", "brand-guidelines"],
+    "visual-media": ["product-photography"],
+  });
   const logo = SERVICE_SUBPAGES["brand-identity"]["logo-design"];
   const packaging = SERVICE_SUBPAGES["brand-identity"]["packaging-design"];
   assert.deepEqual([logo.plannerService, logo.placement], ["identity", "sub_logo-design"]);
   assert.deepEqual([packaging.plannerService, packaging.placement], ["packaging", "sub_packaging-design"]);
+  const menu = SERVICE_SUBPAGES["brand-identity"]["menu-design"];
+  const guidelines = SERVICE_SUBPAGES["brand-identity"]["brand-guidelines"];
+  const photo = SERVICE_SUBPAGES["visual-media"]["product-photography"];
+  assert.deepEqual([menu.plannerService, menu.placement, menu.title], ["identity", "sub_menu-design", "Menu Design Toronto | House of Singh Studios"]);
+  assert.deepEqual([guidelines.plannerService, guidelines.placement, guidelines.title], ["identity", "sub_brand-guidelines", "Brand Guidelines Design Toronto | House of Singh Studios"]);
+  assert.deepEqual([photo.plannerService, photo.placement, photo.title], ["photo", "sub_product-photography", "Product Photography Toronto | House of Singh Studios"]);
+  assert.deepEqual(menu.caseStudies, ["the-floreans", "bruno-bakehouse"]);
+  assert.deepEqual(guidelines.caseStudies, ["three", "the-floreans"]);
+  assert.deepEqual(photo.caseStudies, ["tairn-and-co"]);
   assert.deepEqual(logo.caseStudies, ["trilokchand-jewellers", "bruno-bakehouse", "the-floreans", "three"]);
   assert.deepEqual(packaging.caseStudies, ["kave", "tairn-and-co", "three", "trilokchand-jewellers"]);
   assert.equal(logo.title, "Logo Design Toronto | House of Singh Studios");
@@ -85,7 +97,13 @@ test("a sub page exists only from its entry; anything else is the 404", () => {
   assert.equal(serviceSubpage("brand-identity", "rebranding"), undefined, "rebranding does not ship yet");
   assert.equal(serviceSubpage("digital-design", "logo-design"), undefined, "a page belongs to its own pillar");
   assert.deepEqual(allSubpages(FIXTURE).map((s) => s.path), ["/services/brand-identity/rebranding"]);
-  assert.deepEqual(allSubpages().map((s) => s.path), ["/services/brand-identity/logo-design", "/services/brand-identity/packaging-design"]);
+  assert.deepEqual(allSubpages().map((s) => s.path), [
+    "/services/brand-identity/logo-design",
+    "/services/brand-identity/packaging-design",
+    "/services/brand-identity/menu-design",
+    "/services/brand-identity/brand-guidelines",
+    "/services/visual-media/product-photography",
+  ]);
   const route = read(SUB_ROUTE);
   assert.match(route, /export const revalidate = 60;/);
   assert.match(route, /return allSubpages\(\)\.map\(\(\{ pillar, slug \}\) => \(\{ slug: pillar, sub: slug \}\)\);/);
@@ -120,12 +138,15 @@ test("the path at the top and the BreadcrumbList match: the same names, addresse
 });
 
 test("links between levels: only when sub pages exist, and every sub page links up to its pillar", () => {
-  assert.deepEqual(subpagesOf("brand-identity").map((s) => s.page.name), ["Logo design", "Packaging design"]);
+  assert.deepEqual(subpagesOf("brand-identity").map((s) => s.page.name), ["Logo design", "Packaging design", "Menu design", "Brand guidelines"]);
+  assert.deepEqual(subpagesOf("visual-media").map((s) => s.page.name), ["Product photography"]);
   assert.deepEqual(subpagesOf("digital-design"), [], "a pillar without sub pages shows no list");
   // The pillar's Logo design section points to the page; no link to rebranding, which does not ship.
   const pages = read("src/data/service-pages.ts");
   assert.match(pages, /See what \[a logo costs in Canada\]\(\$\{POST\.logoCost\}\)\. See \[logo design\]\(\/services\/brand-identity\/logo-design\)\.`,/);
   assert.doesNotMatch(pages, /\/services\/brand-identity\/rebranding/);
+  // The visual media pillar's Product photography section points to its page.
+  assert.match(pages, / See \[product photography\]\(\/services\/visual-media\/product-photography\)\.",/);
   assert.deepEqual(subpagesOf("brand-identity", FIXTURE).map((s) => s.page.name), ["Rebranding"]);
   assert.match(read("src/components/services/ServiceMoreLinks.tsx"), /if \(links\.length === 0\) return null;/);
   assert.match(read("src/components/services/ServiceMoreLinks.tsx"), /\(More in \{pillarName\.toLowerCase\(\)\}\)/);
@@ -144,7 +165,11 @@ test("sitemap and llms.txt list only the sub pages that exist, under their pilla
   const identity = shipped.findIndex((l) => l.includes("(https://studios.houseofsingh.com/services/brand-identity)"));
   assert.match(shipped[identity + 1], /^  - \[Logo design in Toronto: a mark built to work everywhere\]\(https:\/\/studios\.houseofsingh\.com\/services\/brand-identity\/logo-design\): Logo design in Toronto/);
   assert.match(shipped[identity + 2], /^  - \[Packaging design for Toronto product brands\]\(https:\/\/studios\.houseofsingh\.com\/services\/brand-identity\/packaging-design\): /);
-  assert.equal(shipped.filter((l) => /\/services\/[a-z-]+\/[a-z-]+\)/.test(l)).length, 2, "only the pages that exist");
+  assert.match(shipped[identity + 3], /^  - \[Menu design for Toronto restaurants, cafés and bakeries\]\(https:\/\/studios\.houseofsingh\.com\/services\/brand-identity\/menu-design\): /);
+  assert.match(shipped[identity + 4], /^  - \[Brand guidelines your team will actually use\]\(https:\/\/studios\.houseofsingh\.com\/services\/brand-identity\/brand-guidelines\): /);
+  const visual = shipped.findIndex((l) => l.includes("(https://studios.houseofsingh.com/services/visual-media)"));
+  assert.match(shipped[visual + 1], /^  - \[Product photography in Toronto, planned from your brand\]\(https:\/\/studios\.houseofsingh\.com\/services\/visual-media\/product-photography\): /);
+  assert.equal(shipped.filter((l) => /\/services\/[a-z-]+\/[a-z-]+\)/.test(l)).length, 5, "only the pages that exist");
   for (const { path } of allSubpages()) assert.equal(STATIC_LASTMOD[path], "2026-12-08", path);
   const lines = buildLlmsTxt([], FIXTURE).split("\n");
   const pillar = lines.findIndex((l) => l.includes("(https://studios.houseofsingh.com/services/brand-identity)"));
@@ -156,6 +181,7 @@ test("Plan your project: the sub page's service and sub_ placement, and services
   assert.equal(parsePlacement("sub_rebranding"), "direct", "accepted only while the sub page exists");
   assert.equal(parsePlacement("sub_logo-design"), "sub_logo-design");
   assert.equal(parsePlacement("sub_packaging-design"), "sub_packaging-design");
+  for (const p of ["sub_menu-design", "sub_brand-guidelines", "sub_product-photography"]) assert.equal(parsePlacement(p), p);
   assert.deepEqual(subpagePlacements(FIXTURE_INDEX), ["sub_rebranding"]);
   assert.match(read("src/components/services/ServiceSubpage.tsx"), /startHref\(page\.placement as EntryPlacement, page\.plannerService\)/);
   assert.match(HUB_FAQS[1].answer, /\[plan your project\]\(\/start\?from=services_faq\)/);

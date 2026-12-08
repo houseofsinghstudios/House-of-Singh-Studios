@@ -1,7 +1,7 @@
 // Service sub pages (/services/<pillar>/<sub>, Search Growth Plan): one entry per page, keyed by the
 // pillar's slug and then the sub page's slug. A sub page exists only when its entry exists: no entry
 // means a 404, and it is in no sitemap, llms.txt or link list. The copy is owner approved and used
-// word for word (PR 2, Dec 2026: logo design and packaging design). Add a page's slug to src/data/service-subpage-index.ts and its date to
+// word for word (PR 2, Dec 2026: logo design and packaging design; PR 3: menu design, brand guidelines and product photography). Add a page's slug to src/data/service-subpage-index.ts and its date to
 // src/lib/sitemap-dates.ts in the same commit (tests/service-subpages.test.ts fails otherwise).
 // House style as on the pillars: sentence case, no dashes, no studio prices, real work only.
 import type { ServiceId } from "@/lib/project-planner/types";
@@ -157,6 +157,191 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       ],
       plannerService: "packaging",
       placement: "sub_packaging-design",
+    },
+    "menu-design": {
+      name: "Menu design",
+      title: "Menu Design Toronto | House of Singh Studios",
+      description:
+        "Menu design for Toronto restaurants, cafés and bakeries: menus, menu boards and table cards built from your brand. Work for The Floreans and Bruno Bakehouse.",
+      h1: "Menu design for Toronto restaurants, cafés and bakeries",
+      opening:
+        "House of Singh Studios designs menus for restaurants, cafés and bakeries across Toronto and the GTA: printed menus, menu boards and table cards that are easy to order from and built on the same system as the rest of the brand. Recent work includes the menu for The Floreans, an Italian café and kitchen, and the menu system and menu board for Bruno Bakehouse in Oakville.",
+      sections: [
+        {
+          heading: "The part of the brand customers read longest",
+          body: "Customers often spend longer with your menu than with your sign or your website. When the menu carries the same type, colour and voice as the rest of the brand, the meal feels like part of one place. When it does not, even a strong identity looks unfinished at the table.",
+        },
+        {
+          heading: "Easy to order from",
+          body: "Good menu design is mostly order: clear sections, prices that line up, item names that stand out from their descriptions, and enough space that nothing feels crowded. For Bruno Bakehouse we organized bread, pastries, coffee and seasonal items into a clear hierarchy, with illustrations drawn from the bakery's emblem tying the menu to the room.",
+        },
+        {
+          heading: "What you receive",
+          list: [
+            "A menu layout and hierarchy, designed from your brand",
+            "Printed menus, table cards and menu boards, as your space needs",
+            "A structure for seasonal and changing items, so updates never need a redesign",
+            "Coordination with your printer through to the finished menus",
+            "Final files for print and screen",
+          ],
+          after: "You own every final file.",
+        },
+        {
+          heading: "Menus we have designed",
+          body: "For The Floreans, an emerald menu that carries the café's Florence inspired lettering, with clear groupings for coffee, breakfast, pasta and dessert. For Bruno Bakehouse, a menu system, table menus and a menu board that extend the bakery's landscape illustration without competing with the information.",
+        },
+      ],
+      caseStudies: ["the-floreans", "bruno-bakehouse"],
+      insights: ["what-a-brand-identity-system-actually-includes-and-why-a-logo-is-not-enough", "brand-guidelines-what-to-include"],
+      faqs: [
+        {
+          question: "Can you design a menu without redoing our whole brand?",
+          answer:
+            "Yes. We design the menu from your existing logo, colours and type. If the brand itself is holding the menu back, we will say so on the first call, and you decide.",
+        },
+        {
+          question: "How do we keep the menu current when prices and items change?",
+          answer:
+            "We design the layout to take changes, with room for seasonal items and a set structure for prices, so an update is a quick edit rather than a new design.",
+        },
+        {
+          question: "Do you design menu boards and window graphics as well?",
+          answer:
+            "Yes. For Bruno Bakehouse the menu board and the storefront windows came from the same illustration system as the menu, so the whole room reads as one brand.",
+        },
+        {
+          question: "How long does menu design take?",
+          answer: "First concepts arrive within two weeks of the brief being agreed, and two revision rounds are included.",
+        },
+      ],
+      plannerService: "identity",
+      placement: "sub_menu-design",
+    },
+    "brand-guidelines": {
+      name: "Brand guidelines",
+      title: "Brand Guidelines Design Toronto | House of Singh Studios",
+      description:
+        "Brand guidelines your team will actually use: logo, colour, type, imagery and voice with real examples, written for the people who apply them every week.",
+      h1: "Brand guidelines your team will actually use",
+      opening:
+        "House of Singh Studios writes and designs brand guidelines for Toronto and GTA businesses: the rules for your logo, colour, type, imagery and voice, shown on real examples and written for the staff and suppliers who use them every week. Every identity we deliver comes with guidelines, and we also write them for brands that already exist and have never had them.",
+      sections: [
+        {
+          heading: "Why guidelines get ignored",
+          body: "Most guidelines fail for three reasons: they describe the launch instead of daily work, the files they mention are hard to find, and nobody owns them. We write for the questions your team asks every week, such as which logo goes on a dark photo or how to set a price on a poster, and we show the answer rather than describe it. Read [what brand guidelines should include](/insights/brand-guidelines-what-to-include).",
+        },
+        {
+          heading: "What you receive",
+          list: [
+            "The brand foundation: what the brand stands for and who it speaks to",
+            "Logo use, with clear space, minimum sizes and what to avoid",
+            "Colour values for print and screen",
+            "Typography, and how to set headings, body text and prices",
+            "Photography and imagery direction",
+            "Tone of voice, with examples",
+            "Accessibility: contrast and readable sizes",
+            "Real applications, from signage to social posts",
+            "Where to find the approved files",
+          ],
+          after: "You own the guidelines and every file they refer to.",
+        },
+        {
+          heading: "Sized for the business",
+          body: "For most growing businesses, 20 to 40 pages is enough. The test is simple: a new employee should find the answer to a common question in under a minute. Larger teams add sections for sub brands, templates and approvals.",
+        },
+        {
+          heading: "Guidelines in our work",
+          body: "We delivered brand guidelines with the identities for The Floreans and THREE. For TEDxToronto, the identity system was applied across 14 touchpoints by more than 40 team members.",
+        },
+      ],
+      caseStudies: ["three", "the-floreans"],
+      insights: [
+        "brand-guidelines-what-to-include",
+        "what-a-brand-identity-system-actually-includes-and-why-a-logo-is-not-enough",
+        "logo-vs-brand-kit-vs-brand-identity",
+      ],
+      faqs: [
+        {
+          question: "Is there a brand guidelines template we can start from?",
+          answer:
+            "Our guide to [what brand guidelines should include](/insights/brand-guidelines-what-to-include) has a simple template you can use today. A template gives you the headings; the work is in deciding the rules for your brand and showing them on real examples, which is what we do.",
+        },
+        {
+          question: "How long should brand guidelines be?",
+          answer:
+            "For most growing businesses, 20 to 40 pages. Longer is not better: if a common answer takes more than a minute to find, the guidelines are too long or badly organized.",
+        },
+        {
+          question: "Can you write guidelines for the brand we already have?",
+          answer:
+            "Yes. We document the brand you have, tighten anything inconsistent and write the rules down, without redesigning what customers already recognise.",
+        },
+        {
+          question: "Who should own the guidelines once they are done?",
+          answer:
+            "One named person on your team, usually in marketing or operations, who keeps the files current and answers questions. Guidelines without an owner start to drift.",
+        },
+      ],
+      plannerService: "identity",
+      placement: "sub_brand-guidelines",
+    },
+  },
+  "visual-media": {
+    "product-photography": {
+      name: "Product photography",
+      title: "Product Photography Toronto | House of Singh Studios",
+      description:
+        "Product photography in Toronto for online stores, packaging launches and catalogues: clean shots, styled scenes and details, planned from your brand.",
+      h1: "Product photography in Toronto, planned from your brand",
+      opening:
+        "House of Singh Studios photographs products for Toronto and GTA brands: clean shots for online stores and marketplaces, styled scenes for your website and social, and detail images that answer what buyers ask. Every shoot is planned from your brand and packaging, as it was for Tairn and Co., a Toronto tea company, so the photographs, the box and the website read as one brand.",
+      sections: [
+        {
+          heading: "Planned before the camera comes out",
+          body: "Every shoot starts with a shot list: each image planned against where it will be used, from the product page to the packaging launch to social. For Tairn and Co. we art directed the set around what is inside the box, the wet leaf, the weigh out and the pour, so the store launched with a complete image library.",
+        },
+        {
+          heading: "What you receive",
+          list: [
+            "A shot list agreed with you before the shoot",
+            "Clean shots on white for online stores and marketplaces",
+            "Styled scenes for your website, social and advertising",
+            "Detail and scale images that answer buyers' questions",
+            "Edited, colour corrected final images in the sizes you need",
+            "Usage rights set out in writing before the shoot",
+          ],
+        },
+        {
+          heading: "On location across the GTA",
+          body: "We shoot on location anywhere in the GTA and plan the backgrounds, props and light around your brand rather than a generic look, so every product in the range is photographed the same way.",
+        },
+      ],
+      caseStudies: ["tairn-and-co"],
+      insights: ["brand-photography-toronto-cost", "brand-guidelines-what-to-include"],
+      faqs: [
+        {
+          question: "How much does product photography cost in Toronto?",
+          answer:
+            "Published North American guides put commercial photography at around $500 to $2,000 for a half day and $1,000 to $3,500 for a full day, and usage rights are often priced separately. The number of products, setups and edited images drives the cost. See [what brand photography costs in Toronto](/insights/brand-photography-toronto-cost).",
+        },
+        {
+          question: "Do you shoot on white for online stores and marketplaces?",
+          answer:
+            "Yes. Clean shots on white, consistent in light and angle across the whole range, alongside styled images for your own site and social.",
+        },
+        {
+          question: "Who owns the photographs?",
+          answer:
+            "Usage rights are agreed in writing before the shoot and cover every place you plan to use the images, so there are no surprises later.",
+        },
+        {
+          question: "Can you photograph products for a packaging launch?",
+          answer:
+            "Yes, and it works best when the photography is planned with the packaging, as it was for Tairn and Co., so the box, the product page and the launch posts look like one brand.",
+        },
+      ],
+      plannerService: "photo",
+      placement: "sub_product-photography",
     },
   },
 };
