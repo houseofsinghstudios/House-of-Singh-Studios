@@ -367,3 +367,9 @@
     margin: -10px 0;
   }
 }
+
+/* An industry page's link under Related work ("All food and drink work"). */
+.ind-work {
+  margin: 40px 0 0;
+  font-size: 15px;
+}

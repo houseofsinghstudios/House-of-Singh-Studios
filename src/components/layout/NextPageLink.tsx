@@ -22,6 +22,8 @@ function getNextPage(pathname: string) {
   const exact = NEXT_MAP[pathname];
   if (exact) return exact;
   if (pathname.startsWith("/services/")) return { name: "Work", href: "/work" };
+  // The industries hub and its pages show the work for each market next.
+  if (pathname === "/industries" || pathname.startsWith("/industries/")) return { name: "Work", href: "/work" };
   if (pathname.startsWith("/work/")) return { name: "Contact", href: "/contact" };
   if (pathname.startsWith("/insights/")) return { name: "Services", href: "/services" };
   if (pathname.startsWith("/initiatives/")) return { name: "Initiatives", href: "/initiatives" };

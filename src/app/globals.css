@@ -2380,6 +2380,24 @@ html:not([data-js]) .needs-js {
   flex-shrink: 0;
 }
 
+/* "By industry: Coffee and tea" (IndustryLine): a quiet line of links to the live industry pages, on
+   /services under the service blocks and after the sections of the sub pages that name an industry.
+   The links are .svc-sub-link (their tap areas below). */
+.ind-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0 var(--page-px) clamp(48px, 6vw, 80px);
+}
+.ind-line-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-label);
+}
+
 /* A service block's sub pages (src/data/service-subpages.ts), under its deliverables. Tap area as the
    other inline links (site audit S-10): 24px at every width, 44px at 1080px and below. */
 .svc-sub-list {

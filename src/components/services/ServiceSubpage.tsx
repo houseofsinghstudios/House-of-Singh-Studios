@@ -8,7 +8,7 @@ import NextPageLink from "@/components/layout/NextPageLink";
 import type { ServiceProject } from "@/lib/sanity/projects";
 import type { ArticleCard } from "@/lib/sanity/articles";
 import { startHref, type EntryPlacement } from "@/lib/project-planner/start-links";
-import { PILLAR_NAMES, servicePath } from "@/lib/service-path";
+import { PILLAR_NAMES, moreInLabel, servicePath } from "@/lib/service-path";
 import { subpagesOf, type ServiceSubpage as Entry } from "@/data/service-subpages";
 import ServicePath from "./ServicePath";
 import ServicePageSections from "./ServicePageSections";
@@ -16,6 +16,7 @@ import ServiceMoreLinks from "./ServiceMoreLinks";
 import RelatedThinking from "./RelatedThinking";
 import ServiceQuestions from "./ServiceQuestions";
 import ServiceCta from "./ServiceCta";
+import IndustryLine from "@/components/industries/IndustryLine";
 import "./service-detail.css";
 
 interface Props {
@@ -53,7 +54,9 @@ export default function ServiceSubpage({ pillar, sub, page, pillarLine, ctaHeadi
       </section>
 
       <ServicePageSections sections={page.sections} />
-      <ServiceMoreLinks pillarName={pillarName} links={more} />
+      {/* "By industry: Coffee and tea", when the page names an industry that exists. */}
+      <IndustryLine slugs={page.industries ?? []} />
+      <ServiceMoreLinks label={moreInLabel(pillarName)} links={more} />
 
       {projects.length > 0 && (
         <section className="surface-cloudy" style={{ background: "var(--bg-shift)", padding: "clamp(48px, 8vw, 96px) var(--page-px)" }}>

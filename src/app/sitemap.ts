@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { client } from "@/lib/sanity/client";
 import { services } from "@/data/services";
 import { allSubpages } from "@/data/service-subpages";
+import { allIndustries } from "@/data/industries";
 import { programmePage } from "@/lib/initiatives/pages";
 import { getInitiatives } from "@/lib/sanity/initiatives";
 import { STATIC_PAGES, latestUpdatedAt, staticLastmod } from "@/lib/sitemap-dates";
@@ -55,10 +56,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   };
 
-  STATIC_PAGES.filter((path) => path !== "/initiatives" && path !== "/insights").forEach((path) => add(path, staticLastmod(path)));
+  // /initiatives, /insights and /industries are added below, by their own rules.
+  STATIC_PAGES.filter((path) => path !== "/initiatives" && path !== "/insights" && path !== "/industries").forEach((path) => add(path, staticLastmod(path)));
   services.forEach((service) => add(`/services/${service.slug}`, staticLastmod(`/services/${service.slug}`)));
   // Service sub pages: only the ones written (src/data/service-subpages.ts), each with its own date.
   allSubpages().forEach(({ path }) => add(path, staticLastmod(path)));
+  // Industry pages, and their hub while there is at least one (src/data/industries.ts).
+  const industries = allIndustries();
+  if (industries.length) add("/industries", staticLastmod("/industries"));
+  industries.forEach(({ path }) => add(path, staticLastmod(path)));
 
   // Initiatives: the landing page and every programme page that renders. Hidden ones never appear.
   const initiatives = await getInitiatives();

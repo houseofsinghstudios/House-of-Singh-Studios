@@ -20,7 +20,7 @@ import ServiceTestimonial from "./ServiceTestimonial";
 import ServicePath from "./ServicePath";
 import ServiceMoreLinks from "./ServiceMoreLinks";
 import ServiceCta from "./ServiceCta";
-import { PILLAR_NAMES, servicePath } from "@/lib/service-path";
+import { PILLAR_NAMES, moreInLabel, servicePath } from "@/lib/service-path";
 import { subpagesOf } from "@/data/service-subpages";
 import "./service-detail.css";
 
@@ -145,7 +145,7 @@ export default function ServiceDetail({
       {copy && <ServicePageSections sections={copy.sections} />}
       {/* The pillar's sub pages, when it has any (src/data/service-subpages.ts). */}
       <ServiceMoreLinks
-        pillarName={PILLAR_NAMES[slug] ?? service.name}
+        label={moreInLabel(PILLAR_NAMES[slug] ?? service.name)}
         links={subpagesOf(slug).map((s) => ({ name: s.page.name, path: s.path, line: s.page.description }))}
       />
       <ServiceTestimonial testimonial={testimonial} />

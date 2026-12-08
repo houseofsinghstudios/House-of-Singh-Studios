@@ -3,6 +3,7 @@
 import type { Draft } from "./engine";
 import { MAX_NEEDS, SERVICE_IDS, type DeliveredId, type ServiceId } from "./types";
 import { subpagePlacements } from "@/data/service-subpage-index";
+import { industryPlacements } from "@/data/industry-index";
 
 // Where a visitor came from inside the site (?from=), recorded as attribution.entryPlacement.
 // service_<slug>: the "Plan your project" button on that service page (since 3 Dec 2026), so Airtable
@@ -22,16 +23,18 @@ export const ENTRY_PLACEMENTS = [
   // The questions on /services ("plan your project" in an answer).
   "services_faq",
 ] as const;
-// A service sub page's "Plan your project" carries sub_<sub slug> (src/data/service-subpage-index.ts).
-export type EntryPlacement = (typeof ENTRY_PLACEMENTS)[number] | `sub_${string}`;
+// A service sub page's "Plan your project" carries sub_<sub slug> (src/data/service-subpage-index.ts),
+// an industry page's industry_<slug> (src/data/industry-index.ts).
+export type EntryPlacement = (typeof ENTRY_PLACEMENTS)[number] | `sub_${string}` | `industry_${string}`;
 
 const first = (v: unknown): unknown => (Array.isArray(v) ? v[0] : v);
 
-// A known placement (a sub page's only while the page exists), otherwise "direct".
+// A known placement (a sub page's or an industry page's only while the page exists), otherwise "direct".
 export function parsePlacement(value: unknown): EntryPlacement | "direct" {
   const raw = first(value);
   if ((ENTRY_PLACEMENTS as readonly unknown[]).includes(raw)) return raw as EntryPlacement;
-  return typeof raw === "string" && subpagePlacements().includes(raw) ? (raw as EntryPlacement) : "direct";
+  if (typeof raw !== "string") return "direct";
+  return subpagePlacements().includes(raw) || industryPlacements().includes(raw) ? (raw as EntryPlacement) : "direct";
 }
 const isService = (v: string): v is ServiceId => (SERVICE_IDS as readonly string[]).includes(v);
 

@@ -1,0 +1,150 @@
+// Industry pages (/industries/<slug>, Search Growth Plan PR 4): pages only from their entries, the path
+// and its BreadcrumbList, the hub, the sitemap and llms.txt, the planner placement, the links in from
+// /services and the sub pages, and the house style and price rules. A fixture (tests/fixtures) stands
+// in for a page that does not ship. Run with: npm run test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { HUB, INDUSTRIES, allIndustries, industry, liveIndustries, type Industries } from "@/data/industries";
+import { INDUSTRY_INDEX, industryPlacements } from "@/data/industry-index";
+import { SERVICE_SUBPAGES } from "@/data/service-subpages";
+import { relatedService } from "@/lib/related-services";
+import { breadcrumbItems, industryPathParts } from "@/lib/service-path";
+import { buildLlmsTxt } from "@/lib/llms";
+import { STATIC_LASTMOD } from "@/lib/sitemap-dates";
+import { parsePlacement } from "@/lib/project-planner/start-links";
+import { SERVICE_IDS } from "@/lib/project-planner/types";
+import { BUSINESS_TYPES } from "@/lib/work-index";
+import { plainText } from "@/lib/inline-links";
+import { FIXTURE, FIXTURE_INDEX } from "./fixtures/industries";
+
+const read = (f: string) => readFileSync(f, "utf8");
+const ROUTE = "src/app/(site)/industries/[slug]/page.tsx";
+const HUB_ROUTE = "src/app/(site)/industries/page.tsx";
+// The pillar pages' banned words (tests/service-pages.test.ts).
+const BANNED = ["bespoke", "holistic", "transformative", "synergy", "curated", "elevated", "journey", "passionate", "cutting edge", "timeless", "visionary", "full service", "end to end", "established business", "most of our", "often work with"];
+
+function checkEntries(data: Industries, index: readonly string[]) {
+  assert.deepEqual(Object.keys(data), [...index], "the index lists exactly the entries");
+  for (const { slug, page, path } of allIndustries(data)) {
+    assert.match(slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, path);
+    assert.ok(page.title.length <= 60, `${path}: title within 60 characters`);
+    assert.ok(page.title.endsWith(" | House of Singh Studios"), `${path}: title ends with the studio's name`);
+    assert.equal(page.placement, `industry_${slug}`, path);
+    assert.ok((SERVICE_IDS as readonly string[]).includes(page.plannerService), path);
+    assert.match(page.name, /^[A-Z][a-z0-9]*( [a-z0-9]+)*$/, `${path}: the name in sentence case`);
+    assert.equal(page.opening.split(/(?<=\.)\s+/).length, 2, `${path}: a two sentence opening`);
+    // Every related service is a live service page; the work link is a real /work choice.
+    for (const s of page.services) assert.ok(relatedService(s), `${path}: ${s} is a live service page`);
+    const forType = new URL(page.work.href, "https://studios.houseofsingh.com").searchParams.get("for");
+    assert.ok(page.work.href.startsWith("/work") && (!forType || BUSINESS_TYPES.some((t) => t.id === forType)), `${path}: ${page.work.href}`);
+    // House style: no dashes, no banned words, Canadian spelling, no price of the studio's own, and
+    // dollar figures only in an answer to a cost question (market ranges from our Insights guides).
+    const sectionText = page.sections.flatMap((s) => [s.heading, s.body ?? "", ...(s.list ?? []), s.after ?? ""]).map(plainText);
+    const prose = [page.name, page.title, page.description, page.h1, page.opening, page.work.label, ...sectionText];
+    for (const text of [...prose, ...page.faqs.flatMap((f) => [f.question, plainText(f.answer)])]) {
+      assert.doesNotMatch(text, /[‐‑‒–—―]| - /, `${path}: no dashes: ${text}`);
+      assert.doesNotMatch(text, /projects start from|our prices|we charge|starting at \$/i, `${path}: no studio prices`);
+      assert.doesNotMatch(text, /\bcolor|organis|\bcenter\b|programme|\bfavor|\bbehavior/i, `${path}: Canadian spelling: ${text}`);
+      for (const word of BANNED) assert.ok(!text.toLowerCase().includes(word), `${path}: ${word}`);
+    }
+    for (const text of prose) assert.doesNotMatch(text, /\$\s?\d/, `${path}: dollar figures only in cost answers: ${text}`);
+    for (const f of page.faqs) {
+      assert.ok(f.question.endsWith("?"), f.question);
+      if (!/cost|how much/i.test(f.question)) assert.doesNotMatch(plainText(f.answer), /\$\s?\d/, `${path}: ${f.question}`);
+    }
+    for (const s of page.sections) assert.ok(s.body || s.list, `${path}: ${s.heading}`);
+  }
+}
+
+test("the shipped page (coffee and tea) and the fixture follow the rules", () => {
+  assert.deepEqual([...INDUSTRY_INDEX], ["coffee-tea"]);
+  const coffee = INDUSTRIES["coffee-tea"];
+  assert.equal(coffee.title, "Coffee and Tea Branding | House of Singh Studios");
+  assert.deepEqual([coffee.plannerService, coffee.placement], ["packaging", "industry_coffee-tea"]);
+  assert.deepEqual(coffee.caseStudies, ["kave", "tairn-and-co"]);
+  assert.deepEqual(coffee.services, ["/services/brand-identity/packaging-design", "/services/visual-media/product-photography", "/services/digital-design", "/services/brand-identity"]);
+  assert.deepEqual(coffee.insights, ["packaging-design-cost-canada", "packaging-design-trends-2027", "2027-packaging-deadlines-canada"]);
+  assert.deepEqual(coffee.work, { label: "All food and drink work", href: "/work?for=food-and-drink" });
+  checkEntries(INDUSTRIES, INDUSTRY_INDEX);
+  checkEntries(FIXTURE, FIXTURE_INDEX);
+  for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], "2026-12-08", `${path}: lastmod`);
+  assert.equal(STATIC_LASTMOD["/industries"], "2026-12-08");
+});
+
+test("an industry page exists only from its entry; anything else is the 404", () => {
+  assert.equal(industry("bakeries", FIXTURE)?.h1, "Branding for bakeries");
+  assert.equal(industry("bakeries"), undefined, "the fixture never ships");
+  assert.equal(industry("constructor"), undefined, "no inherited keys");
+  assert.deepEqual(allIndustries().map((i) => i.path), ["/industries/coffee-tea"]);
+  const route = read(ROUTE);
+  assert.match(route, /export const revalidate = 60;/);
+  assert.match(route, /return allIndustries\(\)\.map\(\(\{ slug \}\) => \(\{ slug \}\)\);/);
+  assert.match(route, /if \(!page\) return redirectOrNotFound\(`\/industries\/\$\{slug\}`, \{ notFoundIfUnreachable: true \}\);/);
+  // The hub exists only while an industry does.
+  assert.match(read(HUB_ROUTE), /if \(industries\.length === 0\) notFound\(\);/);
+});
+
+test("the path at the top and the BreadcrumbList match, after Home", () => {
+  const parts = industryPathParts("coffee-tea", "Coffee and tea");
+  assert.equal(parts.map((p) => p.name).join(" / "), "Industries / Coffee and tea");
+  assert.deepEqual(parts.map((p) => p.current), [false, true]);
+  assert.deepEqual(breadcrumbItems(parts), [
+    { name: "Home", url: "https://studios.houseofsingh.com" },
+    { name: "Industries", url: "https://studios.houseofsingh.com/industries" },
+    { name: "Coffee and tea", url: "https://studios.houseofsingh.com/industries/coffee-tea" },
+  ]);
+  assert.match(read(ROUTE), /<BreadcrumbSchema items=\{breadcrumbItems\(industryPathParts\(slug, page\.name\)\)\} \/>/);
+  assert.match(read("src/components/industries/IndustryPage.tsx"), /<ServicePath parts=\{industryPathParts\(slug, page\.name\)\} \/>/);
+  assert.match(read(HUB_ROUTE), /<BreadcrumbSchema items=\{\[\{ name: "Home", url: SITE \}, \{ name: "Industries", url: URL \}\]\} \/>/);
+});
+
+test("the page: related services resolve, labels unnumbered, Next to Work, Plan your project with its placement", () => {
+  assert.deepEqual(relatedService("/services/brand-identity/packaging-design")?.name, "Packaging design");
+  assert.deepEqual(relatedService("/services/digital-design")?.name, "Digital design");
+  assert.equal(relatedService("/services/brand-identity/rebranding"), null, "never a page that does not exist");
+  assert.equal(relatedService("/work"), null);
+  const page = read("src/components/industries/IndustryPage.tsx");
+  assert.match(page, /<ServiceMoreLinks label="\(Related services\)" links=\{services\} \/>/);
+  assert.match(page, /\(Related work\)/);
+  assert.match(page, /<ServiceQuestions faqs=\{page\.faqs\} \/>/);
+  assert.match(page, /startHref\(page\.placement as EntryPlacement, page\.plannerService\)/);
+  assert.match(page, /<NextPageLink current=\{`\/industries\/\$\{slug\}`\} \/>/);
+  assert.match(read("src/components/layout/NextPageLink.tsx"), /if \(pathname === "\/industries" \|\| pathname\.startsWith\("\/industries\/"\)\) return \{ name: "Work", href: "\/work" \};/);
+  assert.equal(parsePlacement("industry_coffee-tea"), "industry_coffee-tea");
+  assert.equal(parsePlacement("industry_bakeries"), "direct", "accepted only while the page exists");
+  assert.deepEqual(industryPlacements(FIXTURE_INDEX), ["industry_bakeries"]);
+});
+
+test("the hub: its description names every live industry; one row per live industry", () => {
+  for (const { page } of allIndustries()) assert.ok(HUB.description.toLowerCase().includes(page.name.toLowerCase()), page.name);
+  assert.equal(HUB.title, "Industries | House of Singh Studios");
+  assert.equal(HUB.h1, "Industries we know from the inside");
+  assert.match(read(HUB_ROUTE), /\{industries\.map\(\(\{ slug, page, path \}, i\) => \(/);
+});
+
+test("sitemap and llms.txt list only the industries that exist", () => {
+  const sitemap = read("src/app/sitemap.ts");
+  assert.match(sitemap, /if \(industries\.length\) add\("\/industries", staticLastmod\("\/industries"\)\);/);
+  assert.match(sitemap, /industries\.forEach\(\(\{ path \}\) => add\(path, staticLastmod\(path\)\)\);/);
+  const lines = buildLlmsTxt([]).split("\n");
+  const group = lines.indexOf("## Industries");
+  assert.ok(group > lines.indexOf("## Services") && group < lines.indexOf("## Tools"));
+  assert.equal(lines[group + 2], "- [Branding and packaging for coffee and tea brands](https://studios.houseofsingh.com/industries/coffee-tea): Branding, packaging and websites for coffee roasters and tea companies, built as one system. Work for Kave and Tairn and Co. Toronto design studio.");
+  assert.doesNotMatch(buildLlmsTxt([], SERVICE_SUBPAGES, {}), /## Industries/, "no group without a page");
+});
+
+test("links in: By industry on /services and on the packaging design and product photography sub pages", () => {
+  assert.deepEqual(liveIndustries(), [{ name: "Coffee and tea", path: "/industries/coffee-tea" }]);
+  assert.deepEqual(liveIndustries(["bakeries"]), [], "only industries that exist");
+  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["packaging-design"].industries, ["coffee-tea"]);
+  assert.deepEqual(SERVICE_SUBPAGES["visual-media"]["product-photography"].industries, ["coffee-tea"]);
+  const services = read("src/app/(site)/services/page.tsx");
+  assert.ok(services.indexOf("<IndustryLine />") > services.indexOf("<ServiceBlocks") && services.indexOf("<IndustryLine />") < services.indexOf("<ServiceQuestions"));
+  assert.match(read("src/components/services/ServiceSubpage.tsx"), /<IndustryLine slugs=\{page\.industries \?\? \[\]\} \/>/);
+  const line = read("src/components/industries/IndustryLine.tsx");
+  assert.match(line, /if \(links\.length === 0\) return null;/);
+  assert.match(line, /<span className="ind-line-label">By industry:<\/span>/);
+  // Not in the header or the footer until there are three or four pages (owner decision, Dec 2026).
+  assert.doesNotMatch(read("src/components/layout/site-links.ts"), /industries/i);
+});

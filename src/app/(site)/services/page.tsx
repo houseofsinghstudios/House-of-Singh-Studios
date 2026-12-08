@@ -8,6 +8,7 @@ import { getAllProjectsGroupedByService } from "@/lib/sanity/projects";
 import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
 import PlannerInvite from "@/components/project-planner/PlannerInvite";
 import ServiceQuestions from "@/components/services/ServiceQuestions";
+import IndustryLine from "@/components/industries/IndustryLine";
 import { HUB_FAQS } from "@/data/services-hub";
 
 export const revalidate = 60;
@@ -34,6 +35,8 @@ export default async function ServicesPage() {
         { name: 'Services', url: 'https://studios.houseofsingh.com/services' },
       ]} />
       <ServiceBlocks projectsByCategory={projectsByCategory} />
+      {/* "By industry", quiet and unnumbered, while industry pages exist (src/data/industries.ts). */}
+      <IndustryLine />
       {/* "(Questions)", unnumbered, with its FAQPage data (src/data/services-hub.ts). */}
       <ServiceQuestions faqs={HUB_FAQS} />
       <PlannerInvite />
