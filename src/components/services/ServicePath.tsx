@@ -11,12 +11,13 @@ export default function ServicePath({ parts }: { parts: PathPart[] }) {
       <ol>
         {parts.map((part, i) => (
           <li key={part.path}>
-            {i > 0 && <span className="svc-path-sep" aria-hidden="true">/</span>}
             {part.current ? (
               <span className="svc-path-current" aria-current="page">{part.name}</span>
             ) : (
               <IntentLink href={part.path} className="svc-path-link">{part.name}</IntentLink>
             )}
+            {/* After the part, so a path that wraps on a phone breaks after the slash, never before it. */}
+            {i < parts.length - 1 && <span className="svc-path-sep" aria-hidden="true">/</span>}
           </li>
         ))}
       </ol>

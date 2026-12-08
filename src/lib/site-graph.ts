@@ -36,7 +36,7 @@ export function siteGraph({ founderImage }: { founderImage?: string } = {}) {
         logo: "https://studios.houseofsingh.com/hos-studios-logo.svg",
         image: "https://studios.houseofsingh.com/share-image.png",
         description:
-          `Brand identity and design studio in Toronto, with ${STUDIO_PROOF_LINE}. We change how businesses are seen, chosen and valued through strategy, identity, digital design and visual media, led by creative direction, with AI built into how the studio works. House of Singh Studios is a Toronto design studio that does the work of a branding agency: brand identity, packaging, websites, photography and brand strategy for established businesses.`,
+          `Brand identity and design studio in Toronto, with ${STUDIO_PROOF_LINE}. We change how businesses are seen, chosen and valued through strategy, identity, digital design and visual media, led by creative direction, with AI built into how the studio works. House of Singh Studios is a Toronto design studio that does the work of a branding agency: brand identity, packaging, websites, photography and brand strategy for growing businesses.`,
         email: STUDIO_EMAIL,
         address: {
           "@type": "PostalAddress",

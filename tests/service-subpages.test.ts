@@ -1,7 +1,7 @@
 // Search Growth Plan, PR 1: room for service sub pages (/services/<pillar>/<sub>), the path at the
 // top of the service pages and its BreadcrumbList, the links between levels, the sitemap and llms.txt,
-// and the "branding agency" placements. The shipped data file is empty; a fixture (tests/fixtures)
-// stands in for an entry. Run with: npm run test
+// and the "branding agency" placements; since PR 2 the first two pages, logo design and packaging
+// design. A fixture (tests/fixtures) stands in for a page that does not ship. Run with: npm run test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -23,6 +23,9 @@ const read = (f: string) => readFileSync(f, "utf8");
 const SUB_ROUTE = "src/app/(site)/services/[slug]/[sub]/page.tsx";
 const PILLAR_ROUTE = "src/app/(site)/services/[slug]/page.tsx";
 
+// The pillar pages' banned words (tests/service-pages.test.ts).
+const BANNED = ["bespoke", "holistic", "transformative", "synergy", "curated", "elevated", "journey", "passionate", "cutting edge", "timeless", "visionary", "full service", "end to end", "established business", "most of our", "often work with"];
+
 // Every rule an entry must meet, for the shipped file and the fixture alike.
 function checkEntries(data: ServiceSubpages, index: Record<string, readonly string[]>) {
   const pillars = services.map((s) => s.slug);
@@ -37,16 +40,37 @@ function checkEntries(data: ServiceSubpages, index: Record<string, readonly stri
     assert.equal(page.placement, `sub_${slug}`, path);
     assert.ok((SERVICE_IDS as readonly string[]).includes(page.plannerService), path);
     assert.match(page.name, /^[A-Z][a-z0-9]*( [a-z0-9]+)*$/, `${path}: the name in sentence case`);
-    for (const text of [page.name, page.title, page.description, page.h1, page.opening, ...page.sections.flatMap((s) => [s.heading, s.body]), ...page.faqs.flatMap((f) => [f.question, plainText(f.answer)])]) {
+    // House style, as on the pillar pages (tests/service-pages.test.ts): no dashes, no banned words,
+    // Canadian spelling, never a price of the studio's own, and dollar figures only in an answer to a
+    // cost question (market ranges from our own Insights guides).
+    const sectionText = page.sections.flatMap((s) => [s.heading, s.body ?? "", ...(s.list ?? []), s.after ?? ""]).map(plainText);
+    const prose = [page.name, page.title, page.description, page.h1, page.opening, ...sectionText];
+    for (const text of [...prose, ...page.faqs.flatMap((f) => [f.question, plainText(f.answer)])]) {
       assert.doesNotMatch(text, /[‐‑‒–—―]| - /, `${path}: no dashes: ${text}`);
       assert.doesNotMatch(text, /projects start from|our prices|we charge|starting at \$/i, `${path}: no studio prices`);
+      assert.doesNotMatch(text, /\bcolor|organis|\bcenter\b|programme|\bfavor|\bbehavior/i, `${path}: Canadian spelling: ${text}`);
+      for (const word of BANNED) assert.ok(!text.toLowerCase().includes(word), `${path}: ${word}`);
     }
+    for (const text of prose) assert.doesNotMatch(text, /\$\s?\d/, `${path}: dollar figures only in cost answers: ${text}`);
+    for (const f of page.faqs) {
+      assert.ok(f.question.endsWith("?"), f.question);
+      if (!/cost|how much/i.test(f.question)) assert.doesNotMatch(plainText(f.answer), /\$\s?\d/, `${path}: ${f.question}`);
+    }
+    for (const s of page.sections) assert.ok(s.body || s.list, `${path}: ${s.heading}`);
     assert.equal(page.opening.split(/(?<=\.)\s+/).length, 2, `${path}: a two sentence opening`);
   }
 }
 
-test("the shipped file starts empty, and every entry (here the fixture) follows the rules", () => {
-  assert.deepEqual(SERVICE_SUBPAGES, {});
+test("the shipped pages, logo design and packaging design, and the fixture follow the rules", () => {
+  assert.deepEqual(SUBPAGE_INDEX, { "brand-identity": ["logo-design", "packaging-design"] });
+  const logo = SERVICE_SUBPAGES["brand-identity"]["logo-design"];
+  const packaging = SERVICE_SUBPAGES["brand-identity"]["packaging-design"];
+  assert.deepEqual([logo.plannerService, logo.placement], ["identity", "sub_logo-design"]);
+  assert.deepEqual([packaging.plannerService, packaging.placement], ["packaging", "sub_packaging-design"]);
+  assert.deepEqual(logo.caseStudies, ["trilokchand-jewellers", "bruno-bakehouse", "the-floreans", "three"]);
+  assert.deepEqual(packaging.caseStudies, ["kave", "tairn-and-co", "three", "trilokchand-jewellers"]);
+  assert.equal(logo.title, "Logo Design Toronto | House of Singh Studios");
+  assert.equal(packaging.title, "Packaging Design Toronto | House of Singh Studios");
   checkEntries(SERVICE_SUBPAGES, SUBPAGE_INDEX);
   checkEntries(FIXTURE, FIXTURE_INDEX);
   // Each sub page that ships has its own date in the sitemap's map.
@@ -58,9 +82,10 @@ test("a sub page exists only from its entry; anything else is the 404", () => {
   assert.equal(serviceSubpage("brand-identity", "logo-design", FIXTURE), undefined);
   assert.equal(serviceSubpage("digital-design", "rebranding", FIXTURE), undefined, "the entry belongs to its own pillar");
   assert.equal(serviceSubpage("brand-identity", "constructor", FIXTURE), undefined, "no inherited keys");
-  assert.equal(serviceSubpage("brand-identity", "rebranding"), undefined, "the shipped file has no entry");
+  assert.equal(serviceSubpage("brand-identity", "rebranding"), undefined, "rebranding does not ship yet");
+  assert.equal(serviceSubpage("digital-design", "logo-design"), undefined, "a page belongs to its own pillar");
   assert.deepEqual(allSubpages(FIXTURE).map((s) => s.path), ["/services/brand-identity/rebranding"]);
-  assert.deepEqual(allSubpages(), []);
+  assert.deepEqual(allSubpages().map((s) => s.path), ["/services/brand-identity/logo-design", "/services/brand-identity/packaging-design"]);
   const route = read(SUB_ROUTE);
   assert.match(route, /export const revalidate = 60;/);
   assert.match(route, /return allSubpages\(\)\.map\(\(\{ pillar, slug \}\) => \(\{ slug: pillar, sub: slug \}\)\);/);
@@ -95,7 +120,12 @@ test("the path at the top and the BreadcrumbList match: the same names, addresse
 });
 
 test("links between levels: only when sub pages exist, and every sub page links up to its pillar", () => {
-  assert.deepEqual(subpagesOf("brand-identity"), [], "nothing ships, so no list shows");
+  assert.deepEqual(subpagesOf("brand-identity").map((s) => s.page.name), ["Logo design", "Packaging design"]);
+  assert.deepEqual(subpagesOf("digital-design"), [], "a pillar without sub pages shows no list");
+  // The pillar's Logo design section points to the page; no link to rebranding, which does not ship.
+  const pages = read("src/data/service-pages.ts");
+  assert.match(pages, /See what \[a logo costs in Canada\]\(\$\{POST\.logoCost\}\)\. See \[logo design\]\(\/services\/brand-identity\/logo-design\)\.`,/);
+  assert.doesNotMatch(pages, /\/services\/brand-identity\/rebranding/);
   assert.deepEqual(subpagesOf("brand-identity", FIXTURE).map((s) => s.page.name), ["Rebranding"]);
   assert.match(read("src/components/services/ServiceMoreLinks.tsx"), /if \(links\.length === 0\) return null;/);
   assert.match(read("src/components/services/ServiceMoreLinks.tsx"), /\(More in \{pillarName\.toLowerCase\(\)\}\)/);
@@ -110,8 +140,12 @@ test("links between levels: only when sub pages exist, and every sub page links 
 
 test("sitemap and llms.txt list only the sub pages that exist, under their pillar", () => {
   assert.match(read("src/app/sitemap.ts"), /allSubpages\(\)\.forEach\(\(\{ path \}\) => add\(path, staticLastmod\(path\)\)\);/);
-  const shipped = buildLlmsTxt([]);
-  assert.doesNotMatch(shipped, /\/services\/[a-z-]+\/[a-z-]+/);
+  const shipped = buildLlmsTxt([]).split("\n");
+  const identity = shipped.findIndex((l) => l.includes("(https://studios.houseofsingh.com/services/brand-identity)"));
+  assert.match(shipped[identity + 1], /^  - \[Logo design in Toronto: a mark built to work everywhere\]\(https:\/\/studios\.houseofsingh\.com\/services\/brand-identity\/logo-design\): Logo design in Toronto/);
+  assert.match(shipped[identity + 2], /^  - \[Packaging design for Toronto product brands\]\(https:\/\/studios\.houseofsingh\.com\/services\/brand-identity\/packaging-design\): /);
+  assert.equal(shipped.filter((l) => /\/services\/[a-z-]+\/[a-z-]+\)/.test(l)).length, 2, "only the pages that exist");
+  for (const { path } of allSubpages()) assert.equal(STATIC_LASTMOD[path], "2026-12-08", path);
   const lines = buildLlmsTxt([], FIXTURE).split("\n");
   const pillar = lines.findIndex((l) => l.includes("(https://studios.houseofsingh.com/services/brand-identity)"));
   assert.equal(lines[pillar + 1], "  - [Rebranding in Toronto](https://studios.houseofsingh.com/services/brand-identity/rebranding): A test entry: rebranding for Toronto businesses that have outgrown the brand they started with.");
@@ -120,6 +154,8 @@ test("sitemap and llms.txt list only the sub pages that exist, under their pilla
 test("Plan your project: the sub page's service and sub_ placement, and services_faq from the hub's questions", () => {
   assert.equal(parsePlacement("services_faq"), "services_faq");
   assert.equal(parsePlacement("sub_rebranding"), "direct", "accepted only while the sub page exists");
+  assert.equal(parsePlacement("sub_logo-design"), "sub_logo-design");
+  assert.equal(parsePlacement("sub_packaging-design"), "sub_packaging-design");
   assert.deepEqual(subpagePlacements(FIXTURE_INDEX), ["sub_rebranding"]);
   assert.match(read("src/components/services/ServiceSubpage.tsx"), /startHref\(page\.placement as EntryPlacement, page\.plannerService\)/);
   assert.match(HUB_FAQS[1].answer, /\[plan your project\]\(\/start\?from=services_faq\)/);
@@ -165,7 +201,7 @@ test("branding agency: in the five set places and the existing pricing link only
   // b. One sentence added to the studio's description; the rest unchanged.
   const description = (siteGraph()["@graph"][0] as { description: string }).description;
   assert.ok(description.startsWith("Brand identity and design studio in Toronto, with 110+ brand projects across 15 industries. We change how businesses are seen, chosen and valued through strategy, identity, digital design and visual media, led by creative direction, with AI built into how the studio works."));
-  assert.ok(description.endsWith(" House of Singh Studios is a Toronto design studio that does the work of a branding agency: brand identity, packaging, websites, photography and brand strategy for established businesses."));
+  assert.ok(description.endsWith(" House of Singh Studios is a Toronto design studio that does the work of a branding agency: brand identity, packaging, websites, photography and brand strategy for growing businesses."));
   assert.equal((description.match(/branding agenc/gi) ?? []).length, 1);
   assert.doesNotMatch(buildLlmsTxt([]), /branding agenc/i);
 });

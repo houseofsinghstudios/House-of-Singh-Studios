@@ -57,7 +57,7 @@ export const SERVICE_PAGES: Record<string, ServicePageCopy> = {
       {
         label: "(Logo design)",
         heading: "Logo design in Toronto, built as part of a system",
-        body: `A logo on its own is enough when a business is testing an idea and needs a mark for its first season. Once customers meet you in more than one place, the logo has to work with type, colour and layout, or every new piece looks different. A proper logo project includes the primary mark, simple versions for small sizes, colour and black versions, and rules for space and size. See what [a logo costs in Canada](${POST.logoCost}).`,
+        body: `A logo on its own is enough when a business is testing an idea and needs a mark for its first season. Once customers meet you in more than one place, the logo has to work with type, colour and layout, or every new piece looks different. A proper logo project includes the primary mark, simple versions for small sizes, colour and black versions, and rules for space and size. See what [a logo costs in Canada](${POST.logoCost}). See [logo design](/services/brand-identity/logo-design).`,
       },
       {
         label: "(Rebranding)",
