@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { buildLlmsTxt } from "@/lib/llms";
+import { allSubpages } from "@/data/service-subpages";
 import { services } from "@/data/services";
 import { siteGraph } from "@/lib/site-graph";
 
@@ -57,6 +58,13 @@ test("no source file under src states the studio's own price", () => {
 
 test("no service answer and no llms.txt line states the studio's own price", () => {
   for (const s of services) for (const f of s.faqs ?? []) assert.ok(!statesStudioPrice(f.answer), `${s.slug}: ${f.question}`);
+  // The service sub pages (src/data/service-subpages.ts): the cost answers give market ranges from our
+  // own Insights guides, as the pillars' do; nothing states a price of the studio's own.
+  for (const { path: page, page: sub } of allSubpages()) {
+    for (const f of sub.faqs) assert.ok(!statesStudioPrice(f.answer), `${page}: ${f.question}`);
+    for (const sec of sub.sections) for (const text of [sec.body ?? "", ...(sec.list ?? []), sec.after ?? ""]) assert.ok(!statesStudioPrice(text), `${page}: ${sec.heading}`);
+    for (const text of [sub.description, sub.opening]) assert.ok(!statesStudioPrice(text), page);
+  }
   const txt = buildLlmsTxt([{ slug: "branding-agency-pricing-toronto", title: "Branding Agency Pricing in Toronto", description: "What Toronto studios and agencies charge." }]);
   for (const line of txt.split("\n")) assert.ok(!statesStudioPrice(line), line);
 });

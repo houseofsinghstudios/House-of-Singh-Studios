@@ -69,8 +69,8 @@ test("the pages' own descriptions, every service and every studio page", () => {
 });
 
 test("house style outside the addresses: no dashes, Canadian spelling", () => {
-  // Addresses and the list markers the format requires are not prose.
-  const prose = txt.replace(/\(https:\/\/[^)]+\)/g, "").replace(/^- /gm, "");
+  // Addresses and the list markers the format requires (indented for a service's sub pages) are not prose.
+  const prose = txt.replace(/\(https:\/\/[^)]+\)/g, "").replace(/^\s*- /gm, "");
   assert.doesNotMatch(prose, /[-‐‑‒–—―]/);
   assert.doesNotMatch(prose, /\bcolor|organis|\bcenter\b|\bfavor|\bbehavior/i);
 });

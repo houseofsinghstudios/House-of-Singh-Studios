@@ -27,6 +27,8 @@ export const STATIC_LASTMOD: Record<string, string> = {
   "/services/visual-media": "2026-10-28",
   "/services/digital-design": "2026-10-28",
   "/services/creative-strategy": "2026-10-28",
+  "/services/brand-identity/logo-design": "2026-12-08",
+  "/services/brand-identity/packaging-design": "2026-12-08",
 };
 
 // A programme page added later takes the Initiatives date until it has its own.
