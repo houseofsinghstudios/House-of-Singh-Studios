@@ -1,0 +1,285 @@
+/* Studio Associates (Branch 4, Dec 2026): the credit line, the band and the shared link on an associate
+   piece, the About block's rows, and the /work tier's head. Only the components that render these
+   classes import this file. */
+
+/* ── The standalone action link (the second shared link style): the underline at rest under the words,
+   on every line they wrap to, wiping out to the right on hover. Tap area: 24px, 44px at 1080px and
+   below (a block with padding). ── */
+.as-link {
+  display: inline-block;
+  padding: 1px 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.as-link-text {
+  background-image: linear-gradient(var(--text-primary), var(--text-primary));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) {
+  .as-link:hover .as-link-text {
+    background-position: 100% 100%;
+    background-size: 0 1px;
+  }
+}
+.as-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+@media (max-width: 1080px) {
+  .as-link {
+    display: block;
+    padding: 11px 0;
+  }
+}
+
+/* ── The credit line under the summary: 14/20 Gunmetal, the name Obsidian 500. Inline link, vertical
+   padding only (24px, 44px at 1080px and below), so no line moves. ── */
+.as-credit {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+.as-credit-name {
+  padding: 4px 0;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--text-muted);
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color 0.3s ease;
+}
+@media (hover: hover) {
+  .as-credit-name:hover {
+    text-decoration-color: var(--text-primary);
+  }
+}
+.as-credit-name:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 1080px) {
+  .as-credit-name {
+    padding: 14px 0;
+  }
+}
+
+/* ── The band: a hairline above, on Silver Mist (never dark). ── */
+.as-band {
+  padding: clamp(56px, 7vw, 96px) var(--page-px) 0;
+}
+.as-band-inner {
+  border-top: 1px solid var(--border);
+  padding-top: clamp(32px, 4vw, 48px);
+}
+.as-band-label {
+  margin: 0 0 16px;
+}
+.as-band-text {
+  margin: 0;
+  max-width: 680px;
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.as-band-link {
+  margin: 24px 0 0;
+}
+.as-note {
+  margin: 20px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-label);
+}
+@media (max-width: 1080px) {
+  .as-band-link {
+    margin-top: 12px;
+  }
+}
+
+/* ── A credit on a client or Commons project: one line each. ── */
+.cs-credit {
+  display: block;
+}
+.cs-credit + .cs-credit {
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-link-text,
+  .as-credit-name {
+    transition: none;
+  }
+}
+
+/* ── The About block (#associates): under the network cards. Rows in the site's row language: the
+   number, the name (h3, 25/32), the specialty, the one line in Gunmetal and "See their work" on the
+   right; the whole row is the link (its ::after). Hover (a mouse above 1080px): the .row-bleed Cloudy
+   White ground (small text to Gunmetal, globals.css) and the name loosening over 0.5s. ── */
+.as-block {
+  margin-top: clamp(56px, 7vw, 96px);
+  scroll-margin-top: calc(var(--header-bar) + 24px);
+}
+.as-block-label {
+  margin: 0 0 12px;
+}
+.as-block-line {
+  margin: 0 0 32px;
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.as-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+}
+.as-row {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: baseline;
+  min-height: 72px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.as-row:has(.as-row-see:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 4px;
+}
+.as-row-name {
+  margin: 0;
+  font-size: 25px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  transition: letter-spacing 0.5s ease;
+}
+.as-row-spec {
+  margin: 6px 0 0;
+}
+.as-row-line {
+  margin: 8px 0 0;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+.as-row-see {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.as-row-see::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.as-row-see:focus-visible {
+  outline: none;
+}
+@media (hover: hover) and (min-width: 1081px) {
+  .as-row:hover::before {
+    opacity: 1;
+  }
+  .as-row:hover .as-row-name {
+    letter-spacing: -0.01em;
+  }
+}
+@media (max-width: 1080px) {
+  .as-row {
+    grid-template-columns: 32px minmax(0, 1fr);
+    row-gap: 12px;
+    padding: 20px 0;
+  }
+  .as-row-see {
+    grid-column: 2;
+  }
+}
+
+/* The decorative preview (a mouse above 1080px only), placed by placePreview. */
+.as-preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: 300px;
+  pointer-events: none;
+  transform: translate3d(var(--x, -9999px), var(--y, -9999px), 0);
+  opacity: 0;
+  transition: opacity 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.as-preview[data-show] {
+  opacity: 1;
+}
+.as-preview-frame {
+  position: relative;
+  width: 300px;
+  height: 220px;
+  overflow: hidden;
+  background: var(--bg-shift);
+}
+.as-preview-img {
+  opacity: 0;
+}
+.as-preview-img[data-on] {
+  opacity: 1;
+}
+@media (max-width: 1080px), (hover: none) {
+  .as-preview {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .as-row-name,
+  .as-preview,
+  .row-bleed.as-row::before {
+    transition: none;
+  }
+}
+
+/* The Apply intro's Studio Associates sentence (AssociatesLine): the intro's own type, the link an
+   inline underline; vertical padding only, 24px and 44px at 1080px and below, so no line moves. */
+.careers-associates {
+  margin: 12px 0 0;
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.careers-associates-link {
+  padding: 3px 0;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.careers-associates-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 1080px) {
+  .careers-associates-link {
+    padding: 13px 0;
+  }
+}

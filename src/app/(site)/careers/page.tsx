@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { DEFAULT_SHARE_IMAGE, WEBSITE_OG } from "@/lib/seo";
 import { getAllRoles } from "@/lib/sanity/queries";
+import { getShownAssociates } from "@/lib/sanity/associates";
+import { showAssociates } from "@/lib/associates";
 import CareersClient from "@/components/careers/CareersClient";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 
@@ -42,7 +44,7 @@ async function getRoles(): Promise<Role[]> {
 // No JobPosting structured data: Google requires one posting per page, and roles have no pages
 // of their own. Add it back only with a page per role.
 export default async function CareersPage() {
-  const roles = await getRoles();
+  const [roles, associates] = await Promise.all([getRoles(), getShownAssociates()]);
 
   return (
     <>
@@ -50,7 +52,7 @@ export default async function CareersPage() {
         { name: 'Home', url: 'https://studios.houseofsingh.com' },
         { name: 'Careers', url: 'https://studios.houseofsingh.com/careers' },
       ]} />
-      <CareersClient roles={roles} />
+      <CareersClient roles={roles} associatesLine={showAssociates(associates)} />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { heroObjectPosition } from "@/lib/homepage-hero";
 import { projectTypeLabel } from "@/lib/initiatives/types";
 import { projectMeta, workKindLabel, type IndexProject } from "@/lib/work-index";
 import type { WorkItem } from "./types";
+import { ASSOCIATE_TITLE, associateLine } from "@/lib/associates";
 
 export function toWorkItem(project: IndexProject, index: number): WorkItem {
   return {
@@ -32,4 +33,14 @@ export function toWorkItem(project: IndexProject, index: number): WorkItem {
       };
     }),
   };
+}
+
+// The /work Studio Associates tier: each shown associate piece as an index row, numbered on from the
+// studio rows (decision 3; "Work (08)" still counts studio work only), "Studio Associate" in the type
+// slots, and the window line ending "by <name>." (associateLine). Never in any count, match or choice.
+export function toAssociateItems(pieces: readonly { project: IndexProject; associate: string }[], studioCount: number): WorkItem[] {
+  return pieces.map(({ project, associate }, i) => {
+    const item = toWorkItem(project, studioCount + i);
+    return { ...item, typeLabel: ASSOCIATE_TITLE, kind: ASSOCIATE_TITLE, line: associateLine(item.line, associate) };
+  });
 }

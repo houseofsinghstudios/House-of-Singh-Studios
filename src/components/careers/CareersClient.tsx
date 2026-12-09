@@ -12,12 +12,15 @@ import { usePointerFocusFlag } from "@/lib/use-pointer-focus";
 import { KEEP_ON_FILE_CONFIRMATION, KEEP_ON_FILE_LABEL } from "@/lib/careers";
 import RoleCard, { type Role } from "./RoleCard";
 import "./careers.css";
+import AssociatesLine from "./AssociatesLine";
 
 interface CareersClientProps {
   roles: Role[];
+  // The associates sentence after the Apply intro (AssociatesLine): shown when the About block shows.
+  associatesLine?: boolean;
 }
 
-export default function CareersClient({ roles }: CareersClientProps) {
+export default function CareersClient({ roles, associatesLine = false }: CareersClientProps) {
   const [expandedRole, setExpandedRole] = useState<string | null>(null);
   const inFlight = useRef(false);
   // The submission id: the same for retries of the same application, so n8n can drop a duplicate.
@@ -286,6 +289,7 @@ export default function CareersClient({ roles }: CareersClientProps) {
           Tell us who you are and share your strongest work. We review every
           application.
         </p>
+        {associatesLine && <AssociatesLine />}
 
         <div style={{ marginTop: 48, maxWidth: 600 }}>
           {formState === "success" ? (

@@ -225,7 +225,7 @@ test("labels: buttons and links read in sentence case, the old Title Case labels
 // labels written all in capitals (the share images) are their own style.
 const NAMES = [
   "House of Singh Studios", "House of Singh", "Registered Graphic Designers of Canada", "Registered Graphic Designers",
-  "Brand Pulse", "Brand Pulse Check", "AI Lab", "Studio Guide", "Speed Insights", "Open Graph", "Project Planner",
+  "Brand Pulse", "Brand Pulse Check", "AI Lab", "Studio Associates", "Studio Associate", "Studio Guide", "Speed Insights", "Open Graph", "Project Planner",
   "Toronto", "Canada", "GTA", "RGD", "CAD", "Parallel", "Commons", "Twitter", "Instagram", "LinkedIn", "Pinterest", "TEDxToronto",
 ];
 const withoutComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");

@@ -31,6 +31,8 @@ export interface Project {
   serviceCategories?: string[];
   // Missing means client work: no label.
   projectType?: ProjectType;
+  // A Studio Associate piece's associate (Sanity only): the share image, metadata and structured data.
+  associate?: { name: string; slug: string };
 }
 
 export const projects: Project[] = [

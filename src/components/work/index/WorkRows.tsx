@@ -8,6 +8,8 @@ import IntentLink from "@/components/IntentLink";
 import { track } from "@/lib/analytics";
 import type { IndustryLink } from "@/data/industries";
 import type { WorkItem } from "./types";
+import { ASSOCIATES_HREF, TIER } from "@/lib/associates";
+import "@/components/associates/associates.css";
 
 interface RowHandlers {
   onRowEnter: (item: WorkItem) => void;
@@ -76,6 +78,25 @@ interface Props extends RowHandlers {
   // The live industry pages for the chosen business type (none without one, or for a discipline only):
   // "(Your market)" and a "How we work with <linkPhrase>" link each, under the question.
   market?: IndustryLink[];
+  // /work only: the Studio Associates tier, after everything else (none on the homepage).
+  associates?: WorkItem[];
+}
+
+// "From Studio Associates": an h2 in the "Other work" style, the line, "Who they are", then the rows,
+// dimmed with the rest while a choice is made, since they are never a match.
+function Tier({ rows }: { rows: React.ReactNode }) {
+  return (
+    <div className="wi-assoc">
+      <h2 className="editorial-label wi-other">{TIER.heading}</h2>
+      <p className="wi-assoc-line">{TIER.line}</p>
+      <p className="wi-assoc-link">
+        <IntentLink href={ASSOCIATES_HREF} className="as-link" data-cursor="link">
+          <span className="as-link-text">{TIER.link}</span>
+        </IntentLink>
+      </p>
+      <ul className="wi-rows">{rows}</ul>
+    </div>
+  );
 }
 
 // "(Your market)": the industry pages for the chosen business type, under the invitation's question.
@@ -97,7 +118,7 @@ function Market({ market, from }: { market: IndustryLink[]; from: "work" | "home
   );
 }
 
-export default function WorkRows({ matches, rest, hasChoice, question, listRef, onListLeave, home, market = [], ...handlers }: Props) {
+export default function WorkRows({ matches, rest, hasChoice, question, listRef, onListLeave, home, market = [], associates = [], ...handlers }: Props) {
   const noMatch = hasChoice && matches.length === 0;
   const row = (item: WorkItem, dim: boolean) => <Row key={item.slug} item={item} dim={dim} strip={!home} {...handlers} />;
   return (
@@ -117,6 +138,7 @@ export default function WorkRows({ matches, rest, hasChoice, question, listRef, 
       )}
       {hasChoice && rest.length > 0 && (home ? <p className="editorial-label wi-other">More from the studio</p> : <h2 className="editorial-label wi-other">Other work</h2>)}
       <ul className="wi-rows">{rest.map((item) => row(item, hasChoice))}</ul>
+      {!home && associates.length > 0 && <Tier rows={associates.map((item) => row(item, hasChoice))} />}
     </div>
   );
 }

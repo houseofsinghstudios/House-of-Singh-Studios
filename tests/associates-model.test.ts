@@ -1,6 +1,7 @@
 // Studio Associates: the Sanity model, and the guards that keep associate pieces out of every place
-// where the studio's own work is the proof. Associate pieces stay dark (the 404, in no list, query,
-// sitemap or llms.txt) until their pages ship. Fixtures only: nothing here reads or writes Sanity.
+// where the studio's own work is the proof, and (since Branch 4, Dec 2026) the surfaces that show them:
+// the piece page, credits, the /work tier, the About block and the careers sentence. Every surface
+// lights up only when its content exists. Fixtures only: nothing here reads or writes Sanity.
 // Run with: npm run test
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +10,9 @@ import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import {
+  CASE_PAGE_GROQ,
   PROJECT_TYPES,
+  SHOWN_ASSOCIATE_PIECE_GROQ,
   STUDIO_WORK_GROQ,
   associateFieldHidden,
   associateFieldMessage,
@@ -27,6 +30,25 @@ import { checkProjectType } from "../scripts/import-portfolio/lib/project.mjs";
 import { buildDocument, findAssociate } from "../scripts/import-portfolio/lib/sanity.mjs";
 import { runProject } from "../scripts/import-portfolio/lib/run.mjs";
 import { PROJECT_TYPES as IMPORT_TYPES } from "../scripts/import-portfolio/lib/config.mjs";
+import {
+  ABOUT,
+  ASSOCIATES_HREF,
+  BAND,
+  CAREERS,
+  NEXT_FROM_ASSOCIATES,
+  TIER,
+  alsoInNetwork,
+  associateCreativeWork,
+  associateLine,
+  creditRows,
+  nextProjectFor,
+  showAssociates,
+  showsCredits,
+  type ShownAssociate,
+} from "../src/lib/associates";
+import { mapSanityToProjectDetail } from "../src/lib/sanity/projects";
+import { toAssociatePieces, toShownAssociates } from "../src/lib/sanity/associates";
+import { parsePlacement } from "../src/lib/project-planner/start-links";
 
 const read = (file: string) => fs.readFileSync(file, "utf8");
 const sourceFiles = (dir: string): string[] =>
@@ -172,32 +194,45 @@ test("the importer: an unknown associate slug stops the project before any uploa
   }
 });
 
-test("dark: /work/[slug] answers the 404 for an associate piece and never builds one", () => {
+test("the piece page: shown associate pieces have a page; a piece whose associate is missing or hidden is the 404", () => {
+  assert.equal(SHOWN_ASSOCIATE_PIECE_GROQ, '(projectType == "associate" && associate->showOnWebsite == true)');
+  assert.equal(CASE_PAGE_GROQ, `(${STUDIO_WORK_GROQ} || ${SHOWN_ASSOCIATE_PIECE_GROQ})`);
   const page = read("src/app/(site)/work/[slug]/page.tsx");
-  assert.match(page, /projects\.filter\(\(p\) => isStudioWork\(p\.projectType\)\)\.map\(\(p\) => \(\{ slug: p\.slug \}\)\)/);
-  assert.match(page, /if \(!project \|\| !isStudioWork\(project\.projectType\)\) return \{ title: "Project not found" \};/);
-  assert.match(page, /if \(!isStudioWork\(project\.projectType\)\) return redirectOrNotFound\(`\/work\/\$\{slug\}`\);/);
+  // A piece reaches the page only with its associate (the query resolves published associates only).
+  assert.match(page, /const hasPage = \(p: Project\) => isStudioWork\(p\.projectType\) \|\| Boolean\(p\.associate\);/);
+  assert.match(page, /return projects\.filter\(hasPage\)\.map\(\(p\) => \(\{ slug: p\.slug \}\)\);/);
+  assert.match(page, /if \(!project \|\| !hasPage\(project\)\) return \{ title: "Project not found" \};/);
+  assert.match(page, /if \(!hasPage\(project\)\) return redirectOrNotFound\(`\/work\/\$\{slug\}`\);/);
+  const projects = read("src/lib/sanity/projects.ts");
+  assert.match(projects, /const projectBySlugQuery = `\*\[\$\{CASE_PAGE\} && slug\.current == \$slug/);
+  assert.match(projects, /const allProjectsQuery = `\*\[\$\{CASE_PAGE\} && /);
+  assert.match(projects, /"associate": associate->\{ name, "slug": slug\.current \}/);
 });
 
-test("dark: every case study query in src reads studio work only", () => {
-  const projects = read("src/lib/sanity/projects.ts");
-  assert.match(projects, /const STUDIO_CASE = `_type == "caseStudy" && \$\{STUDIO_WORK_GROQ\}`;/);
+test("queries: every case study query reads studio work, a case study page or a shown piece; proof surfaces studio work only", () => {
+  const FILTERS = [" && ${STUDIO_WORK_GROQ}", " && ${CASE_PAGE_GROQ}", " && ${SHOWN_ASSOCIATE_PIECE_GROQ}"];
   let checked = 0;
   for (const file of sourceFiles("src")) {
     const src = read(file);
     for (const m of src.matchAll(/_type == "caseStudy"/g)) {
       checked++;
-      assert.ok(src.startsWith(" && ${STUDIO_WORK_GROQ}", m.index! + m[0].length), `${file}: a case study query without the studio work filter`);
+      assert.ok(FILTERS.some((f) => src.startsWith(f, m.index! + m[0].length)), `${file}: a case study query without one of the rules`);
     }
   }
-  assert.equal(checked, 2, "the STUDIO_CASE fragment and the sitemap");
-  // Every case study read in projects.ts goes through it: all projects (the build list), by slug,
-  // the Next project order, hero, index, by service, cards (Insights), planner, by type, What we do.
-  assert.equal(projects.match(/\*\[\$\{STUDIO_CASE\} &&/g)?.length, 10);
-  assert.match(read("src/app/sitemap.ts"), /"caseStudies": \*\[_type == "caseStudy" && \$\{STUDIO_WORK_GROQ\}/);
+  assert.equal(checked, 4, "STUDIO_CASE, CASE_PAGE and SHOWN_PIECE in projects.ts, and the sitemap");
+  const projects = read("src/lib/sanity/projects.ts");
+  // The proof surfaces read studio work only: the Next project order, hero, index, by service
+  // (services, sub pages, industries), cards (Insights), planner, by type and What we do.
+  assert.equal(projects.match(/\*\[\$\{STUDIO_CASE\} &&/g)?.length, 8);
+  for (const q of ["heroProjectsQuery", "indexProjectsQuery", "serviceCategoryQuery", "plannerCaseStudiesQuery", "whatWeDoQuery", "projectsByTypeQuery"]) {
+    assert.match(projects, new RegExp(`const ${q} = \`\\*\\[\\$\\{STUDIO_CASE\\}`), q);
+  }
+  assert.match(projects, /client\.fetch<CaseStudyDoc\[\]>\(`\*\[\$\{STUDIO_CASE\} && defined\(slug\.current\)/, "the Insights cards");
+  // The sitemap lists the pages, so shown pieces too; llms.txt never.
+  assert.match(read("src/app/sitemap.ts"), /"caseStudies": \*\[_type == "caseStudy" && \$\{CASE_PAGE_GROQ\}/);
 });
 
-test("dark: service, industry and What we do work never include an associate piece", () => {
+test("proof: service, industry and What we do work never include an associate piece", () => {
   assert.ok(!orderServiceProjects("brand-identity", FIXTURES).some((p) => p.slug === "associate-piece"));
   assert.equal(orderServiceProjects("brand-identity", FIXTURES).length, 4, "studio work keeps its place");
   const page = { ...Object.values(INDUSTRIES)[0], caseStudies: FIXTURES.map((p) => p.slug) };
@@ -205,14 +240,16 @@ test("dark: service, industry and What we do work never include an associate pie
   assert.deepEqual(rankWorkProjects(FIXTURES).map((p) => p.slug).sort(), ["commons-one", "tairn-and-co"]);
 });
 
-test("dark: IndexNow never submits an associate piece", () => {
+test("IndexNow: a piece only while its associate is shown; the associate document itself never", () => {
+  assert.deepEqual(indexNowPaths({ _type: "caseStudy", slug: "associate-piece", projectType: "associate", associateShown: false }), { skip: "Studio Associate piece without a page" });
   assert.deepEqual(indexNowPaths({ _type: "caseStudy", slug: "associate-piece", projectType: "associate" }), { skip: "Studio Associate piece without a page" });
+  assert.deepEqual(indexNowPaths({ _type: "caseStudy", slug: "associate-piece", projectType: "associate", associateShown: true }), { paths: ["/work/associate-piece", "/work"] });
   assert.deepEqual(indexNowPaths({ _type: "caseStudy", slug: "tairn-and-co", projectType: "client" }), { paths: ["/work/tairn-and-co", "/work"] });
   assert.deepEqual(indexNowPaths({ _type: "associate", slug: "jane-doe" }), { skip: "type associate has no page" });
-  assert.match(read("src/lib/indexnow.ts"), /status, hasPage, projectType \}`/);
+  assert.match(read("src/lib/indexnow.ts"), /status, hasPage, projectType, "associateShown": associate->showOnWebsite == true \}`/);
 });
 
-test("dark: llms.txt and the structured data read no case study list; the proof line is a fixed constant", () => {
+test("llms.txt and the site graph read no case study list; the proof line is a fixed constant", () => {
   for (const file of ["src/lib/llms.ts", "src/lib/site-graph.ts", "src/lib/schema.ts", ...sourceFiles("src/app/llms.txt")]) {
     if (fs.existsSync(file)) assert.doesNotMatch(read(file), /caseStudy|getAllProjects|getIndexProjects|getProjectCards/, file);
   }
@@ -224,4 +261,172 @@ test("naming: an associate is never a partner and never staff, in the schema cop
   const copy = read("sanity/schemas/associate.ts") + read("sanity/schemas/caseStudyAssociate.ts");
   const strings = [...copy.matchAll(/(?:title|description): "([^"]+)"/g)].map((m) => m[1]).join(" ");
   assert.doesNotMatch(strings, /\bpartners?\b|\bstaff\b|\bour team\b|\bin house\b|our designers/i);
+});
+
+// ── The surfaces (Branch 4, owner approved 9 Dec 2026) ──
+
+const shown = (slug: string, specialty: string): ShownAssociate => ({ name: `Name ${slug}`, slug, specialty, oneLine: "What they do best.", piece: { slug: `${slug}-piece`, title: `Piece ${slug}` } });
+
+test("copy: the band, the tier, the About block and the careers sentence, word for word", () => {
+  assert.equal(BAND.text, "This piece is by a designer in our invited network of specialists. When a project needs this kind of work, the studio writes the brief, directs the work and reviews every file, and you deal with one senior contact from the first call to the final file.");
+  assert.deepEqual([BAND.label, BAND.link], ["(Studio Associates)", "How we work with specialists"]);
+  assert.deepEqual([TIER.heading, TIER.line, TIER.link], ["From Studio Associates", "Designers we invite to work with us on specific projects, directed by the studio.", "Who they are"]);
+  assert.deepEqual([ABOUT.label, ABOUT.line, ABOUT.rowLink], ["Studio Associates", "By invitation. Designers whose work we would put our name next to, called in when a brief needs their specialty.", "See their work"]);
+  assert.equal(CAREERS.before + CAREERS.link + CAREERS.after, "Not every strong portfolio becomes a hire. Some designers we invite to work with us on specific projects, as Studio Associates.");
+  assert.equal(NEXT_FROM_ASSOCIATES, "(Next project) From Studio Associates");
+  assert.equal(ASSOCIATES_HREF, "/about#associates");
+});
+
+test("the hero credit line, the Designed by row, no Industry row, and the band before Planning something similar", () => {
+  const credit = read("src/components/associates/AssociateCredit.tsx");
+  assert.match(credit, /Designed by\{" "\}\s*<IntentLink href=\{ASSOCIATES_HREF\} className="as-credit-name"[^>]*>\s*\{name\}\s*<\/IntentLink>\s*, \{ASSOCIATE_TITLE\}\./);
+  const css = read("src/components/associates/associates.css");
+  assert.match(css, /\.as-credit \{[^}]*font-size: 14px;\s*line-height: 20px;\s*color: var\(--text-secondary\);/);
+  assert.match(css, /\.as-credit-name \{[^}]*font-weight: 500;\s*color: var\(--text-primary\);/);
+  const meta = read("src/components/casestudy/caseMetaItems.tsx");
+  assert.match(meta, /const industries = piece \? \[\] : industriesForCaseStudy\(project\.slug\);/, "no Industry row on a piece");
+  assert.ok(meta.indexOf('label: "Client"') < meta.indexOf('label: "Designed by"'));
+  const tpl = read("src/components/casestudy/CaseStudyTemplate.tsx");
+  assert.ok(tpl.indexOf("<AssociateBand") > 0 && tpl.indexOf("<AssociateBand") < tpl.indexOf("PLAN SOMETHING SIMILAR"), "the band before Planning something similar");
+  const band = read("src/components/associates/AssociateBand.tsx");
+  assert.match(band, /className="as-band css-reveal"/);
+  assert.doesNotMatch(read("src/components/associates/associates.css").slice(css.indexOf(".as-band {"), css.indexOf(".as-band-label")), /text-primary\);\s*$|background: var\(--text-primary\)/, "never dark");
+  assert.match(read("src/components/associates/AssociateBandLink.tsx"), /track\("associate_band_click", \{ associate \}\)/);
+});
+
+test("the band's quiet line: other shown associates' specialties, lower case, in order, once each", () => {
+  const list = [shown("a", "Illustration"), shown("b", "Type design"), shown("c", "Illustration")];
+  assert.equal(alsoInNetwork(list, "b"), "Also in the network: illustration.");
+  assert.equal(alsoInNetwork(list, "a"), "Also in the network: type design, illustration.");
+  assert.equal(alsoInNetwork([shown("a", "Illustration")], "a"), null, "nobody else: no line");
+});
+
+test("planner: every brief from a piece records associate_piece; Book a discovery call and studio pages unchanged", () => {
+  assert.equal(parsePlacement("associate_piece"), "associate_piece");
+  const tpl = read("src/components/casestudy/CaseStudyTemplate.tsx");
+  assert.match(tpl, /const ASSOCIATE_START = "\/start\?from=associate_piece";/);
+  assert.match(tpl, /href=\{piece \? ASSOCIATE_START : startHref\("case_study", serviceForCaseStudy\(project\.workDelivered\)\)\}/);
+  assert.match(tpl, /<Button href=\{piece \? ASSOCIATE_START : "\/start"\} variant="secondary-inverted"/);
+  assert.match(tpl, /<Button href=\{DISCOVERY_CALL_URL\} variant="primary-inverted"/);
+});
+
+test("next project: studio work cycles studio work; a piece goes to the next piece, then the first studio project", () => {
+  const studio = [{ slug: "s1", title: "S1" }, { slug: "s2", title: "S2" }];
+  const pieces = [{ slug: "a1", title: "A1" }, { slug: "a2", title: "A2" }];
+  assert.deepEqual(nextProjectFor("s1", studio, pieces), { slug: "s2", name: "S2", fromAssociates: false });
+  assert.deepEqual(nextProjectFor("s2", studio, pieces), { slug: "s1", name: "S1", fromAssociates: false }, "never into the pieces");
+  assert.deepEqual(nextProjectFor("a1", studio, pieces), { slug: "a2", name: "A2", fromAssociates: true });
+  assert.deepEqual(nextProjectFor("a2", studio, pieces), { slug: "s1", name: "S1", fromAssociates: false });
+  const doc = { slug: "a1", title: "A1", projectType: "associate", associate: { name: "Jane Doe", slug: "jane-doe" } };
+  const detail = mapSanityToProjectDetail(doc, studio, pieces);
+  assert.deepEqual(detail.nextProject, { slug: "a2", name: "A2", fromAssociates: true });
+  assert.deepEqual(detail.associate, { name: "Jane Doe", slug: "jane-doe" });
+  assert.deepEqual(mapSanityToProjectDetail({ slug: "s1", title: "S1", projectType: "client" }, studio, pieces).nextProject, { slug: "s2", name: "S2" }, "studio shape unchanged");
+  assert.match(read("src/components/casestudy/CaseStudyTemplate.tsx"), /label=\{project\.nextProject\.fromAssociates \? NEXT_FROM_ASSOCIATES : undefined\}/);
+});
+
+test("structured data and share image: the associate as a Person by name only, never the studio", () => {
+  const work = associateCreativeWork({ name: "Piece", url: "https://studios.houseofsingh.com/work/piece", genre: ["Illustration"] }, "Jane Doe");
+  assert.deepEqual(work.creator, { "@type": "Person", name: "Jane Doe" });
+  const text = JSON.stringify(work);
+  assert.doesNotMatch(text, /sameAs|@id|House of Singh|Organization|houseofsingh\.com\/#/);
+  const page = read("src/app/(site)/work/[slug]/page.tsx");
+  assert.match(page, /const creativeWork = project\.associate\s*\? associateCreativeWork\(/);
+  assert.match(page, /url: `https:\/\/studios\.houseofsingh\.com\/work\/\$\{slug\}\/share-image`/);
+  const route = read("src/app/(site)/work/[slug]/share-image/route.tsx");
+  assert.match(route, /if \(!project\?\.associate \|\| project\.projectType !== "associate"\) return fallback\(\);/);
+  assert.match(route, /heading: project\.name, line: `by \$\{project\.associate\.name\}, \$\{ASSOCIATE_TITLE\}`/);
+});
+
+test("credits: client and Commons only, one per credit, linked only when the associate is in the About block", () => {
+  assert.deepEqual([showsCredits("client"), showsCredits("commons"), showsCredits("exploration"), showsCredits("parallel"), showsCredits("associate")], [true, true, false, false, false]);
+  const raw = [{ role: "Illustration", name: "Jane Doe", slug: "jane-doe" }, { role: "Type", name: "Hidden Person", slug: "hidden" }, { role: "", name: "No role" }, null, { role: "Copy" }];
+  assert.deepEqual(creditRows(raw, ["jane-doe"]), [
+    { role: "Illustration", name: "Jane Doe", linked: true },
+    { role: "Type", name: "Hidden Person", linked: false },
+  ]);
+  assert.deepEqual(creditRows(undefined, []), []);
+  const meta = read("src/components/casestudy/caseMetaItems.tsx");
+  assert.match(meta, /\{c\.role\}: \{c\.linked \? <AssociateLink name=\{c\.name\} \/> : c\.name\}, \{ASSOCIATE_TITLE\}/);
+  assert.match(read("src/lib/sanity/projects.ts"), /"credits": credits\[\]\{ role, "name": associate->name, "slug": associate->slug\.current \}/);
+});
+
+test("shown associates: name, slug and a published piece required; the About block and careers share one decision", () => {
+  const docs = [
+    { name: "Jane Doe", slug: "jane-doe", specialty: "Illustration", oneLine: "Line.", piece: { slug: "jane-piece", title: "Jane piece", image: { url: "https://cdn.sanity.io/images/x/y/a-100x100.jpg" } } },
+    { name: "No Piece", slug: "no-piece", specialty: "Type", oneLine: "Line.", piece: null },
+    { name: "", slug: "nameless", piece: { slug: "p", title: "P" } },
+  ];
+  const list = toShownAssociates(docs);
+  assert.deepEqual(list.map((a) => a.slug), ["jane-doe"]);
+  assert.ok(list[0].piece.preview?.src.startsWith("https://cdn.sanity.io/"));
+  assert.equal(showAssociates(list), true);
+  assert.equal(showAssociates([]), false);
+  const sanity = read("src/lib/sanity/associates.ts");
+  assert.match(sanity, /\*\[_type == "associate" && showOnWebsite == true && defined\(slug\.current\)/);
+  assert.match(sanity, /"piece": \*\[\$\{SHOWN_PIECE\} && associate\._ref == \^\._id && defined\(slug\.current\) && \$\{PUBLISHED\}\] \| order\(publishedAt desc\)\[0\]/, "their newest piece");
+  assert.match(read("src/components/about/AboutClient.tsx"), /\{showAssociates\(associates\) && <AssociatesBlock associates=\{associates\} \/>\}/);
+  assert.match(read("src/app/(site)/careers/page.tsx"), /associatesLine=\{showAssociates\(associates\)\}/);
+  assert.match(read("src/components/careers/CareersClient.tsx"), /\{associatesLine && <AssociatesLine \/>\}/);
+});
+
+test("the About block: the anchor, the rows, the whole row a link, the hover preview, phones and reduced motion", () => {
+  const block = read("src/components/associates/AssociatesBlock.tsx");
+  assert.match(block, /<div id="associates" className="as-block"/);
+  assert.match(block, /<li className="as-row row-bleed"/);
+  assert.match(block, /<h3 className="as-row-name">\{a\.name\}<\/h3>/);
+  assert.match(block, /track\("associate_row_click", \{ associate: a\.slug \}\)/);
+  assert.match(block, /href=\{`\/work\/\$\{a\.piece\.slug\}`\}/);
+  assert.match(block, /placePreview\(pointer, words\.getBoundingClientRect\(\)/);
+  assert.match(block, /\{armed &&/, "images only after the pointer first enters");
+  // Fixed to the viewport from document.body: the About section reveals with a transform, which would
+  // otherwise turn position: fixed into positioning inside it (found in the fixture check, Dec 2026).
+  assert.match(block, /createPortal\(\s*<div\s+className="as-preview"[\s\S]*?document\.body\s*\)/);
+  assert.match(block, /sizes="300px"/);
+  assert.doesNotMatch(block, /\spriority[\s=/>]/, "never a priority image");
+  const css = read("src/components/associates/associates.css");
+  assert.match(css, /\.as-block \{[^}]*scroll-margin-top: calc\(var\(--header-bar\) \+ 24px\);/);
+  assert.match(css, /\.as-row \{[^}]*min-height: 72px;/);
+  assert.match(css, /\.as-row-see::after \{\s*content: "";\s*position: absolute;\s*inset: 0;/);
+  assert.match(css, /@media \(hover: hover\) and \(min-width: 1081px\) \{\s*\.as-row:hover::before \{\s*opacity: 1;\s*\}\s*\.as-row:hover \.as-row-name \{\s*letter-spacing: -0\.01em;/);
+  assert.match(css, /@media \(max-width: 1080px\), \(hover: none\) \{\s*\.as-preview \{\s*display: none;/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.as-row-name,\s*\.as-preview,/);
+});
+
+test("/work tier: never in the count, the matches, the choices or the homepage; the window says Studio Associate", () => {
+  const work = read("src/app/(site)/work/page.tsx");
+  assert.match(work, /const associates = toAssociateItems\(pieces, items\.length\);/);
+  assert.match(work, /const count = String\(items\.length\)\.padStart\(2, "0"\);/, "Work (08) counts studio work");
+  const index = read("src/components/work/index/WorkIndex.tsx");
+  assert.match(index, /rankProjects\(items, choice\)/);
+  assert.match(index, /businessOptions\(items, choice, choose\)/);
+  assert.match(index, /disciplineOptions\(items, choice, choose\)/);
+  assert.match(index, /statusText\(choice, matches\.length, rest\.length\)/);
+  assert.match(index, /\[\.\.\.matches, \.\.\.rest, \.\.\.associates\]/, "the window follows the tier");
+  for (const f of ["src/components/work/index/HomeWorkIndex.tsx", "src/components/homepage/SelectedWorkSection.tsx", "src/app/(site)/(home)/page.tsx"]) {
+    assert.doesNotMatch(read(f), /associate/i, `${f}: never on the homepage`);
+  }
+  const rows = read("src/components/work/index/WorkRows.tsx");
+  assert.match(rows, /\{!home && associates\.length > 0 && <Tier rows=\{associates\.map\(\(item\) => row\(item, hasChoice\)\)\} \/>\}/);
+  assert.match(rows, /<h2 className="editorial-label wi-other">\{TIER\.heading\}<\/h2>/);
+  assert.ok(rows.indexOf("{rest.map(") < rows.indexOf("<Tier rows="), "after Other work");
+  // The rows as index rows, numbered on; the type slots and the window line.
+  const pieces = toAssociatePieces([
+    { title: "Piece one", slug: "piece-one", projectType: "associate", sector: "food-and-drink", heroLine: "A label system for a small press.", associateName: "Jane Doe" },
+    { title: "No name", slug: "no-name", projectType: "associate" },
+  ]);
+  assert.deepEqual(pieces.map((p) => [p.project.slug, p.associate]), [["piece-one", "Jane Doe"]]);
+  assert.match(read("src/components/work/index/work-items.ts"), /return \{ \.\.\.item, typeLabel: ASSOCIATE_TITLE, kind: ASSOCIATE_TITLE, line: associateLine\(item\.line, associate\) \};/);
+  assert.equal(associateLine("A label system for a small press.", "Jane Doe"), "A label system for a small press by Jane Doe.");
+  assert.equal(associateLine("", "Jane Doe"), "By Jane Doe.");
+});
+
+test("naming: never partner, staff, team, our designers or in house, and no contact or social details, in the new copy", () => {
+  const copy = [BAND.text, BAND.link, TIER.heading, TIER.line, TIER.link, ABOUT.label, ABOUT.line, ABOUT.rowLink, CAREERS.before + CAREERS.link].join(" ");
+  assert.doesNotMatch(copy, /\bpartners?\b|\bstaff\b|\bteam\b|our designers|in house/i);
+  for (const f of ["src/components/associates/AssociatesBlock.tsx", "src/components/associates/AssociateBand.tsx", "src/components/associates/AssociateCredit.tsx", "src/lib/sanity/associates.ts"]) {
+    const code = read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+    assert.doesNotMatch(code, /email|phone|instagram|linkedin|website:|\brates?\b|photo/i, f);
+  }
+  for (const text of [BAND.text, TIER.line, ABOUT.line, CAREERS.before]) assert.doesNotMatch(text, /[‐‑‒–—―]| - /, "no dashes");
 });

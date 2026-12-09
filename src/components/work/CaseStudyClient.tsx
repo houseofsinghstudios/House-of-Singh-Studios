@@ -4,14 +4,16 @@
 // Interactive children carry their own "use client".
 import type { ProjectDetail } from "@/data/projectDetails";
 import CaseStudyTemplate, { type ServiceLink } from "@/components/casestudy/CaseStudyTemplate";
+import type { ShownAssociate } from "@/lib/associates";
 
 interface CaseStudyClientProps {
   detail: ProjectDetail | null;
   services?: ServiceLink[];
+  associates?: ShownAssociate[];
 }
 
-export default function CaseStudyClient({ detail, services = [] }: CaseStudyClientProps) {
+export default function CaseStudyClient({ detail, services = [], associates = [] }: CaseStudyClientProps) {
   if (!detail) return null;
 
-  return <CaseStudyTemplate project={detail} services={services} />;
+  return <CaseStudyTemplate project={detail} services={services} associates={associates} />;
 }
