@@ -29,5 +29,7 @@ export interface WorkItem {
   // "Client work" or "Studio exploration" under the image window.
   kind: string;
   line: string;
+  // The Grid card's one line: the Studio "Grid line", else "<Business type>. <three deliverables>.".
+  gridLine: string;
   images: WorkImage[];
 }

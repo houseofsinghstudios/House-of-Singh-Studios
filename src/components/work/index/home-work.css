@@ -101,6 +101,13 @@
   .hw-sentence {
     font-size: 32px;
   }
+}
+/* 768px and below: the choice starts its own line and never breaks, sized as on /work (work-index.css). */
+@media (max-width: 768px) {
+  .hw-sentence {
+    font-size: min(32px, calc((100vw - 2 * max(40px, 8vw)) / 13.6));
+    letter-spacing: -0.035em;
+  }
   .wi-index--home .wi-name {
     font-size: clamp(28px, 8vw, 44px);
   }

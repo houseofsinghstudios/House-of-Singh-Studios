@@ -1,0 +1,264 @@
+/* /work: the label line with the view switch, and the Grid, the default view (WorkViews, WorkGrid,
+   WorkCard). The sentence, the lists, the invitation row and the Index keep their styles in
+   work-index.css. */
+
+/* ── The label line: "Work (10)" on the left, the switch on the right ── */
+.wi-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.wi-top .wi-count {
+  margin: 0;
+}
+.wi-switch {
+  display: flex;
+  gap: 20px;
+}
+/* The 11px label style: the chosen view Obsidian with a 1px underline, the other Accessible Ash. */
+.wi-switch-btn {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-label);
+  cursor: pointer;
+  transition: color 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.wi-switch-btn[aria-pressed="true"] {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: default;
+}
+@media (hover: hover) {
+  .wi-switch-btn[aria-pressed="false"]:hover {
+    color: var(--text-primary);
+  }
+}
+.wi-switch-btn:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+/* 44px to the finger at 1080px and below; the margin gives the height back, so nothing moves. */
+@media (max-width: 1080px) {
+  .wi-switch-btn {
+    padding: 14px 0;
+    margin: -10px 0;
+  }
+}
+
+/* A link to the Index (?view=index): the server's Grid is kept from showing before it paints (the
+   inline script in page.tsx), and the Index takes its place in the browser. Space is kept, so nothing
+   on screen moves. */
+html[data-work-view="index"] [data-fallback] .wg {
+  visibility: hidden;
+}
+
+/* ── The Grid ── */
+.wg {
+  margin-top: clamp(56px, 7vw, 96px);
+  /* The entrance moves only (no fade), so the first image paints at once: it is the page's likely
+     largest paint. */
+  animation: wg-rise 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes wg-rise {
+  from { transform: translateY(30px); }
+}
+.wg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  row-gap: 48px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wg-grid + .wi-invite,
+.wg .wi-invite {
+  margin-top: 48px;
+}
+.wg .wi-assoc .wg-grid {
+  margin-top: 8px;
+}
+
+/* A card: the whole card is the link (the h3 link's ::after). */
+.wg-card {
+  position: relative;
+  min-width: 0;
+}
+.wg-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-shift);
+}
+.wg-img {
+  transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* The flip images sit over the first and show one at a time, as hard cuts. */
+.wg-img-flip {
+  opacity: 0;
+}
+.wg-img-flip[data-on] {
+  opacity: 1;
+}
+/* The progress line along the image's foot: Silver Mist at 35 percent, the fill growing per frame. */
+.wg-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 2px;
+  background: rgba(247, 246, 245, 0.35);
+  pointer-events: none;
+}
+.wg-fill {
+  display: block;
+  height: 100%;
+  background: var(--bg);
+  transform-origin: left;
+  animation: wg-fill 0.7s linear both;
+}
+@keyframes wg-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.wg-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+}
+.wg-name {
+  min-width: 0;
+  margin: 0;
+  font-size: 25px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  transition: color 0.3s cubic-bezier(0.23, 1, 0.32, 1), letter-spacing 0.5s ease;
+}
+.wg-link {
+  color: inherit;
+  text-decoration: none;
+}
+.wg-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+.wg-link:focus-visible {
+  outline: none;
+}
+.wg-card:has(.wg-link:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 6px;
+}
+/* The type label of non client work: always shown, never behind hover. */
+.wg-type {
+  flex-shrink: 0;
+}
+/* The one line: one line with an ellipsis. Its space is always kept, so nothing moves when it shows. */
+.wg-line {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Other work, while a choice is made: the name in Accessible Ash (colour, never opacity on text) and
+   the image at 45 percent, both back to full while hovered. */
+.wg-card[data-dim] .wg-name {
+  color: var(--text-label);
+}
+.wg-card[data-dim] .wg-frame {
+  opacity: 0.45;
+  transition: opacity 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* A mouse above 768px: the line rises in on hover (and shows with keyboard focus); the image card
+   hover: scale 1.03, the name to Gunmetal and loosening. */
+@media (hover: hover) and (min-width: 769px) {
+  .wg-line {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s cubic-bezier(0.23, 1, 0.32, 1), transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .wg-card:hover .wg-line,
+  .wg-card:focus-within .wg-line {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (hover: hover) {
+  .wg-card:hover .wg-img {
+    transform: scale(1.03);
+  }
+  .wg-card:hover .wg-name {
+    color: var(--text-secondary);
+    letter-spacing: -0.01em;
+  }
+  .wg-card[data-dim]:hover .wg-frame {
+    opacity: 1;
+  }
+}
+
+/* 768px and below: one column, 4:3 frames, the line always shown and free to wrap to two lines. */
+@media (max-width: 768px) {
+  .wg-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+  }
+  .wg-frame {
+    aspect-ratio: 4 / 3;
+  }
+  .wg-name {
+    font-size: 22px;
+    line-height: 28px;
+  }
+}
+@media (max-width: 768px), (hover: none) {
+  .wg-line {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+/* Reduced motion: no flip, no scale, no line; the one line shown at once. */
+@media (prefers-reduced-motion: reduce) {
+  .wg {
+    animation: none;
+  }
+  .wg-img,
+  .wg-name,
+  .wg-line,
+  .wg-card[data-dim] .wg-frame {
+    transition: none;
+  }
+  .wg-card:hover .wg-img {
+    transform: none;
+  }
+  .wg-track {
+    display: none;
+  }
+}

@@ -80,7 +80,8 @@ test("structure: a server section, the h2 sentence in the island, rows as h3 lin
   assert.doesNotMatch(section, /^"use client"/);
   assert.match(section, /<EditorialLabel number="01" text="Selected work" \/>/);
   const island = code("src/components/work/index/HomeWorkIndex.tsx");
-  assert.match(island, /<h2 id=\{headingId\} className="hw-sentence">\s*See our work for\{" "\}\s*<Choice /);
+  // At 768px and below the choice starts its own line (the br shows only there, work-index.css).
+  assert.match(island, /<h2 id=\{headingId\} className="hw-sentence">\s*See our work for <br className="wi-br-m" \/>\s*<Choice /);
   // No full stop after the choice (Dec 2026): "See our work for food and drink".
   assert.match(island, /choiceRef=\{lists\.refs\.business\} \/>\s*<\/h2>/);
   assert.doesNotMatch(island, /useRouter|router\.|useSearchParams|history\./, "the choice is page state only");
@@ -91,8 +92,9 @@ test("structure: a server section, the h2 sentence in the island, rows as h3 lin
   // Home rows: the name and the meta line, no strip; the home window: no frame code (Dec 2026).
   assert.match(rows, /strip=\{!home\}/);
   assert.match(rows, /\{strip && <Strip /);
-  // Home rows have no year (Dec 2026); the type label stays where it was. /work keeps the year.
-  assert.match(rows, /\(\(strip && item\.year\) \|\| item\.typeLabel\) && \(\s*<span className="wi-year">\s*\{strip && item\.year\}/);
+  // No row shows a year, on the homepage or on /work (Dec 2026); the type label stays where it was.
+  assert.match(rows, /\{item\.typeLabel && \(\s*<span className="wi-year">\s*<span className="editorial-label wi-type">\{item\.typeLabel\}<\/span>/);
+  assert.doesNotMatch(rows, /item\.year/);
   assert.match(island, /codes=\{false\}/);
   assert.doesNotMatch(island, /<WorkRows[^>]*armed=/, "no strip, so nothing in the rows waits for intent");
   const homeCss = read("src/components/work/index/home-work.css");

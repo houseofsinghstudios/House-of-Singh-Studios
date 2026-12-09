@@ -99,6 +99,9 @@ export interface IndexProject {
   year: number | null;
   // One short line about the project: its Hero line, else the first sentence of its overview.
   line: string;
+  // The Grid card's one line (gridCardLine): the Studio "Grid line", else "<Business type>. <first
+  // three deliverables>.".
+  gridLine: string;
   isExploration: boolean;
   // Kept for the order: client work first (projectType), then newest (publishedAt).
   projectType: ProjectType;
@@ -109,6 +112,8 @@ export interface IndexProject {
 }
 
 export const INDEX_IMAGE_MAX = 6;
+// The Studio "Grid line" (Work index fieldset): one line on the Work grid card, at most 70 characters.
+export const GRID_LINE_MAX = 70;
 // The website mockup block's Sanity type: its full length pages never feed the strip or the window.
 export const WEBSITE_BLOCK = "blockWebsite";
 export const HOME_MAX = 6;
@@ -150,6 +155,10 @@ export interface IndexProjectDoc {
   homeOrder?: number;
   heroLine?: string;
   overview?: string;
+  // The Grid card's one line: the Studio "Grid line" (optional, at most 70 characters) and the
+  // deliverables it falls back to.
+  gridLine?: string;
+  deliverables?: unknown[] | null;
   indexImages?: (IndexImageDoc | null)[] | null;
   featuredImage?: IndexImageDoc | null;
   // The page blocks in page order, each with whichever images it has.
@@ -208,6 +217,21 @@ export function indexImages(doc: IndexProjectDoc, title: string): IndexImage[] {
   return out;
 }
 
+// The Grid card's one line: the Studio "Grid line" when set; otherwise "<Business type>. <the first
+// three deliverables, comma separated, sentence case>." ("Food and drink. Logo and mascot, packaging
+// system, signage."), either part alone when the other is missing, and empty when both are.
+const GRID_DELIVERABLES = 3;
+// Lowered only when the second letter is lower case, so a name or an acronym ("TEDx", "UI") is kept.
+const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export function gridCardLine(gridLine: unknown, businessLabel: string, deliverables: unknown): string {
+  const own = asText(gridLine);
+  if (own) return own;
+  const list = (Array.isArray(deliverables) ? deliverables : []).map(asText).filter(Boolean).slice(0, GRID_DELIVERABLES);
+  const made = list.length ? upperFirst(list.map((d, i) => (i === 0 ? d : lowerFirst(d))).join(", ")) : "";
+  return [businessLabel, made].filter(Boolean).map((part) => `${part.replace(/[.!?]+$/, "")}.`).join(" ");
+}
+
 // One case study as the index shows it, or null without a title or slug.
 export function toIndexProject(doc: IndexProjectDoc): IndexProject | null {
   const title = asText(doc.title);
@@ -228,6 +252,7 @@ export function toIndexProject(doc: IndexProjectDoc): IndexProject | null {
     deliveredLine: deliveredPhrase(disciplines),
     year,
     line: asText(doc.heroLine) || firstSentence(doc.overview),
+    gridLine: gridCardLine(doc.gridLine, BUSINESS_TYPES.find((t) => t.id === sector)?.label ?? "", doc.deliverables),
     isExploration: type === "exploration",
     projectType: type,
     publishedAt,
@@ -310,6 +335,12 @@ export function parseWorkParams(params: SearchParamsLike): IndexChoice {
   };
 }
 
+// ?view=index selects the Index; anything else, or nothing, is the Grid (the default, never written).
+export type WorkView = "grid" | "index";
+export function parseWorkView(params: SearchParamsLike): WorkView {
+  return param(params, "view") === "index" ? "index" : "grid";
+}
+
 // ── The words on /work ──
 
 const businessType = (id: BusinessTypeId | undefined) => BUSINESS_TYPES.find((t) => t.id === id);
@@ -328,11 +359,13 @@ export function invitationQuestion(choice: IndexChoice): string | null {
   return businessType(choice.sector)?.question ?? buyerDiscipline(choice.discipline)?.question ?? null;
 }
 
-// The address for a choice: /work, /work?for=food-and-drink, /work?for=food-and-drink&in=packaging.
-export function workHref(choice: IndexChoice): string {
+// The address for a choice: /work, /work?for=food-and-drink, /work?for=food-and-drink&in=packaging,
+// with &view=index when the Index is the view (the Grid, the default, is never written).
+export function workHref(choice: IndexChoice, view: WorkView = "grid"): string {
   const params = new URLSearchParams();
   if (choice.sector) params.set("for", choice.sector);
   if (choice.discipline) params.set("in", choice.discipline);
+  if (view === "index") params.set("view", "index");
   const query = params.toString();
   return query ? `/work?${query}` : "/work";
 }
