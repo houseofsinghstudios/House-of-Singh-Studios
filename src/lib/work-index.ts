@@ -401,3 +401,9 @@ export function homeAllWorkLink(sector: BusinessTypeId | undefined, count: numbe
   if (!type) return { text: `All work (${n})`, href: workHref({}) };
   return { text: `All work for ${type.label.toLowerCase()} (${n})`, href: workHref({ sector: type.id }) };
 }
+
+// The invitation row's "(Your market)" links: the live industry pages for the chosen business type,
+// none without a business type (a discipline alone shows none).
+export function marketFor<T extends { businessType: string }>(industries: T[], sector: string | undefined): T[] {
+  return sector ? industries.filter((i) => i.businessType === sector) : [];
+}

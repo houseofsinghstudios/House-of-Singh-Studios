@@ -1,0 +1,260 @@
+/* ── The industry rows (IndustryRows): /services (Industries) and the /industries hub ──
+   A whole-row link with a hairline above, on the 12 column grid: the name on 1 to 4, the description on
+   5 to 9, the thumbnails and count on the right. Hover (a mouse, above 1080px): a Cloudy White ground
+   16px wider than the text each side (0.5s, the site easing), the name loosens (0.5s ease), the
+   thumbnails come in from 35 percent and 8px right (0.4s / 0.5s), and the count turns Gunmetal. */
+.ind-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ind-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: baseline;
+  padding: 28px 0;
+  border-top: 1px solid var(--border);
+}
+.ind-list .ind-row:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.ind-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -16px;
+  background: var(--bg-shift);
+  opacity: 0;
+  transition: opacity 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+.ind-row > * {
+  position: relative;
+}
+.ind-row-name {
+  grid-column: 1 / 5;
+  margin: 0;
+  font-size: 25px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  transition: letter-spacing 0.5s ease;
+}
+.ind-rows--hub .ind-row-name {
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.03em;
+}
+.ind-row-link {
+  color: inherit;
+  text-decoration: none;
+}
+/* The link covers the whole row, so a click anywhere opens the page. */
+.ind-row-link::after {
+  content: "";
+  position: absolute;
+  inset: -28px -16px;
+  z-index: 1;
+}
+.ind-row:has(.ind-row-link:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 4px;
+}
+.ind-row-link:focus-visible {
+  outline: none;
+}
+.ind-row-desc {
+  grid-column: 5 / 10;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.ind-row-meta {
+  grid-column: 10 / 13;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  align-self: center;
+}
+.ind-row-thumbs {
+  display: flex;
+  gap: 6px;
+  opacity: 0.35;
+  transform: translateX(8px);
+  transition: opacity 0.4s cubic-bezier(0.23, 1, 0.32, 1), transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ind-row-thumb {
+  display: block;
+  width: 48px;
+  height: 36px;
+  object-fit: cover;
+}
+.ind-row-count {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-label);
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+@media (hover: hover) and (min-width: 1081px) {
+  .ind-row:hover::before {
+    opacity: 1;
+  }
+  .ind-row:hover .ind-row-name {
+    letter-spacing: -0.01em;
+  }
+  .ind-row:hover .ind-row-thumbs {
+    opacity: 1;
+    transform: none;
+  }
+  /* On the Cloudy White ground small text is Gunmetal (the .surface-cloudy rule). */
+  .ind-row:hover .ind-row-count {
+    color: var(--text-secondary);
+  }
+}
+
+/* Hub groups: the business type in the 11px label style, Obsidian, the count in Accessible Ash. */
+.ind-group + .ind-group {
+  margin-top: clamp(48px, 6vw, 72px);
+}
+.ind-group-head {
+  margin: 0 0 16px;
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-primary);
+}
+.ind-group-count {
+  color: var(--text-label);
+}
+
+/* Phones and tablets: one column, no thumbnails. The whole row stays the link. */
+@media (max-width: 1080px) {
+  .ind-row {
+    grid-template-columns: 1fr;
+    row-gap: 8px;
+    padding: 24px 0;
+  }
+  .ind-row-name,
+  .ind-row-desc,
+  .ind-row-meta {
+    grid-column: 1 / -1;
+  }
+  .ind-rows--hub .ind-row-name {
+    font-size: 25px;
+    line-height: 32px;
+  }
+  .ind-row-meta {
+    justify-content: flex-start;
+  }
+  .ind-row-thumbs {
+    display: none;
+  }
+  .ind-row-link::after {
+    inset: -24px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ind-row::before,
+  .ind-row-name,
+  .ind-row-thumbs,
+  .ind-row-count {
+    transition: none;
+  }
+}
+
+/* ── The (Industries) section on /services ── */
+.ind-section {
+  padding: clamp(64px, 8vw, 120px) var(--page-px);
+  border-top: 1px solid var(--border);
+}
+.ind-section-head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  margin-bottom: clamp(40px, 5vw, 64px);
+}
+.ind-section-title {
+  grid-column: 1 / 6;
+}
+.ind-section-title h2 {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1.12;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+.ind-section-line {
+  grid-column: 7 / 13;
+  align-self: end;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.ind-all {
+  margin: 32px 0 0;
+}
+@media (max-width: 1080px) {
+  .ind-section-head {
+    grid-template-columns: 1fr;
+    row-gap: 16px;
+  }
+  .ind-section-title,
+  .ind-section-line {
+    grid-column: 1 / -1;
+  }
+  .ind-section-title h2 {
+    font-size: 32px;
+  }
+}
+
+/* "All industries": the standalone action link style (underline at rest, wiping out to the right on
+   hover; recorded in CLAUDE.md, Layer 4). */
+.ind-all-link {
+  position: relative;
+  display: inline-block;
+  padding: 3px 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.ind-all-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--text-primary);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) {
+  .ind-all-link:hover::after {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+.ind-all-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+@media (max-width: 1080px) {
+  .ind-all-link {
+    padding: 12px 0;
+    margin: -12px 0;
+  }
+  .ind-all-link::after {
+    bottom: 12px;
+  }
+}

@@ -7,6 +7,7 @@ import HomeWorkIndex from "@/components/work/index/HomeWorkIndex";
 import { toWorkItem } from "@/components/work/index/work-items";
 import type { WorkItem } from "@/components/work/index/types";
 import { homeOrders, type IndexProject } from "@/lib/work-index";
+import { industryLinks } from "@/data/industries";
 
 // As on /work, without the blurred placeholders: the window here waits for intent, so they would only
 // add weight to the page's first download, which carries the hero image.
@@ -23,7 +24,7 @@ export default function SelectedWorkSection({ projects }: { projects: IndexProje
   if (orders.all.length === 0) return null;
   return (
     <section className="hw-section css-reveal" aria-labelledby={HEADING_ID}>
-      <HomeWorkIndex items={projects.map(homeItem)} orders={orders} label={<EditorialLabel number="01" text="Selected work" />} headingId={HEADING_ID} />
+      <HomeWorkIndex items={projects.map(homeItem)} orders={orders} label={<EditorialLabel number="01" text="Selected work" />} headingId={HEADING_ID} industries={industryLinks()} />
     </section>
   );
 }

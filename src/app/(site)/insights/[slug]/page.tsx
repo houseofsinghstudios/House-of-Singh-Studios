@@ -9,6 +9,7 @@ import { insightImagePosition, insightImageUrl, shareImageUrl } from "@/lib/sani
 import type { SanityImageSource } from "@sanity/image-url";
 import { getProjectCards } from "@/lib/sanity/projects";
 import { relatedWork, servicesForArticle } from "@/lib/linking";
+import { industriesForArticle } from "@/data/industries";
 import { relatedPostsFor } from "@/lib/related-posts";
 import { redirectOrNotFound } from "@/lib/redirect-or-not-found";
 import RelatedWork from "@/components/insights/RelatedWork";
@@ -134,7 +135,7 @@ export default async function InsightArticlePage({ params }: Props) {
           }),
         }}
       />
-      <InsightArticle post={withImageUrls(post)} endCta={<BrandPulseArticleCta />} relatedWork={<RelatedWork projects={work} services={services.map((s) => ({ href: `/services/${s}`, label: SERVICE_TERMS[s] }))} />} />
+      <InsightArticle post={withImageUrls(post)} endCta={<BrandPulseArticleCta />} relatedWork={<RelatedWork projects={work} services={services.map((s) => ({ href: `/services/${s}`, label: SERVICE_TERMS[s] }))} industries={industriesForArticle(post.slug.current).map((i) => ({ href: i.path, label: i.name }))} />} />
     </>
   );
 }

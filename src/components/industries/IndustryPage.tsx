@@ -17,7 +17,7 @@ import type { ServiceProject } from "@/lib/sanity/projects";
 import type { ArticleCard } from "@/lib/sanity/articles";
 import { startHref, type EntryPlacement } from "@/lib/project-planner/start-links";
 import { industryPathParts } from "@/lib/service-path";
-import type { Industry } from "@/data/industries";
+import { industryWorkLink, type Industry } from "@/data/industries";
 import "@/components/services/service-detail.css";
 
 interface Props {
@@ -55,7 +55,7 @@ export default function IndustryPage({ slug, page, projects, services, articles 
           </p>
           <ProjectCardRow projects={projects} />
           <p className="ind-work css-reveal">
-            <IntentLink href={page.work.href} className="svcd-more-link">{page.work.label}</IntentLink>
+            <IntentLink href={industryWorkLink(page).href} className="svcd-more-link">{industryWorkLink(page).label}</IntentLink>
           </p>
         </section>
       )}

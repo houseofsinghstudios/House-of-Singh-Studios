@@ -112,7 +112,7 @@ test("page structure: static, sr only H1, the default list as the Suspense fallb
   const page = code("src/app/(site)/work/page.tsx");
   assert.match(page, /export const revalidate = 60;/);
   assert.match(page, /<h1 className="sr-only">Work: brand identity, packaging, websites and photography by House of Singh Studios, Toronto<\/h1>/);
-  assert.match(page, /<Suspense fallback=\{<WorkIndex items=\{items\} choice=\{\{\}\} \/>\}>\s*<WorkIndexFromUrl items=\{items\} \/>/);
+  assert.match(page, /<Suspense fallback=\{<WorkIndex items=\{items\} choice=\{\{\}\} industries=\{industries\} \/>\}>\s*<WorkIndexFromUrl items=\{items\} industries=\{industries\} \/>/);
   assert.match(page, /canonical: 'https:\/\/studios\.houseofsingh\.com\/work'/);
   assert.doesNotMatch(page, /searchParams/, "reading searchParams on the server would make the page dynamic");
 });

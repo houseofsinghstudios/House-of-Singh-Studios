@@ -149,6 +149,33 @@
   color: var(--text-primary);
 }
 
+/* The Industry row's link: a 1px Marble Ash underline at a 0.16em offset that turns Obsidian on hover.
+   Tap area (site audit S-10): vertical padding only, an inline link, so no line moves; 24px at every
+   width, 44px at 1080px and below. */
+.cs-meta-link {
+  padding: 4px 0;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--text-muted);
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color 0.3s ease;
+}
+@media (hover: hover) {
+  .cs-meta-link:hover {
+    text-decoration-color: var(--text-primary);
+  }
+}
+.cs-meta-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 1080px) {
+  .cs-meta-link {
+    padding: 14px 0;
+  }
+}
+
 /* ── Challenge + Approach (two-column with divider) ── */
 .cs-challenge-grid {
   display: grid;
