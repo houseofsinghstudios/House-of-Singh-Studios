@@ -149,6 +149,8 @@ export const INDEX_PROJECT_FIELDS = `
   homeOrder,
   heroLine,
   overview,
+  gridLine,
+  "deliverables": deliverables[0...3],
   "indexImages": indexImages[defined(asset)] ${indexImageProjection},
   "featuredImage": featuredImage ${indexImageProjection},
   // Website mockups (blockWebsite) are full length pages: never a strip or window image.

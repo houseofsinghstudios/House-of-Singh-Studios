@@ -4,6 +4,12 @@
 
 .wi-page {
   padding: calc(var(--header-bar) + clamp(56px, 7vw, 104px)) var(--page-px) 0;
+}
+/* The head and the Index enter with the fade up; the Grid only moves (work-grid.css), so its first
+   image, the page's likely largest paint, shows at once. */
+.wi-page .wi-top,
+.wi-page .wi-sentence,
+.wi-page .wi-index {
   animation: wi-enter 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 @keyframes wi-enter {
@@ -476,6 +482,11 @@ html:not([data-js]) .wi-chev {
   margin: 16px 0 0;
 }
 
+/* The phone break before the first choice: only at 768px and below. */
+.wi-br-m {
+  display: none;
+}
+
 /* ── 1080px and below ── */
 @media (max-width: 1080px) {
   .wi-sentence {
@@ -591,4 +602,33 @@ html:not([data-js]) .wi-chev {
 }
 .wi-assoc-link {
   margin: 12px 0 24px;
+}
+
+/* ── 768px and below: a choice never breaks across lines ── */
+/* The sentence breaks before each choice ("Work for" / "<choice>" / "in <choice>") and each choice is
+   one unbroken line in its short words (sentenceWords). The longest, "beauty and fragrance" with its
+   chevron (9.59em plus 0.6em in Inter 500 at -0.035em; "your kind of business" is 9.49em), fits the
+   text column at 320px: the column (the page padding is 24px here) over 10.3em, at most 34px (26.4px
+   at 320, 30.3px at 360, 33.2px at 390). Line height 1.25, so a line's 2px rule never crowds the
+   next; the chevron grows with the text. Shared with the homepage heading (home-work.css). */
+@media (max-width: 768px) {
+  .wi-br-m {
+    display: inline;
+  }
+  .wi-choice,
+  .wi-choice-words {
+    white-space: nowrap;
+  }
+  .wi-sentence {
+    font-size: min(34px, calc((100vw - 2 * var(--page-px)) / 10.3));
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+  }
+  .wi-chev {
+    width: 0.26em;
+    height: 0.26em;
+    margin: 0 0.1em 0 0.24em;
+    border-width: 0 0.075em 0.075em 0;
+    vertical-align: 0.26em;
+  }
 }

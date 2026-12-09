@@ -118,11 +118,14 @@ test("invitation row: (Your market) for the chosen business type only; the islan
     const src = read(`src/components/work/index/${f}.tsx`);
     assert.doesNotMatch(src, /import \{[^}]*\} from "@\/data\/industries"/, `${f}: type imports only`);
   }
-  const rows = read("src/components/work/index/WorkRows.tsx");
-  assert.match(rows, /<p className="editorial-label wi-market-label">\(Your market\)<\/p>/);
-  assert.match(rows, /<span className="wi-market-text">How we work with \{m\.linkPhrase\}<\/span>/);
-  assert.match(rows, /track\("industry_link_click", \{ industry: m\.slug, from \}\)/);
-  assert.match(rows, /<Market market=\{market\} from=\{home \? "home" : "work"\} \/>/);
+  // The invitation row is shared by the Index, the Grid and the homepage (WorkInvite, since Dec 2026).
+  const invite = read("src/components/work/index/WorkInvite.tsx");
+  assert.match(invite, /<p className="editorial-label wi-market-label">\(Your market\)<\/p>/);
+  assert.match(invite, /<span className="wi-market-text">How we work with \{m\.linkPhrase\}<\/span>/);
+  assert.match(invite, /track\("industry_link_click", \{ industry: m\.slug, from \}\)/);
+  assert.match(invite, /<Market market=\{market\} from=\{from\} \/>/);
+  assert.match(read("src/components/work/index/WorkRows.tsx"), /<Invite question=\{question\} market=\{market\} from=\{home \? "home" : "work"\} \/>/);
+  assert.match(read("src/components/work/index/WorkGrid.tsx"), /<Invite question=\{question\} market=\{market\} from="work" \/>/);
   assert.match(read("src/app/(site)/work/page.tsx"), /const industries = industryLinks\(\);/);
   assert.match(read("src/components/homepage/SelectedWorkSection.tsx"), /industries=\{industryLinks\(\)\}/);
   const css = read("src/components/work/index/work-index.css");

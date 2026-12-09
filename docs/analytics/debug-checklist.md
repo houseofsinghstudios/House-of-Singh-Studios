@@ -55,6 +55,8 @@ For each row: do the action once, then find the event in DebugView, open it, and
 | 32 | /work?for=food-and-drink, "How we work with coffee and tea brands" under the invitation row; then the same on the homepage (01) Selected work with Food and drink chosen; then the Industry link on /work/kave | `industry_link_click` | `industry` coffee-tea, `from` work, then home, then case_study |
 | 33 | An associate piece (/work/<slug> of a Studio Associate), "How we work with specialists" in the band | `associate_band_click` | `associate` the associate's slug |
 | 34 | /about, a row in the Studio Associates block | `associate_row_click` | `associate` the associate's slug |
+| 35 | /work, the view switch: "Index", then "Grid" | `work_view_switch` | `view` index, then grid |
+| 36 | /work, a project in the Grid, then (after Back) one in the Index (?view=index) | `work_project_click` | `project` the slug, `view` grid, then index; nothing from the homepage rows |
 
 ## Network panel: what each collect request contains
 

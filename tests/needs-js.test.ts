@@ -20,6 +20,7 @@ test("needs-js: every control that only works with JavaScript carries it", () =>
     ["src/components/layout/Header.tsx", /className="header-mobile-hamburger needs-js"/],
     ["src/components/homepage/HeroPause.tsx", /className="hero-pause needs-js"/],
     ["src/components/work/index/WorkChoicePanel.tsx", /className="wi-panel needs-js"/],
+    ["src/components/work/index/WorkViewSwitch.tsx", /className="wi-switch needs-js"/],
     ["src/components/homepage/proof/ProofLight.tsx", /className="proof-index needs-js"/],
     ["src/components/homepage/start/StartSheet.tsx", /className="hs-chips needs-js"/],
     ["src/components/layout/Footer.tsx", /className="ft-top-btn needs-js"/],

@@ -90,7 +90,7 @@ export default function HomeWorkIndex({ items, orders, label, headingId, industr
       <div className="hw-head">
         {label}
         <h2 id={headingId} className="hw-sentence">
-          See our work for{" "}
+          See our work for <br className="wi-br-m" />
           <Choice words={sentenceWords(choice).business} open={lists.open === "business"} controls={panelId} onToggle={() => lists.toggle("business")} choiceRef={lists.refs.business} />
         </h2>
         <WorkChoicePanel id={panelId} open={lists.open === "business"} label="Your kind of business" options={businessOptions(items, choice, choose)} withOther onClose={lists.close} />

@@ -41,14 +41,17 @@ const status = (choice: IndexChoice) => {
   return statusText(choice, matches.length, rest.length);
 };
 
-test("the sentence: default words, then the chosen ones", () => {
+test("the sentence: default words, then the chosen ones, in their short words", () => {
   assert.deepEqual(sentenceWords({}), { business: "your kind of business", discipline: "every discipline" });
-  assert.deepEqual(sentenceWords({ sector: "food-and-drink" }), { business: "food and drink brands", discipline: "every discipline" });
+  assert.deepEqual(sentenceWords({ sector: "food-and-drink" }), { business: "food and drink", discipline: "every discipline" });
   assert.deepEqual(sentenceWords({ discipline: "websites" }), { business: "your kind of business", discipline: "websites" });
   assert.deepEqual(sentenceWords(parseWorkParams(new URLSearchParams("for=beauty-and-fragrance&in=packaging"))), {
-    business: "beauty and fragrance labels",
+    business: "beauty and fragrance",
     discipline: "packaging",
   });
+  assert.equal(sentenceWords({ sector: "fashion-and-jewellery" }).business, "fashion and jewellery");
+  assert.equal(sentenceWords({ sector: "home-and-lifestyle" }).business, "home and lifestyle");
+  assert.equal(sentenceWords({ sector: "events" }).business, "events");
   // An unknown value in the address keeps the default words.
   assert.deepEqual(sentenceWords(parseWorkParams({ for: "cars", in: "video" })), sentenceWords({}));
 });
@@ -112,7 +115,8 @@ test("page structure: static, sr only H1, the default list as the Suspense fallb
   const page = code("src/app/(site)/work/page.tsx");
   assert.match(page, /export const revalidate = 60;/);
   assert.match(page, /<h1 className="sr-only">Work: brand identity, packaging, websites and photography by House of Singh Studios, Toronto<\/h1>/);
-  assert.match(page, /<Suspense fallback=\{<WorkIndex items=\{items\} choice=\{\{\}\} industries=\{industries\} associates=\{associates\} \/>\}>\s*<WorkIndexFromUrl items=\{items\} industries=\{industries\} associates=\{associates\} \/>/);
+  // The fallback is the Grid in the default order (the page without JavaScript, since Dec 2026).
+  assert.match(page, /<Suspense fallback=\{<WorkViews items=\{items\} count=\{count\} choice=\{\{\}\} view="grid" industries=\{industries\} associates=\{associates\} fallback \/>\}>\s*<WorkViewsFromUrl items=\{items\} count=\{count\} industries=\{industries\} associates=\{associates\} \/>/);
   assert.match(page, /canonical: 'https:\/\/studios\.houseofsingh\.com\/work'/);
   assert.doesNotMatch(page, /searchParams/, "reading searchParams on the server would make the page dynamic");
 });
@@ -153,7 +157,7 @@ test("phones: the window follows the header, from the one hidden state the heade
 
 test("the sentence is the page's h2, so the outline runs H1, H2, then the project H3s (site audit S-07)", () => {
   const sentence = readFileSync("src/components/work/index/WorkSentence.tsx", "utf8");
-  assert.match(sentence, /<h2 className="wi-sentence">\s*Work for\{" "\}/);
+  assert.match(sentence, /<h2 className="wi-sentence">\s*Work for <br className="wi-br-m" \/>/);
   // No comma and no full stop (Dec 2026): "Work for food and drink in packaging".
   assert.match(sentence, /choiceRef=\{refs\.business\} \/>\s*<br className="wi-br" \/> in\{" "\}/);
   assert.match(sentence, /choiceRef=\{refs\.discipline\} \/>\s*<\/h2>/);

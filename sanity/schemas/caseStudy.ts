@@ -5,7 +5,7 @@ import {
   heroRequiredMessage,
   heroWordCaseMessage,
 } from "../../src/lib/homepage-hero";
-import { INDEX_IMAGE_MAX, SECTOR_OPTIONS } from "../../src/lib/work-index";
+import { GRID_LINE_MAX, INDEX_IMAGE_MAX, SECTOR_OPTIONS } from "../../src/lib/work-index";
 import { repeatedDiscipline, WWD_MAX_ENTRIES } from "../../src/lib/what-we-do";
 import { services } from "../../src/data/services";
 import { associateField, creditsField } from "./caseStudyAssociate";
@@ -238,6 +238,14 @@ export default defineType({
       type: "number",
       fieldset: "workIndex",
       description: "Lower numbers show first in Selected work on the homepage. Only projects with 'Show on Homepage' on are used, six at most.",
+    }),
+    defineField({
+      name: "gridLine",
+      title: "Grid line",
+      type: "string",
+      fieldset: "workIndex",
+      description: "One line shown when someone points at the project in the Work grid. Leave empty to use the business type and the first three deliverables.",
+      validation: (rule) => rule.max(GRID_LINE_MAX),
     }),
     defineField({
       name: "whatWeDo",

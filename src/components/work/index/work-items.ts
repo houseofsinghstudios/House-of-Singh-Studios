@@ -20,6 +20,7 @@ export function toWorkItem(project: IndexProject, index: number): WorkItem {
     typeLabel: projectTypeLabel(project.projectType),
     kind: workKindLabel(project.projectType),
     line: project.line,
+    gridLine: project.gridLine,
     images: project.images.map((image, i) => {
       const c = image.crop;
       return {

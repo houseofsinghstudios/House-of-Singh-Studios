@@ -397,19 +397,22 @@ test("/work tier: never in the count, the matches, the choices or the homepage; 
   const work = read("src/app/(site)/work/page.tsx");
   assert.match(work, /const associates = toAssociateItems\(pieces, items\.length\);/);
   assert.match(work, /const count = String\(items\.length\)\.padStart\(2, "0"\);/, "Work (08) counts studio work");
-  const index = read("src/components/work/index/WorkIndex.tsx");
-  assert.match(index, /rankProjects\(items, choice\)/);
-  assert.match(index, /businessOptions\(items, choice, choose\)/);
-  assert.match(index, /disciplineOptions\(items, choice, choose\)/);
-  assert.match(index, /statusText\(choice, matches\.length, rest\.length\)/);
-  assert.match(index, /\[\.\.\.matches, \.\.\.rest, \.\.\.associates\]/, "the window follows the tier");
+  // Both views (Grid and Index) rank, count and offer studio work only (WorkViews, since Dec 2026).
+  const views = read("src/components/work/index/WorkViews.tsx");
+  assert.match(views, /rankProjects\(items, choice\)/);
+  assert.match(views, /businessOptions\(items, choice, choose\)/);
+  assert.match(views, /disciplineOptions\(items, choice, choose\)/);
+  assert.match(views, /statusText\(choice, matches\.length, rest\.length\)/);
+  assert.match(read("src/components/work/index/WorkIndex.tsx"), /\[\.\.\.matches, \.\.\.rest, \.\.\.associates\]/, "the window follows the tier");
+  const grid = read("src/components/work/index/WorkGrid.tsx");
+  assert.match(grid, /\{associates\.length > 0 && \(\s*<Tier>\s*<ul className="wg-grid">\{associates\.map\(\(item\) => card\(item, hasChoice\)\)\}<\/ul>/, "the Grid's tier, last");
   for (const f of ["src/components/work/index/HomeWorkIndex.tsx", "src/components/homepage/SelectedWorkSection.tsx", "src/app/(site)/(home)/page.tsx"]) {
     assert.doesNotMatch(read(f), /associate/i, `${f}: never on the homepage`);
   }
   const rows = read("src/components/work/index/WorkRows.tsx");
-  assert.match(rows, /\{!home && associates\.length > 0 && <Tier rows=\{associates\.map\(\(item\) => row\(item, hasChoice\)\)\} \/>\}/);
-  assert.match(rows, /<h2 className="editorial-label wi-other">\{TIER\.heading\}<\/h2>/);
-  assert.ok(rows.indexOf("{rest.map(") < rows.indexOf("<Tier rows="), "after Other work");
+  assert.match(rows, /\{!home && associates\.length > 0 && \(\s*<Tier>\s*<ul className="wi-rows">\{associates\.map\(\(item\) => row\(item, hasChoice\)\)\}<\/ul>/);
+  assert.match(read("src/components/work/index/WorkInvite.tsx"), /<h2 className="editorial-label wi-other">\{TIER\.heading\}<\/h2>/);
+  assert.ok(rows.indexOf("{rest.map(") < rows.indexOf("<Tier>"), "after Other work");
   // The rows as index rows, numbered on; the type slots and the window line.
   const pieces = toAssociatePieces([
     { title: "Piece one", slug: "piece-one", projectType: "associate", sector: "food-and-drink", heroLine: "A label system for a small press.", associateName: "Jane Doe" },

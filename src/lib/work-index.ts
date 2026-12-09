@@ -2,7 +2,7 @@
 // Pure, no React and no Sanity client, so the rules are tested without either. getIndexProjects in
 // src/lib/sanity/projects.ts reads the case studies and maps them through toIndexProject below.
 //
-// A visitor can say what kind of business they run ("Work for food and drink brands") and which
+// A visitor can say what kind of business they run ("Work for food and drink") and which
 // discipline they care about ("in packaging"). Matching projects move to the top; nothing is hidden.
 
 import { compareClientFirst, type HeroImage } from "@/lib/homepage-hero";
@@ -11,14 +11,15 @@ import { asText } from "./as-text";
 
 // ── Business types (Studio: "Business type", the sector field) ──
 
-// label: the list and the project line. word: the sentence ("Work for food and drink brands").
-// question: the invitation under the matching projects on /work.
+// label: the list and the project line. short: the sentence ("Work for food and drink"), kept short so
+// each choice fits one line on a 320px phone. word: the full words, for the polite status line ("3
+// projects for food and drink brands"). question: the invitation under the matching projects on /work.
 export const BUSINESS_TYPES = [
-  { id: "food-and-drink", label: "Food and drink", word: "food and drink brands", question: "Building a food or drink brand?" },
-  { id: "events", label: "Events", word: "events", question: "Planning an event people will remember?" },
-  { id: "beauty-and-fragrance", label: "Beauty and fragrance", word: "beauty and fragrance labels", question: "Launching a beauty or fragrance label?" },
-  { id: "fashion-and-jewellery", label: "Fashion and jewellery", word: "fashion and jewellery houses", question: "Building a fashion or jewellery house?" },
-  { id: "home-and-lifestyle", label: "Home and lifestyle", word: "home and lifestyle brands", question: "Growing a home or lifestyle brand?" },
+  { id: "food-and-drink", label: "Food and drink", short: "food and drink", word: "food and drink brands", question: "Building a food or drink brand?" },
+  { id: "events", label: "Events", short: "events", word: "events", question: "Planning an event people will remember?" },
+  { id: "beauty-and-fragrance", label: "Beauty and fragrance", short: "beauty and fragrance", word: "beauty and fragrance labels", question: "Launching a beauty or fragrance label?" },
+  { id: "fashion-and-jewellery", label: "Fashion and jewellery", short: "fashion and jewellery", word: "fashion and jewellery houses", question: "Building a fashion or jewellery house?" },
+  { id: "home-and-lifestyle", label: "Home and lifestyle", short: "home and lifestyle", word: "home and lifestyle brands", question: "Growing a home or lifestyle brand?" },
 ] as const;
 export type BusinessTypeId = (typeof BUSINESS_TYPES)[number]["id"];
 
@@ -99,6 +100,9 @@ export interface IndexProject {
   year: number | null;
   // One short line about the project: its Hero line, else the first sentence of its overview.
   line: string;
+  // The Grid card's one line (gridCardLine): the Studio "Grid line", else "<Business type>. <first
+  // three deliverables>.".
+  gridLine: string;
   isExploration: boolean;
   // Kept for the order: client work first (projectType), then newest (publishedAt).
   projectType: ProjectType;
@@ -109,6 +113,8 @@ export interface IndexProject {
 }
 
 export const INDEX_IMAGE_MAX = 6;
+// The Studio "Grid line" (Work index fieldset): one line on the Work grid card, at most 70 characters.
+export const GRID_LINE_MAX = 70;
 // The website mockup block's Sanity type: its full length pages never feed the strip or the window.
 export const WEBSITE_BLOCK = "blockWebsite";
 export const HOME_MAX = 6;
@@ -150,6 +156,10 @@ export interface IndexProjectDoc {
   homeOrder?: number;
   heroLine?: string;
   overview?: string;
+  // The Grid card's one line: the Studio "Grid line" (optional, at most 70 characters) and the
+  // deliverables it falls back to.
+  gridLine?: string;
+  deliverables?: unknown[] | null;
   indexImages?: (IndexImageDoc | null)[] | null;
   featuredImage?: IndexImageDoc | null;
   // The page blocks in page order, each with whichever images it has.
@@ -208,6 +218,21 @@ export function indexImages(doc: IndexProjectDoc, title: string): IndexImage[] {
   return out;
 }
 
+// The Grid card's one line: the Studio "Grid line" when set; otherwise "<Business type>. <the first
+// three deliverables, comma separated, sentence case>." ("Food and drink. Logo and mascot, packaging
+// system, signage."), either part alone when the other is missing, and empty when both are.
+const GRID_DELIVERABLES = 3;
+// Lowered only when the second letter is lower case, so a name or an acronym ("TEDx", "UI") is kept.
+const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export function gridCardLine(gridLine: unknown, businessLabel: string, deliverables: unknown): string {
+  const own = asText(gridLine);
+  if (own) return own;
+  const list = (Array.isArray(deliverables) ? deliverables : []).map(asText).filter(Boolean).slice(0, GRID_DELIVERABLES);
+  const made = list.length ? upperFirst(list.map((d, i) => (i === 0 ? d : lowerFirst(d))).join(", ")) : "";
+  return [businessLabel, made].filter(Boolean).map((part) => `${part.replace(/[.!?]+$/, "")}.`).join(" ");
+}
+
 // One case study as the index shows it, or null without a title or slug.
 export function toIndexProject(doc: IndexProjectDoc): IndexProject | null {
   const title = asText(doc.title);
@@ -228,6 +253,7 @@ export function toIndexProject(doc: IndexProjectDoc): IndexProject | null {
     deliveredLine: deliveredPhrase(disciplines),
     year,
     line: asText(doc.heroLine) || firstSentence(doc.overview),
+    gridLine: gridCardLine(doc.gridLine, BUSINESS_TYPES.find((t) => t.id === sector)?.label ?? "", doc.deliverables),
     isExploration: type === "exploration",
     projectType: type,
     publishedAt,
@@ -310,15 +336,22 @@ export function parseWorkParams(params: SearchParamsLike): IndexChoice {
   };
 }
 
+// ?view=index selects the Index; anything else, or nothing, is the Grid (the default, never written).
+export type WorkView = "grid" | "index";
+export function parseWorkView(params: SearchParamsLike): WorkView {
+  return param(params, "view") === "index" ? "index" : "grid";
+}
+
 // ── The words on /work ──
 
 const businessType = (id: BusinessTypeId | undefined) => BUSINESS_TYPES.find((t) => t.id === id);
 const buyerDiscipline = (id: BuyerDisciplineId | undefined) => BUYER_DISCIPLINES.find((d) => d.id === id);
 
-// The two words in "Work for [your kind of business], in [every discipline].", for a choice.
+// The two choices in "Work for [your kind of business] in [every discipline]", for a choice: the
+// business type's short words ("food and drink"), never its full words ("food and drink brands").
 export function sentenceWords(choice: IndexChoice): { business: string; discipline: string } {
   return {
-    business: businessType(choice.sector)?.word ?? DEFAULT_BUSINESS_WORD,
+    business: businessType(choice.sector)?.short ?? DEFAULT_BUSINESS_WORD,
     discipline: buyerDiscipline(choice.discipline)?.word ?? DEFAULT_DISCIPLINE_WORD,
   };
 }
@@ -328,11 +361,13 @@ export function invitationQuestion(choice: IndexChoice): string | null {
   return businessType(choice.sector)?.question ?? buyerDiscipline(choice.discipline)?.question ?? null;
 }
 
-// The address for a choice: /work, /work?for=food-and-drink, /work?for=food-and-drink&in=packaging.
-export function workHref(choice: IndexChoice): string {
+// The address for a choice: /work, /work?for=food-and-drink, /work?for=food-and-drink&in=packaging,
+// with &view=index when the Index is the view (the Grid, the default, is never written).
+export function workHref(choice: IndexChoice, view: WorkView = "grid"): string {
   const params = new URLSearchParams();
   if (choice.sector) params.set("for", choice.sector);
   if (choice.discipline) params.set("in", choice.discipline);
+  if (view === "index") params.set("view", "index");
   const query = params.toString();
   return query ? `/work?${query}` : "/work";
 }

@@ -5,7 +5,7 @@ import { DEFAULT_SHARE_IMAGE, WEBSITE_OG } from "@/lib/seo";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import Button from "@/components/ui/Button";
 import NextPageLink from "@/components/layout/NextPageLink";
-import WorkIndex, { WorkIndexFromUrl } from "@/components/work/index/WorkIndex";
+import WorkViews, { WorkViewsFromUrl } from "@/components/work/index/WorkViews";
 import { toAssociateItems, toWorkItem } from "@/components/work/index/work-items";
 import { getAssociatePieces } from "@/lib/sanity/associates";
 import { industryLinks } from "@/data/industries";
@@ -14,6 +14,8 @@ import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
 import { PAGE_DESCRIPTIONS } from "@/lib/page-descriptions";
 
 export const revalidate = 60;
+
+const WORK_VIEW_SCRIPT = `if(new URLSearchParams(location.search).get("view")==="index")document.documentElement.setAttribute("data-work-view","index")`;
 
 export const metadata: Metadata = {
   title: { absolute: 'Brand Identity Portfolio, Toronto | House of Singh Studios' },
@@ -46,12 +48,15 @@ export default async function WorkPage() {
         { name: 'Work', url: 'https://studios.houseofsingh.com/work' },
       ]} />
       <section className="wi-page">
-        <p className="editorial-label wi-count">Work ({count})</p>
         <h1 className="sr-only">Work: brand identity, packaging, websites and photography by House of Singh Studios, Toronto</h1>
         {/* The choices live in the address (?for= and ?in=). Until the browser reads it, and in the
             page source, the whole list shows in the default order, every project an h3 link. */}
-        <Suspense fallback={<WorkIndex items={items} choice={{}} industries={industries} associates={associates} />}>
-          <WorkIndexFromUrl items={items} industries={industries} associates={associates} />
+        {/* A link to the Index (?view=index): the fallback below is the Grid, so it is kept from showing
+            before it paints (html[data-work-view], work-grid.css) and the Index takes its place in the
+            browser, with nothing on screen moving. */}
+        <script dangerouslySetInnerHTML={{ __html: WORK_VIEW_SCRIPT }} />
+        <Suspense fallback={<WorkViews items={items} count={count} choice={{}} view="grid" industries={industries} associates={associates} fallback />}>
+          <WorkViewsFromUrl items={items} count={count} industries={industries} associates={associates} />
         </Suspense>
       </section>
 
