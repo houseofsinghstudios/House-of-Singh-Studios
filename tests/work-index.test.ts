@@ -49,12 +49,13 @@ const projects = sortIndexProjects(PORTFOLIO.map(toIndexProject).filter((p): p i
 const slugs = (list: readonly { slug: string }[]) => list.map((p) => p.slug);
 
 test("the lists: five business types with their words, four buyer disciplines, and Other in Studio only", () => {
-  assert.deepEqual(BUSINESS_TYPES.map((t) => [t.id, t.label, t.word]), [
-    ["food-and-drink", "Food and drink", "food and drink brands"],
-    ["events", "Events", "events"],
-    ["beauty-and-fragrance", "Beauty and fragrance", "beauty and fragrance labels"],
-    ["fashion-and-jewellery", "Fashion and jewellery", "fashion and jewellery houses"],
-    ["home-and-lifestyle", "Home and lifestyle", "home and lifestyle brands"],
+  // label: the lists. short: the sentence. word: the status line and everything else.
+  assert.deepEqual(BUSINESS_TYPES.map((t) => [t.id, t.label, t.short, t.word]), [
+    ["food-and-drink", "Food and drink", "food and drink", "food and drink brands"],
+    ["events", "Events", "events", "events"],
+    ["beauty-and-fragrance", "Beauty and fragrance", "beauty and fragrance", "beauty and fragrance labels"],
+    ["fashion-and-jewellery", "Fashion and jewellery", "fashion and jewellery", "fashion and jewellery houses"],
+    ["home-and-lifestyle", "Home and lifestyle", "home and lifestyle", "home and lifestyle brands"],
   ]);
   assert.equal(DEFAULT_BUSINESS_WORD, "your kind of business");
   assert.deepEqual(BUYER_DISCIPLINES.map((d) => d.id), ["identity", "packaging", "websites", "photography"]);

@@ -144,10 +144,12 @@ test("phones: a choice never breaks across lines, on /work and the homepage", ()
   const phone = css.slice(css.lastIndexOf("@media (max-width: 768px)"));
   assert.match(phone, /\.wi-br-m \{\s*display: inline;/);
   assert.match(phone, /\.wi-choice,\s*\.wi-choice-words \{\s*white-space: nowrap;/);
-  // The longest choice, "fashion and jewellery houses" with its chevron, is about 13.44em: the text
-  // column over 13.6em fits it at 320px (measured: 17.6px there, 20.6px at 360, 22.8px at 390).
-  assert.match(phone, /\.wi-sentence \{\s*font-size: min\(34px, calc\(\(100vw - 2 \* max\(40px, 8vw\)\) \/ 13\.6\)\);\s*letter-spacing: -0\.035em;/);
+  // The longest choice in its short words, "beauty and fragrance" with its chevron, is about 10.2em:
+  // the text column (24px padding) over 10.3em fits it at 320px (measured: 26.4px there, 30.3px at
+  // 360, 33.2px at 390). Line height 1.25 and a chevron that grows with the text.
+  assert.match(phone, /\.wi-sentence \{\s*font-size: min\(34px, calc\(\(100vw - 2 \* var\(--page-px\)\) \/ 10\.3\)\);\s*letter-spacing: -0\.035em;\s*line-height: 1\.25;/);
+  assert.match(phone, /\.wi-chev \{\s*width: 0\.26em;\s*height: 0\.26em;[^}]*border-width: 0 0\.075em 0\.075em 0;/);
   assert.ok(css.lastIndexOf("@media (max-width: 768px)") > css.lastIndexOf("@media (max-width: 1080px)"), "after the 1080px rules, so it wins");
   assert.match(css, /\.wi-br-m \{\s*display: none;/, "no break above 768px");
-  assert.match(read(`${DIR}/home-work.css`), /@media \(max-width: 768px\) \{\s*\.hw-sentence \{\s*font-size: min\(32px, calc\(\(100vw - 2 \* max\(40px, 8vw\)\) \/ 13\.6\)\);/);
+  assert.match(read(`${DIR}/home-work.css`), /@media \(max-width: 768px\) \{\s*\.hw-sentence \{\s*font-size: min\(32px, calc\(\(100vw - 2 \* var\(--page-px\)\) \/ 10\.3\)\);\s*letter-spacing: -0\.035em;\s*line-height: 1\.25;/);
 });

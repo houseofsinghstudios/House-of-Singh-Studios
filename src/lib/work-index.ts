@@ -2,7 +2,7 @@
 // Pure, no React and no Sanity client, so the rules are tested without either. getIndexProjects in
 // src/lib/sanity/projects.ts reads the case studies and maps them through toIndexProject below.
 //
-// A visitor can say what kind of business they run ("Work for food and drink brands") and which
+// A visitor can say what kind of business they run ("Work for food and drink") and which
 // discipline they care about ("in packaging"). Matching projects move to the top; nothing is hidden.
 
 import { compareClientFirst, type HeroImage } from "@/lib/homepage-hero";
@@ -11,14 +11,15 @@ import { asText } from "./as-text";
 
 // ── Business types (Studio: "Business type", the sector field) ──
 
-// label: the list and the project line. word: the sentence ("Work for food and drink brands").
-// question: the invitation under the matching projects on /work.
+// label: the list and the project line. short: the sentence ("Work for food and drink"), kept short so
+// each choice fits one line on a 320px phone. word: the full words, for the polite status line ("3
+// projects for food and drink brands"). question: the invitation under the matching projects on /work.
 export const BUSINESS_TYPES = [
-  { id: "food-and-drink", label: "Food and drink", word: "food and drink brands", question: "Building a food or drink brand?" },
-  { id: "events", label: "Events", word: "events", question: "Planning an event people will remember?" },
-  { id: "beauty-and-fragrance", label: "Beauty and fragrance", word: "beauty and fragrance labels", question: "Launching a beauty or fragrance label?" },
-  { id: "fashion-and-jewellery", label: "Fashion and jewellery", word: "fashion and jewellery houses", question: "Building a fashion or jewellery house?" },
-  { id: "home-and-lifestyle", label: "Home and lifestyle", word: "home and lifestyle brands", question: "Growing a home or lifestyle brand?" },
+  { id: "food-and-drink", label: "Food and drink", short: "food and drink", word: "food and drink brands", question: "Building a food or drink brand?" },
+  { id: "events", label: "Events", short: "events", word: "events", question: "Planning an event people will remember?" },
+  { id: "beauty-and-fragrance", label: "Beauty and fragrance", short: "beauty and fragrance", word: "beauty and fragrance labels", question: "Launching a beauty or fragrance label?" },
+  { id: "fashion-and-jewellery", label: "Fashion and jewellery", short: "fashion and jewellery", word: "fashion and jewellery houses", question: "Building a fashion or jewellery house?" },
+  { id: "home-and-lifestyle", label: "Home and lifestyle", short: "home and lifestyle", word: "home and lifestyle brands", question: "Growing a home or lifestyle brand?" },
 ] as const;
 export type BusinessTypeId = (typeof BUSINESS_TYPES)[number]["id"];
 
@@ -346,10 +347,11 @@ export function parseWorkView(params: SearchParamsLike): WorkView {
 const businessType = (id: BusinessTypeId | undefined) => BUSINESS_TYPES.find((t) => t.id === id);
 const buyerDiscipline = (id: BuyerDisciplineId | undefined) => BUYER_DISCIPLINES.find((d) => d.id === id);
 
-// The two words in "Work for [your kind of business], in [every discipline].", for a choice.
+// The two choices in "Work for [your kind of business] in [every discipline]", for a choice: the
+// business type's short words ("food and drink"), never its full words ("food and drink brands").
 export function sentenceWords(choice: IndexChoice): { business: string; discipline: string } {
   return {
-    business: businessType(choice.sector)?.word ?? DEFAULT_BUSINESS_WORD,
+    business: businessType(choice.sector)?.short ?? DEFAULT_BUSINESS_WORD,
     discipline: buyerDiscipline(choice.discipline)?.word ?? DEFAULT_DISCIPLINE_WORD,
   };
 }

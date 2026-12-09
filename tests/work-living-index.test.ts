@@ -41,14 +41,17 @@ const status = (choice: IndexChoice) => {
   return statusText(choice, matches.length, rest.length);
 };
 
-test("the sentence: default words, then the chosen ones", () => {
+test("the sentence: default words, then the chosen ones, in their short words", () => {
   assert.deepEqual(sentenceWords({}), { business: "your kind of business", discipline: "every discipline" });
-  assert.deepEqual(sentenceWords({ sector: "food-and-drink" }), { business: "food and drink brands", discipline: "every discipline" });
+  assert.deepEqual(sentenceWords({ sector: "food-and-drink" }), { business: "food and drink", discipline: "every discipline" });
   assert.deepEqual(sentenceWords({ discipline: "websites" }), { business: "your kind of business", discipline: "websites" });
   assert.deepEqual(sentenceWords(parseWorkParams(new URLSearchParams("for=beauty-and-fragrance&in=packaging"))), {
-    business: "beauty and fragrance labels",
+    business: "beauty and fragrance",
     discipline: "packaging",
   });
+  assert.equal(sentenceWords({ sector: "fashion-and-jewellery" }).business, "fashion and jewellery");
+  assert.equal(sentenceWords({ sector: "home-and-lifestyle" }).business, "home and lifestyle");
+  assert.equal(sentenceWords({ sector: "events" }).business, "events");
   // An unknown value in the address keeps the default words.
   assert.deepEqual(sentenceWords(parseWorkParams({ for: "cars", in: "video" })), sentenceWords({}));
 });
