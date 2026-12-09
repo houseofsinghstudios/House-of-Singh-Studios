@@ -350,6 +350,7 @@ As built (Search Growth Plan, PR 4, 8 Dec 2026; the routes src/app/(site)/indust
 
 ### Case Study (/work/[slug])
 As built (src/components/casestudy/CaseStudyTemplate.tsx; data from Sanity):
+- Studio work only: a Studio Associate piece (projectType "associate") answers the 404 here until its own pages ship, and never appears as the Next project (see Studio Associates under ENTITIES AND NAMING).
 - Hero, one grid (section.cs-hero, which the consent notice also watches; site audit Step 9): the back link "All projects" to /work, the project type label and the h1 with view transition name project-<slug> on 7 parts, the summary on 5 at the foot of the name, from the header bar plus 56px; the image full width under both, so it starts by half the screen (339 to 416px at 1440 by 900). At 1080px and below the image comes straight after the name and the summary follows it (image top about 205 to 223px at 390 by 844).
 - The hero image: full width, 16:9 (3:2 on phones), view transition name project-image-<slug>, wiping in from the left over 0.8s (the shared .reveal-clip; a fade up below 768px). Its source is the featured image, a clean source up to 2400px (Layer 6).
 - (01) Overview: the meta (client, year, sector and the like) and the service tags (links), then the overview text. Right after Client, when industry pages list the case study (industriesForCaseStudy, a reverse lookup of their caseStudies): "Industry" with each industry's name linked to its page (IndustryMetaLink; a 1px Marble Ash underline at 0.16em, Obsidian on hover; 25px tall, 44px at 1080px and below), comma separated, server rendered; a click sends industry_link_click { industry, from: "case_study" }.
@@ -513,7 +514,7 @@ Live domain: https://studios.houseofsingh.com (canonical everywhere). Hosting: V
 | /services/[slug]/[sub] | ISR 60 s; only the sub pages written in src/data/service-subpages.ts (/services/brand-identity/logo-design and /packaging-design since PR 2; /services/brand-identity/menu-design, /brand-guidelines and /services/visual-media/product-photography since PR 3, Dec 2026), every other address the 404; in the sitemap and llms.txt only when they exist |
 | /industries | ISR 60 s; the hub, only while an industry page exists (src/data/industries.ts), otherwise the 404 |
 | /industries/[slug] | ISR 60 s; only the industries written in src/data/industries.ts (/industries/coffee-tea since PR 4, Dec 2026), every other address the 404; in the sitemap and llms.txt only when they exist |
-| /work, /work/[slug] | ISR 60 s; case studies from Sanity |
+| /work, /work/[slug] | ISR 60 s; case studies from Sanity, studio work only (Studio Associate pieces answer the 404 until their pages ship) |
 | /insights, /insights/[slug] | ISR 60 s; every published article generated ahead |
 | /insights/page/[page] (2 onwards) | ISR 60 s; the archive pages behind "Load more" (a real link), indexed with their own title and canonical, not in the sitemap; 404 past the last page. /insights/page and /insights/page/1 redirect (301) to /insights |
 | /about, /careers, /initiatives, /initiatives/[slug] (parallel, commons) | ISR 60 s |
@@ -576,6 +577,22 @@ src/lib/site-graph.ts) and described in plain sentences in llms.txt ("Who is who
 - houseofsinghstudios.com redirects to https://studios.houseofsingh.com at the Vercel domain level
   (not in next.config.ts); studios.houseofsingh.com stays the only canonical address.
 
+### Studio Associates (owner approved, 9 Dec 2026)
+
+- The name is "Studio Associates"; one person is a "Studio Associate". An associate is an invited designer in our
+  network, credited by name on their own pieces.
+- Never "partner": Partners is the client referral programme at /partners. Never staff, team, "our designers" or in
+  house.
+- Their pieces never count toward the studio's proof: no counts, STUDIO_PROOF_LINE, the hero, the work index, What we
+  do, service, industry or Insights related work, or the structured data.
+- A client or Commons project an associate worked on stays studio work; their credit on it never changes how the
+  project counts.
+- One rule in code: isStudioWork (and STUDIO_WORK_GROQ, the same rule inside a query) in src/lib/initiatives/types.ts.
+  Guard: tests/associates-model.test.ts.
+- Dark until their pages ship: an associate piece is a case study with the project type "associate", and today it
+  answers the 404 at /work/<slug> (through redirectOrNotFound, never built ahead) and is in no list, query, order,
+  sitemap, IndexNow submission or llms.txt. The next branch builds their pages and decides how credits show.
+
 ## PRICING
 
 Decided by Maninder, 20 Nov 2026: the site never shows the studio's own prices, not even a starting
@@ -606,6 +623,7 @@ These look unusual or redundant but are deliberate. Any change touching them nee
 - The Sanity services mirror (sanity/schemas/service.ts and scripts/import-services; the code is the source of truth).
 - The Sanity resilience helper (src/lib/sanity/resilience.ts).
 - Privacy and terms wording (the latest owner approved change: the job applications line in Section 6, 9 Dec 2026).
+- The studio proof rule (isStudioWork and STUDIO_WORK_GROQ, src/lib/initiatives/types.ts): Studio Associate pieces never count as the studio's work, in any list, query, count or structured data (9 Dec 2026).
 - Accessible Ash for small text on light backgrounds, decided 30 Oct 2026 (--text-label, #716F6C), Gunmetal on Cloudy White panels (.surface-cloudy); Marble Ash for non text and for text on dark backgrounds.
 
 ---
@@ -675,12 +693,29 @@ the client's live site. Added by hand in Studio, or by the portfolio import ({ "
 "site", "caption" } in project.json; mockups capped by width, 2880 desktop and 1170 phone, never by the 2800px longest
 side, at most 16000 and 20000px tall, JPEG quality 90 at 4:4:4; scripts/import-portfolio/lib/website.mjs and its README).
 
-Project type (projectType, required since 20 Nov 2026): Client, Exploration, Parallel or Commons; new projects start
-as Client. Studio requires it (a project without a type cannot be published; the field carries the three definitions)
+Project type (projectType, required since 20 Nov 2026): Client, Exploration, Parallel, Commons or Studio Associate
+("associate", since 9 Dec 2026: a piece by an invited designer in our network, credited to them, never presented as
+studio work); new projects start as Client. Studio requires it (a project without a type cannot be published; the field carries the three definitions)
 and the portfolio import refuses a project.json without one (scripts/import-portfolio, checkProjectType, an error
 naming the file). Every published project has a type. The client fallback in projectType()
 (src/lib/initiatives/types.ts), used by the work index, the hero order, case study labels and tags, only guards old
 data; What we do refuses an untyped project outright.
+
+Studio Associates (since 9 Dec 2026; sanity/schemas/associate.ts, listed in the desk as "Studio Associates", by
+order): name, slug (from the name, unique), specialty (sentence case, for example Illustration), oneLine (at most 120
+characters: what they do best), order and showOnWebsite (on by default), all but order and showOnWebsite required;
+the preview reads the name, then the specialty. The schema says: "Shown publicly on the website. The dataset is
+public: never store email, phone, rates, payment details, agreement terms or private notes here. Those live in
+Airtable." On a case study (sanity/schemas/caseStudyAssociate.ts, after Project type): "Studio Associate"
+(associate), a reference shown and required only when the type is Studio Associate; "Credits" (credits), an optional
+list of a role and an associate (both required), hidden on associate pieces, for client or Commons projects an
+associate worked on. The rules are pure functions in src/lib/initiatives/types.ts (associateFieldHidden,
+associateFieldMessage, creditsFieldHidden). Nothing on the site reads the associate type, the reference or credits
+yet: associate pieces stay dark (the 404, in no list) until their pages ship, and that branch decides how credits
+show. The portfolio import takes "projectType": "associate" with "associate": "<slug>" (required for that type,
+refused on any other), looks the slug up among published associates on --commit and stops the project, naming the
+file, when there is none (checkProjectType, findAssociate). Never create associate documents or associate pieces
+from code or tests: fixtures only.
 
 Work index fieldset (Project documents, collapsed, after the Homepage hero; for the Living Index on the
 homepage's Selected work and on /work): "Business type" (sector) is one of Food and drink,

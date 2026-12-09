@@ -7,7 +7,7 @@ import { IMPORT_DIR, PARALLEL_REMINDER } from "./config.mjs";
 import { validateProject } from "./project.mjs";
 import { outputFilename, processImage } from "./images.mjs";
 import { WEBSITE } from "./website.mjs";
-import { buildDocument, decideTarget, findExisting, uploadImage, writeDocument } from "./sanity.mjs";
+import { buildDocument, decideTarget, findAssociate, findExisting, uploadImage, writeDocument } from "./sanity.mjs";
 
 export async function runProject(slug, { dryRun, client, overwrite, showJson = false, importDir = IMPORT_DIR }) {
   const project = await validateProject(slug, path.join(importDir, slug));
@@ -38,12 +38,22 @@ export async function runProject(slug, { dryRun, client, overwrite, showJson = f
   try {
     // The existing slug check runs before any image work, so a skip costs nothing.
     let target = { action: "create" };
+    let associateId;
     if (!dryRun) {
       target = decideTarget(await findExisting(client, slug), overwrite);
       if (target.action === "skip") {
         console.log(`  SKIPPED [${slug}]: ${target.reason}`);
         warn();
         return { ...result, status: "skipped", detail: target.reason };
+      }
+      if (type === "associate") {
+        associateId = await findAssociate(client, project.meta.associate);
+        if (!associateId) {
+          const reason = `No published Studio Associate has the slug "${project.meta.associate}" (project.json, "associate"). Add them in Studio first.`;
+          console.log(`  FAILED [${slug}]: ${reason}`);
+          warn();
+          return { ...result, detail: reason };
+        }
       }
       if (target.action === "overwrite") console.log(`  warning [${slug}]: --overwrite will replace document ${target.id}.`);
       if (target.draftNote) console.log(`  warning [${slug}]: ${target.draftNote}`);
@@ -69,7 +79,7 @@ export async function runProject(slug, { dryRun, client, overwrite, showJson = f
       if (showJson) {
         const placeholders = new Map(project.uploadFiles.map((f) => [f, `(assigned on upload: ${outputFilename(f)})`]));
         console.log("\n  Would create this published caseStudy document:\n");
-        console.log(JSON.stringify(buildDocument(project, placeholders), null, 2).replace(/^/gm, "    "));
+        console.log(JSON.stringify(buildDocument(project, placeholders, `(looked up on --commit: ${project.meta.associate})`), null, 2).replace(/^/gm, "    "));
       }
       return { ...result, status: "would create", detail: "dry run" };
     }
@@ -79,7 +89,7 @@ export async function runProject(slug, { dryRun, client, overwrite, showJson = f
       refs.set(file, await uploadImage(client, processed.get(file).buffer, outputFilename(file)));
       uploaded++;
     }
-    const written = await writeDocument(client, buildDocument(project, refs), target);
+    const written = await writeDocument(client, buildDocument(project, refs, associateId), target);
     const status = target.action === "overwrite" ? "overwritten" : "created";
     console.log(`\n  ${status.toUpperCase()}: document ${written._id}`);
     return { ...result, status, detail: written._id };

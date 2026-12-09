@@ -3,7 +3,7 @@
 // scripts/import-portfolio/lib/config.mjs.
 import { asText } from "../as-text";
 
-const PROJECT_TYPES = ["client", "exploration", "parallel", "commons"] as const;
+export const PROJECT_TYPES = ["client", "exploration", "parallel", "commons", "associate"] as const;
 export type ProjectType = (typeof PROJECT_TYPES)[number];
 
 // The visible label for each project type. Client work shows nothing new.
@@ -12,7 +12,38 @@ const PROJECT_TYPE_LABELS: Record<ProjectType, string | null> = {
   exploration: "Exploration",
   parallel: "Parallel",
   commons: "Commons",
+  associate: "Studio Associate",
 };
+
+// Studio Associates: a piece by an invited designer in our network, credited to them, never presented
+// as studio work. The one rule for "counts as studio proof": everything the studio made (client,
+// exploration, parallel, commons) and never an associate piece. A client or Commons project an
+// associate worked on stays studio work; their credit on it never changes how the project counts.
+const ASSOCIATE_TYPE = "associate";
+
+export function isStudioWork(value: unknown): boolean {
+  return projectType(value) !== ASSOCIATE_TYPE;
+}
+
+// The same rule inside a GROQ filter, for every case study query that feeds a page, a list, the
+// sitemap or a count. A missing type is client work, as in projectType().
+export const STUDIO_WORK_GROQ = `coalesce(projectType, "client") != "${ASSOCIATE_TYPE}"`;
+
+// Studio rules for the case study's associate fields (sanity/schemas/caseStudy.ts), pure so tests
+// can read them: the associate reference shows, and is required, only on an associate piece; the
+// credits list shows only on studio work.
+export function associateFieldHidden(type: unknown): boolean {
+  return type !== ASSOCIATE_TYPE;
+}
+
+export function associateFieldMessage(type: unknown, value: unknown): string | true {
+  if (type !== ASSOCIATE_TYPE) return true;
+  return value ? true : "Choose the Studio Associate who made this piece. Their pieces are always credited to them.";
+}
+
+export function creditsFieldHidden(type: unknown): boolean {
+  return type === ASSOCIATE_TYPE;
+}
 
 // Anything missing or unknown is client work: existing case studies have no projectType.
 export function projectType(value: unknown): ProjectType {

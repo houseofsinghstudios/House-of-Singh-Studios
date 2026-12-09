@@ -8,6 +8,7 @@ import siteSettings from "./siteSettings";
 import role from "./role";
 import initiative from "./initiative";
 import networkMember from "./networkMember";
+import associate from "./associate";
 import redirect from "./redirect";
 import { blockImage } from "./blocks/shared";
 import blockSplit from "./blocks/blockSplit";
@@ -29,6 +30,7 @@ export const schemaTypes = [
   role,
   initiative,
   networkMember,
+  associate,
   redirect,
   blockImage,
   blockSplit,

@@ -5,6 +5,7 @@ import { allSubpages } from "@/data/service-subpages";
 import { allIndustries } from "@/data/industries";
 import { programmePage } from "@/lib/initiatives/pages";
 import { getInitiatives } from "@/lib/sanity/initiatives";
+import { STUDIO_WORK_GROQ } from "@/lib/initiatives/types";
 import { STATIC_PAGES, latestUpdatedAt, staticLastmod } from "@/lib/sitemap-dates";
 
 // Rebuilt every five minutes, and at once when Sanity publishes (src/app/api/revalidate), so a newly
@@ -24,7 +25,7 @@ const baseUrl = "https://studios.houseofsingh.com";
 // Published documents only. Drafts and release versions are unpublished and never listed.
 // The legacy fallback projects in src/data/projects.ts are deliberately not listed either.
 const sitemapQuery = `{
-  "caseStudies": *[_type == "caseStudy" && defined(slug.current) && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]{ "slug": slug.current, _updatedAt },
+  "caseStudies": *[_type == "caseStudy" && ${STUDIO_WORK_GROQ} && defined(slug.current) && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]{ "slug": slug.current, _updatedAt },
   "posts": *[_type == "post" && defined(slug.current) && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]{ "slug": slug.current, _updatedAt }
 }`;
 

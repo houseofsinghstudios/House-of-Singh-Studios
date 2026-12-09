@@ -7,6 +7,7 @@
 // House style: sentence case, no dashes, no studio prices, real work only.
 import type { ServiceId } from "@/lib/project-planner/types";
 import { BUSINESS_TYPES, type BusinessTypeId } from "@/lib/work-index";
+import { isStudioWork } from "@/lib/initiatives/types";
 
 export type Industry = {
   // The short name in the path and link lists ("Coffee and tea").
@@ -184,11 +185,12 @@ export function industriesForArticle(article: string, data: Industries = INDUSTR
 }
 
 // An industry's own case studies that exist, in its order, client and Commons work only: its Related
-// work, and the thumbnails and count in the industry rows. Never another page's projects.
+// work, and the thumbnails and count in the industry rows. Never another page's projects, and never a
+// Studio Associate piece (isStudioWork).
 export function industryProjects<T extends { slug: string; projectType?: string | null }>(page: Industry, projects: T[]): T[] {
   return page.caseStudies
     .map((s) => projects.find((p) => p.slug === s))
-    .filter((p): p is T => Boolean(p) && (p!.projectType === "client" || p!.projectType === "commons"));
+    .filter((p): p is T => Boolean(p) && isStudioWork(p!.projectType) && (p!.projectType === "client" || p!.projectType === "commons"));
 }
 
 // The hub's groups: by business type, in BUSINESS_TYPES order, when any type holds INDUSTRY_GROUP_MIN

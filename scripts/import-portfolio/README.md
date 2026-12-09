@@ -211,8 +211,11 @@ This file holds the facts about the project and the list of blocks. Keep all the
 | `exploration` | Self initiated work for an invented brand. | Exploration |
 | `parallel` | A real business reimagined, with its written permission (the Parallel initiative). | Parallel |
 | `commons` | Pro bono work (the Commons initiative). | Commons |
+| `associate` | A piece by a Studio Associate, an invited designer in our network, credited to them and never presented as studio work. | Studio Associate |
 
 It is required, as in Studio: a project.json without it stops the project with an error naming the file, and nothing is imported as client work by guess. Any other value stops the project with an error naming the allowed values. The dry run prints the type next to the title, and for `parallel` it adds a reminder: *Parallel: confirm the signed Participation Agreement and the business's publication approval before --commit.* The type is always written to Sanity, including with `--overwrite`.
+
+A Studio Associate piece also needs `"associate"`: the associate's slug in Studio, for example `"associate": "jane-doe"`. Add the associate in Studio (Studio Associates) first: on `--commit` the importer looks the slug up and stops the project, naming the file, when no published associate has it. A dry run does not connect to Sanity, so it cannot check the slug. Any other type never takes `"associate"`: credit an associate on client or Commons work in Studio, under Credits. Associate pieces stay off the site (the 404, and in no list) until their pages ship.
 
 ### The facts
 
@@ -226,7 +229,8 @@ It is required, as in Studio: a project.json without it stops the project with a
 | `disciplines` | One or more of the nine values below, in square brackets. | Yes |
 | `deliverables` | A list of what you made, in square brackets. | No |
 | `featured` | `true` to show it on the homepage, `false` otherwise. No quote marks. | No |
-| `projectType` | `"client"`, `"exploration"`, `"parallel"` or `"commons"`. See below. | Yes |
+| `projectType` | `"client"`, `"exploration"`, `"parallel"`, `"commons"` or `"associate"`. See below. | Yes |
+| `associate` | For `"associate"` pieces only: the Studio Associate's slug. See below. | For associate pieces |
 | `publishedAt` | The date, written `YYYY-MM-DD`, for example `"2026-10-14"`. | Yes |
 | `seoDescription` | The sentence Google shows in search results. Keep it under 155 characters. | Recommended |
 | `images` | Every image file in the folder, each with its alt text. | Yes |

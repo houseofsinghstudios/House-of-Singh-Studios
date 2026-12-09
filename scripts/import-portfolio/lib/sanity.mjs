@@ -21,6 +21,11 @@ export async function findExisting(client, slug) {
   return client.fetch(`*[_type == "caseStudy" && slug.current == $slug]{ _id, title }`, { slug });
 }
 
+// A Studio Associate's document id from their slug, published only. Null when there is none.
+export async function findAssociate(client, slug) {
+  return client.fetch(`*[_type == "associate" && slug.current == $slug && !(_id in path("drafts.**")) && !(_id in path("versions.**"))][0]._id`, { slug });
+}
+
 // Decides create, skip or overwrite for one slug, from the documents found by findExisting.
 export function decideTarget(existing, overwrite) {
   if (existing.length === 0) return { action: "create" };
@@ -57,7 +62,8 @@ export async function writeDocument(client, doc, target) {
 // refs: a Map of image file -> asset id. In a dry run the ids are placeholders.
 // Writes the overview, the cover and the composed blocks. Legacy challenge, approach,
 // results and gallery are never written.
-export function buildDocument(project, refs) {
+// associateId: the Studio Associate's document id, for "associate" pieces (looked up by findAssociate).
+export function buildDocument(project, refs, associateId) {
   const { slug, meta, copy, cover, plan, altMap } = project;
   const keys = new Set();
   const key = () => uniqueKey(keys);
@@ -106,6 +112,7 @@ export function buildDocument(project, refs) {
     featured: meta.featured,
     // Always written, also with --overwrite. Required in project.json (checkProjectType).
     projectType: meta.projectType,
+    associate: meta.projectType === "associate" ? { _type: "reference", _ref: associateId } : undefined,
     publishedAt: `${meta.publishedAt}T12:00:00.000Z`,
     seoDescription: meta.seoDescription,
     // overview is a plain text field, not portable text.

@@ -24,6 +24,7 @@ const PROJECT_KEYS = [
   "deliverables",
   "featured",
   "projectType",
+  "associate",
   "publishedAt",
   "seoDescription",
   "images",
@@ -185,6 +186,23 @@ export function checkProjectType(data, errors, file = "project.json") {
   }
   if (!PROJECT_TYPES.includes(data.projectType)) {
     errors.push(`"projectType" "${data.projectType}" is not valid. It must be one of: ${PROJECT_TYPES.join(", ")}.`);
+    return;
+  }
+  checkAssociate(data, errors);
+}
+
+// A Studio Associate piece names its associate by slug, for example "associate": "jane-doe"; the
+// importer looks the slug up in Sanity on --commit (findAssociate). Same slug rule as folder names. Any other type never names one:
+// an associate who worked on a client or Commons project is credited in Studio (Credits).
+function checkAssociate(data, errors) {
+  if (data.projectType !== "associate") {
+    if (data.associate !== undefined) {
+      errors.push(`"associate" is only for "projectType": "associate". Credit an associate on ${data.projectType} work in Studio instead.`);
+    }
+    return;
+  }
+  if (typeof data.associate !== "string" || !SLUG_PATTERN.test(data.associate)) {
+    errors.push(`A Studio Associate piece needs "associate": the associate's slug in Studio, for example "associate": "jane-doe".`);
   }
 }
 

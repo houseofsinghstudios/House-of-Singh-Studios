@@ -8,13 +8,15 @@ import { servicesForDisciplines } from "@/lib/linking";
 import { SERVICE_TERMS, orgRef } from "@/lib/schema";
 import { disciplineLabel } from "@/lib/disciplines";
 import { jsonLd } from "@/lib/json-ld";
+import { isStudioWork } from "@/lib/initiatives/types";
 
 export const revalidate = 60;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const projects = await getAllProjects();
-  return projects.map((p) => ({ slug: p.slug }));
+  // Studio Associate pieces stay dark until their own pages ship: never built here, always the 404.
+  return projects.filter((p) => isStudioWork(p.projectType)).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -24,7 +26,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
-  if (!project) return { title: "Project not found" };
+  if (!project || !isStudioWork(project.projectType)) return { title: "Project not found" };
   const title = bareTitle(project.seoTitle, project.name);
   return {
     title,
@@ -53,6 +55,8 @@ export default async function CaseStudyPage({
   // Only when Sanity answered and has no such case study: a redirect set up in Studio, or the 404.
   // A failed read throws instead (src/lib/sanity/resilience.ts), so the last good page stays.
   if (!project) return redirectOrNotFound(`/work/${slug}`);
+  // The queries leave associate pieces out (STUDIO_WORK_GROQ); this also covers the local fallback.
+  if (!isStudioWork(project.projectType)) return redirectOrNotFound(`/work/${slug}`);
 
   const detail = await getProjectDetailBySlug(slug);
   // "Services delivered": the service pages this project demonstrates, from its discipline tags.
