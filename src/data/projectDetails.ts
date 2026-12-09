@@ -64,7 +64,12 @@ export interface ProjectDetail {
     paragraphs: string[];
     stats?: ProjectDetailStat[];
   };
-  nextProject: { slug: string; name: string };
+  // fromAssociates: the next project is an associate piece, labelled "(Next project) From Studio Associates".
+  nextProject: { slug: string; name: string; fromAssociates?: boolean };
+  // A Studio Associate piece's associate (Sanity only); credits on a client or Commons project, as the
+  // query returns them (creditRows, src/lib/associates.ts, reads them).
+  associate?: { name: string; slug: string };
+  credits?: unknown;
   // When present and non-empty, these replace the legacy challenge, approach, gallery and result sections.
   blocks?: CaseStudyBlock[];
   // caseStudy.workDelivered: what was genuinely delivered. Chooses the Project Planner link.

@@ -7,7 +7,8 @@ import { coverAlt, projectAlt } from "@/lib/alt-text";
 import type { Project } from "@/data/projects";
 import type { PortableTextBlock as PortableTextBody } from "@portabletext/react";
 import type { BlockImage, CaseStudyBlock, ProjectDetail, ProjectDetailImage } from "@/data/projectDetails";
-import { STUDIO_WORK_GROQ, projectType, type ProjectType } from "@/lib/initiatives/types";
+import { CASE_PAGE_GROQ, SHOWN_ASSOCIATE_PIECE_GROQ, STUDIO_WORK_GROQ, projectType, type ProjectType } from "@/lib/initiatives/types";
+import { nextProjectFor } from "@/lib/associates";
 import { heroObjectPosition, sortHeroProjects, type HeroFit, type HeroImage, type HeroProject } from "@/lib/homepage-hero";
 import { sortIndexProjects, toIndexProject, type IndexProject, type IndexProjectDoc } from "@/lib/work-index";
 import { pickWork, type WwdProjectDoc, type WwdWork } from "@/lib/what-we-do";
@@ -40,6 +41,11 @@ const PUBLISHED = `!(_id in path("drafts.**")) && !(_id in path("versions.**"))`
 // Every case study query reads studio work only: Studio Associate pieces stay out of every page, list,
 // order and count (isStudioWork, src/lib/initiatives/types.ts). Guard: tests/associates-model.test.ts.
 const STUDIO_CASE = `_type == "caseStudy" && ${STUDIO_WORK_GROQ}`;
+// A case study page (since Dec 2026): studio work, or a Studio Associate piece whose associate is shown
+// on the website. Only the page, its build list, the sitemap and IndexNow read it; every list and count
+// keeps STUDIO_CASE.
+const CASE_PAGE = `_type == "caseStudy" && ${CASE_PAGE_GROQ}`;
+export const SHOWN_PIECE = `_type == "caseStudy" && ${SHOWN_ASSOCIATE_PIECE_GROQ}`;
 
 // Everything a case study page and the /work list read.
 const caseStudyFields = `
@@ -72,21 +78,25 @@ const caseStudyFields = `
   workDelivered,
   seoTitle,
   seoDescription,
-  publishedAt
+  publishedAt,
+  "associate": associate->{ name, "slug": slug.current },
+  "credits": credits[]{ role, "name": associate->name, "slug": associate->slug.current }
 `;
 
 // A case study card: the service pages' rows and the "Related work" row under an article.
 const caseStudyCardFields = `title, "slug": slug.current, client, industry, overview, disciplines, projectType, featuredImage`;
 
-const allProjectsQuery = `*[${STUDIO_CASE} && ${PUBLISHED}] | order(publishedAt desc) {${caseStudyFields}}`;
+const allProjectsQuery = `*[${CASE_PAGE} && ${PUBLISHED}] | order(publishedAt desc) {${caseStudyFields}}`;
 
-const projectBySlugQuery = `*[${STUDIO_CASE} && slug.current == $slug && ${PUBLISHED}][0] {${caseStudyFields}}`;
+const projectBySlugQuery = `*[${CASE_PAGE} && slug.current == $slug && ${PUBLISHED}][0] {${caseStudyFields}}`;
 
-// A case study page: that case study in full, and every case study's slug and title in the /work
-// order, only to find the next project (the list wraps round).
+// A case study page: that case study in full, and every studio case study's slug and title in the
+// /work order, only to find the next project (the list wraps round); the shown associate pieces in
+// theirs, for the next project from a piece (nextProjectFor, src/lib/associates.ts).
 const projectDetailQuery = `{
   "doc": ${projectBySlugQuery},
-  "order": *[${STUDIO_CASE} && ${PUBLISHED}] | order(publishedAt desc) { "slug": slug.current, title }
+  "order": *[${STUDIO_CASE} && ${PUBLISHED}] | order(publishedAt desc) { "slug": slug.current, title },
+  "associateOrder": *[${SHOWN_PIECE} && defined(slug.current) && ${PUBLISHED}] | order(publishedAt desc) { "slug": slug.current, title }
 }`;
 
 // The homepage hero: case studies marked "Show in the homepage hero" that have a slug and at least one
@@ -126,7 +136,8 @@ const indexImageProjection = `{
     "lqip": asset->metadata.lqip
   }`;
 
-const indexProjectsQuery = `*[${STUDIO_CASE} && defined(slug.current) && ${PUBLISHED}] | order(publishedAt desc) {
+// Shared with the /work Studio Associates tier (src/lib/sanity/associates.ts), which reads the same fields.
+export const INDEX_PROJECT_FIELDS = `
   title,
   "slug": slug.current,
   sector,
@@ -147,7 +158,9 @@ const indexProjectsQuery = `*[${STUDIO_CASE} && defined(slug.current) && ${PUBLI
     "detail": detail ${indexImageProjection},
     "images": images[] ${indexImageProjection}
   }
-}`;
+`;
+
+const indexProjectsQuery = `*[${STUDIO_CASE} && defined(slug.current) && ${PUBLISHED}] | order(publishedAt desc) {${INDEX_PROJECT_FIELDS}}`;
 
 // ── What the case study queries return ──
 
@@ -188,6 +201,9 @@ export interface CaseStudyDoc {
   seoTitle?: string;
   seoDescription?: string;
   publishedAt?: string;
+  // A Studio Associate piece's associate (published only), and a client or Commons project's credits.
+  associate?: { name?: string; slug?: string } | null;
+  credits?: unknown;
 }
 
 // ── Portable Text → plain text ──
@@ -391,13 +407,16 @@ export function mapSanityToProject(doc: CaseStudyDoc, index: number): Project {
       ? doc.serviceCategories
       : undefined,
     projectType: projectType(doc.projectType),
+    ...(doc.associate?.name ? { associate: { name: doc.associate.name, slug: doc.associate.slug || "" } } : {}),
   };
 }
 
 // ── Map Sanity caseStudy → ProjectDetail (for /work/[slug]) ──
 
-// "order" is every case study's slug and title in the /work order, for the next project link.
-export function mapSanityToProjectDetail(doc: CaseStudyDoc, order: Array<Pick<CaseStudyDoc, "slug" | "title">>): ProjectDetail {
+// "order" is every studio case study's slug and title in the /work order, for the next project link;
+// "associateOrder" the shown associate pieces', for the next project from a piece.
+type OrderEntry = Pick<CaseStudyDoc, "slug" | "title">;
+export function mapSanityToProjectDetail(doc: CaseStudyDoc, order: OrderEntry[], associateOrder: OrderEntry[] = []): ProjectDetail {
   const overviewText = typeof doc.overview === "string" ? doc.overview : "";
   const imageUrl = sanityImageUrl(doc.featuredImage);
   // The cover's alt names the project and its primary discipline.
@@ -411,9 +430,9 @@ export function mapSanityToProjectDetail(doc: CaseStudyDoc, order: Array<Pick<Ca
     }))
     .filter((img: ProjectDetailImage) => img.src);
 
-  // Find next project (circular)
-  const currentIdx = order.findIndex((d) => d.slug === doc.slug);
-  const nextDoc = order[(currentIdx + 1) % order.length] || order[0];
+  // The next project: studio work round the studio list; an associate piece to the next piece, then
+  // back to the first studio project.
+  const next = nextProjectFor(doc.slug || "", order, associateOrder);
 
   // Build deliverables with descriptions
   const deliverables = (doc.deliverables || []).map((d: string) => ({
@@ -459,9 +478,12 @@ export function mapSanityToProjectDetail(doc: CaseStudyDoc, order: Array<Pick<Ca
       paragraphs: portableTextToPlain(doc.results),
     },
     nextProject: {
-      slug: nextDoc?.slug || "",
-      name: nextDoc?.title || "",
+      slug: next.slug,
+      name: next.name,
+      ...(next.fromAssociates ? { fromAssociates: true } : {}),
     },
+    ...(doc.associate?.name ? { associate: { name: doc.associate.name, slug: doc.associate.slug || "" } } : {}),
+    credits: doc.credits,
     blocks: mapBlocks(doc.blocks, doc.slug || "", doc.title || ""),
     workDelivered: Array.isArray(doc.workDelivered) ? doc.workDelivered.filter((w: unknown) => typeof w === "string") : [],
   };
@@ -527,8 +549,8 @@ export async function getProjectDetailBySlug(slug: string): Promise<ProjectDetai
   return readSanity(
     `case study detail "${slug}"`,
     async () => {
-      const { doc, order } = await client.fetch<{ doc: CaseStudyDoc | null; order: Array<Pick<CaseStudyDoc, "slug" | "title">> | null }>(projectDetailQuery, { slug });
-      return doc && Array.isArray(order) && order.length > 0 ? mapSanityToProjectDetail(doc, order) : localWhenAllowed(() => localProjectDetail(slug), null);
+      const { doc, order, associateOrder } = await client.fetch<{ doc: CaseStudyDoc | null; order: OrderEntry[] | null; associateOrder: OrderEntry[] | null }>(projectDetailQuery, { slug });
+      return doc && Array.isArray(order) && order.length > 0 ? mapSanityToProjectDetail(doc, order, associateOrder ?? []) : localWhenAllowed(() => localProjectDetail(slug), null);
     },
     async (error) => {
       const detail = await localProjectDetail(slug);

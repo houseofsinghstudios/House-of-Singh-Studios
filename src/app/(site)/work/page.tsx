@@ -6,7 +6,8 @@ import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import Button from "@/components/ui/Button";
 import NextPageLink from "@/components/layout/NextPageLink";
 import WorkIndex, { WorkIndexFromUrl } from "@/components/work/index/WorkIndex";
-import { toWorkItem } from "@/components/work/index/work-items";
+import { toAssociateItems, toWorkItem } from "@/components/work/index/work-items";
+import { getAssociatePieces } from "@/lib/sanity/associates";
 import { industryLinks } from "@/data/industries";
 import { getIndexProjects } from "@/lib/sanity/projects";
 import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
@@ -29,7 +30,11 @@ export const metadata: Metadata = {
 };
 
 export default async function WorkPage() {
-  const items = (await getIndexProjects()).map(toWorkItem);
+  const [projects, pieces] = await Promise.all([getIndexProjects(), getAssociatePieces()]);
+  const items = projects.map(toWorkItem);
+  // The Studio Associates tier after the index: its own list, never in the count, the matches or the
+  // choices. Empty (and so nothing shown) while no associate piece is published.
+  const associates = toAssociateItems(pieces, items.length);
   // The live industry pages for the invitation row's "(Your market)": slugs and link words, no copy.
   const industries = industryLinks();
   const count = String(items.length).padStart(2, "0");
@@ -45,8 +50,8 @@ export default async function WorkPage() {
         <h1 className="sr-only">Work: brand identity, packaging, websites and photography by House of Singh Studios, Toronto</h1>
         {/* The choices live in the address (?for= and ?in=). Until the browser reads it, and in the
             page source, the whole list shows in the default order, every project an h3 link. */}
-        <Suspense fallback={<WorkIndex items={items} choice={{}} industries={industries} />}>
-          <WorkIndexFromUrl items={items} industries={industries} />
+        <Suspense fallback={<WorkIndex items={items} choice={{}} industries={industries} associates={associates} />}>
+          <WorkIndexFromUrl items={items} industries={industries} associates={associates} />
         </Suspense>
       </section>
 

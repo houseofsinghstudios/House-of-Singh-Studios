@@ -3,6 +3,7 @@ import { DEFAULT_SHARE_IMAGE, WEBSITE_OG } from "@/lib/seo";
 import { client } from "@/lib/sanity/client";
 import { aboutPageQuery } from "@/lib/sanity/queries";
 import { getNetworkMembers } from "@/lib/sanity/network";
+import { getShownAssociates } from "@/lib/sanity/associates";
 import { readSanity } from "@/lib/sanity/resilience";
 import AboutClient from "@/components/about/AboutClient";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
@@ -40,7 +41,7 @@ async function getAboutData() {
 }
 
 export default async function AboutPage() {
-  const [aboutData, networkMembers] = await Promise.all([getAboutData(), getNetworkMembers()]);
+  const [aboutData, networkMembers, associates] = await Promise.all([getAboutData(), getNetworkMembers(), getShownAssociates()]);
   return (
     <>
       <BreadcrumbSchema items={[
@@ -49,7 +50,7 @@ export default async function AboutPage() {
       ]} />
       {/* The page is about the studio: its main entity is the studio node on every page. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ABOUT_PAGE) }} />
-      <AboutClient aboutData={aboutData} networkMembers={networkMembers} />
+      <AboutClient aboutData={aboutData} networkMembers={networkMembers} associates={associates} />
     </>
   );
 }

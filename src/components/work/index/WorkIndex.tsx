@@ -39,9 +39,12 @@ interface Props {
   choice: IndexChoice;
   // The live industry pages, slugs and link words only (industryLinks, from the server).
   industries?: IndustryLink[];
+  // The Studio Associates tier (toAssociateItems): shown after the index in every state, never ranked,
+  // counted or offered as a choice.
+  associates?: WorkItem[];
 }
 
-export default function WorkIndex({ items, choice, industries = [] }: Props) {
+export default function WorkIndex({ items, choice, industries = [], associates = [] }: Props) {
   const router = useRouter();
   const lists = useLists();
   const id = useId();
@@ -50,7 +53,8 @@ export default function WorkIndex({ items, choice, industries = [] }: Props) {
   const key = workHref(choice);
   const hasChoice = Boolean(choice.sector || choice.discipline);
   const { matches, rest } = useMemo(() => rankProjects(items, choice), [items, choice]);
-  const ordered = useMemo(() => [...matches, ...rest], [matches, rest]);
+  // The window follows the tier too, after the studio rows.
+  const ordered = useMemo(() => [...matches, ...rest, ...associates], [matches, rest, associates]);
   const { win, rowHandlers, listRef, windowRef } = useIndexWindow(ordered, key);
 
   const choose = (next: IndexChoice) => {
@@ -67,7 +71,7 @@ export default function WorkIndex({ items, choice, industries = [] }: Props) {
         {statusText(choice, matches.length, rest.length)}
       </p>
       <div className="wi-index">
-        <WorkRows matches={matches} rest={rest} hasChoice={hasChoice} question={invitationQuestion(choice)} market={marketFor(industries, choice.sector)} listRef={listRef} {...rowHandlers} />
+        <WorkRows matches={matches} rest={rest} hasChoice={hasChoice} question={invitationQuestion(choice)} market={marketFor(industries, choice.sector)} associates={associates} listRef={listRef} {...rowHandlers} />
         <WorkWindow item={win.item} image={win.image} step={win.step} cycling={win.cycling} onCycleEnd={win.next} windowRef={windowRef} />
       </div>
     </div>
@@ -76,9 +80,9 @@ export default function WorkIndex({ items, choice, industries = [] }: Props) {
 
 // The index as the address asks for it. Reading the address makes this part render in the browser
 // only, so the page around it stays static; until then the Suspense fallback shows the default list.
-export function WorkIndexFromUrl({ items, industries }: { items: WorkItem[]; industries?: IndustryLink[] }) {
+export function WorkIndexFromUrl({ items, industries, associates }: { items: WorkItem[]; industries?: IndustryLink[]; associates?: WorkItem[] }) {
   const params = useSearchParams();
   const query = params.toString();
   const choice = useMemo(() => parseWorkParams(new URLSearchParams(query)), [query]);
-  return <WorkIndex items={items} choice={choice} industries={industries} />;
+  return <WorkIndex items={items} choice={choice} industries={industries} associates={associates} />;
 }

@@ -11,6 +11,8 @@ import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
 import type { NetworkCard } from "@/lib/about/network";
 import { RgdText } from "@/components/RgdLink";
 import NetworkGrid from "./NetworkGrid";
+import AssociatesBlock from "@/components/associates/AssociatesBlock";
+import { showAssociates, type ShownAssociate } from "@/lib/associates";
 import "./about.css";
 
 // A Sanity image as aboutPageQuery returns it. Crop values are fractions of the original trimmed
@@ -77,7 +79,7 @@ function getTorontoTime(): string {
   return `${time} ${torontoTime(now).zone}`;
 }
 
-export default function AboutClient({ aboutData, networkMembers = [] }: { aboutData?: AboutData; networkMembers?: NetworkCard[] }) {
+export default function AboutClient({ aboutData, networkMembers = [], associates = [] }: { aboutData?: AboutData; networkMembers?: NetworkCard[]; associates?: ShownAssociate[] }) {
   /* ── Clock state ── */
   const clockTime = useSyncExternalStore(subscribeClock, getTorontoTime, noTimeOnServer);
 
@@ -429,6 +431,9 @@ export default function AboutClient({ aboutData, networkMembers = [] }: { aboutD
           </p>
 
           <NetworkGrid members={networkMembers} />
+
+          {/* Studio Associates (#associates): only when one is shown on the website with a published piece. */}
+          {showAssociates(associates) && <AssociatesBlock associates={associates} />}
 
           {/* Careers CTA */}
           <div className="about-careers-cta scroll-reveal-up">

@@ -53,6 +53,8 @@ For each row: do the action once, then find the event in DebugView, open it, and
 | 30 | The brief, "Send my brief" (the form opens) | `planner_send_open` | none |
 | 31 | Any question, "Rather talk now? Book a discovery call" | `planner_skip_to_call`, and `discovery_call_click` (row 11) just before it | `step_id` of the question left from |
 | 32 | /work?for=food-and-drink, "How we work with coffee and tea brands" under the invitation row; then the same on the homepage (01) Selected work with Food and drink chosen; then the Industry link on /work/kave | `industry_link_click` | `industry` coffee-tea, `from` work, then home, then case_study |
+| 33 | An associate piece (/work/<slug> of a Studio Associate), "How we work with specialists" in the band | `associate_band_click` | `associate` the associate's slug |
+| 34 | /about, a row in the Studio Associates block | `associate_row_click` | `associate` the associate's slug |
 
 ## Network panel: what each collect request contains
 

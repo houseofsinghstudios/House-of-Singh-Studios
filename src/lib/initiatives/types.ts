@@ -29,6 +29,17 @@ export function isStudioWork(value: unknown): boolean {
 // sitemap or a count. A missing type is client work, as in projectType().
 export const STUDIO_WORK_GROQ = `coalesce(projectType, "client") != "${ASSOCIATE_TYPE}"`;
 
+// A Studio Associate piece that is shown on the site (since Dec 2026): its associate is published (the
+// client reads the published perspective, so a draft only associate resolves to nothing) with "Show on
+// website" on, the rule the network cards use. Any other associate piece stays the 404.
+export const SHOWN_ASSOCIATE_PIECE_GROQ = `(projectType == "${ASSOCIATE_TYPE}" && associate->showOnWebsite == true)`;
+
+// What a case study page, the sitemap and IndexNow read: studio work, or a shown associate piece.
+// Every proof surface (lists, counts, related work) keeps STUDIO_WORK_GROQ alone.
+export const CASE_PAGE_GROQ = `(${STUDIO_WORK_GROQ} || ${SHOWN_ASSOCIATE_PIECE_GROQ})`;
+
+export const isAssociatePiece = (value: unknown): boolean => projectType(value) === ASSOCIATE_TYPE;
+
 // Studio rules for the case study's associate fields (sanity/schemas/caseStudy.ts), pure so tests
 // can read them: the associate reference shows, and is required, only on an associate piece; the
 // credits list shows only on studio work.

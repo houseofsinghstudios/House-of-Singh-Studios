@@ -140,7 +140,8 @@ test("case study: Industry right after Client for a case study an industry lists
   assert.deepEqual(industriesForCaseStudy("three"), [{ slug: "beauty-cosmetics", name: "Beauty and cosmetics", path: "/industries/beauty-cosmetics" }]);
   assert.deepEqual(industriesForCaseStudy("christmas-carnival"), [], "no industry lists it");
   assert.deepEqual(industriesForCaseStudy("kave", FIXTURE).map((i) => i.slug), ["coffee-roasters"]);
-  const tpl = read("src/components/casestudy/CaseStudyTemplate.tsx");
+  // The meta rows are built in caseMetaItems (since the Studio Associates surfaces, Dec 2026).
+  const tpl = read("src/components/casestudy/caseMetaItems.tsx");
   assert.ok(tpl.indexOf('label: "Client"') < tpl.indexOf('label: "Industry"') && tpl.indexOf('label: "Industry"') < tpl.indexOf('label: "Service"'));
   assert.match(read("src/components/industries/IndustryMetaLink.tsx"), /track\("industry_link_click", \{ industry: slug, from: "case_study" \}\)/);
   const cs = read("src/components/casestudy/case-study.css");

@@ -20,13 +20,15 @@ export type IndexNowDoc = {
   status?: string | null;
   hasPage?: boolean | null;
   projectType?: string | null;
+  // A Studio Associate piece: whether its associate is published with "Show on website" on.
+  associateShown?: boolean | null;
 };
 
 export type IndexNowPlan = { paths: string[] } | { skip: string };
 
 // Which live pages a published document changes. A post: its article and /insights, unless its
-// publishedAt is still to come. A case study: its page and /work (a Studio Associate piece, nothing:
-// it has no page yet). An initiative: its programme page,
+// publishedAt is still to come. A case study: its page and /work (a Studio Associate piece only while
+// its associate is shown on the website). An initiative: its programme page,
 // only when that page renders (parallel and commons; never Foundry). Anything else: nothing.
 export function indexNowPaths(doc: IndexNowDoc | null, now: number = Date.now()): IndexNowPlan {
   if (!doc) return { skip: "not found in Sanity" };
@@ -39,7 +41,8 @@ export function indexNowPaths(doc: IndexNowDoc | null, now: number = Date.now())
       return { paths: [`/insights/${slug}`, "/insights"] };
     }
     case "caseStudy":
-      if (!isStudioWork(doc.projectType)) return { skip: "Studio Associate piece without a page" };
+      // A Studio Associate piece has a page only while its associate is shown on the website.
+      if (!isStudioWork(doc.projectType) && !doc.associateShown) return { skip: "Studio Associate piece without a page" };
       return slug ? { paths: [`/work/${slug}`, "/work"] } : { skip: "case study without a slug" };
     case "initiative": {
       const live = hasLivePage({ status: (doc.status || "hidden") as InitiativeStatus, hasPage: !!doc.hasPage });
@@ -74,7 +77,7 @@ export async function submitPaths(paths: string[], label: string, deps: Deps = {
   }
 }
 
-const documentQuery = `*[_id == $id][0]{ _type, "slug": slug.current, publishedAt, status, hasPage, projectType }`;
+const documentQuery = `*[_id == $id][0]{ _type, "slug": slug.current, publishedAt, status, hasPage, projectType, "associateShown": associate->showOnWebsite == true }`;
 
 // The webhook's part: look the document up by the id Sanity sends in the sanity-document-id header
 // (the webhook body carries only _type), then submit its pages. Creates and updates only: after a

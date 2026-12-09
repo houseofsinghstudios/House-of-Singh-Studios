@@ -579,3 +579,16 @@ html:not([data-js]) .wi-chev {
   margin: 0;
   padding: clamp(48px, 6vw, 72px) var(--page-px) 0;
 }
+
+/* ── The Studio Associates tier (/work only, after everything else): the "Other work" heading style,
+   a line in Gunmetal and "Who they are" in the standalone action link style (associates.css). ── */
+.wi-assoc-line {
+  margin: 8px 0 0;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.wi-assoc-link {
+  margin: 12px 0 24px;
+}

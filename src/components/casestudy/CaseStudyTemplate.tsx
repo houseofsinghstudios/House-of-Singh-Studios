@@ -3,7 +3,10 @@ import Image from "next/image";
 import type { ProjectDetail } from "@/data/projectDetails";
 import Button from "@/components/ui/Button";
 import OverviewMeta from "./OverviewMeta";
-import { industriesForCaseStudy } from "@/data/industries";
+import { caseMetaItems } from "./caseMetaItems";
+import AssociateCredit from "@/components/associates/AssociateCredit";
+import AssociateBand from "@/components/associates/AssociateBand";
+import { NEXT_FROM_ASSOCIATES, type ShownAssociate } from "@/lib/associates";
 import DeliverableGrid from "./DeliverableGrid";
 import ImageGallery from "./ImageGallery";
 import NextProject from "./NextProject";
@@ -22,25 +25,25 @@ export interface ServiceLink {
   label: string;
 }
 
+// An associate piece's own links into the planner: every brief started from a piece records
+// attribution.entryPlacement "associate_piece" (owner decision, Dec 2026).
+const ASSOCIATE_START = "/start?from=associate_piece";
+
 export default function CaseStudyTemplate({
   project,
   services = [],
+  associates = [],
 }: {
   project: ProjectDetail;
   services?: ServiceLink[];
+  // The Studio Associates shown on the website: the band's "Also in the network" line and the credit links.
+  associates?: ShownAssociate[];
 }) {
-  // "Industry", directly after "Client", when an industry page lists this case study (a reverse
-  // lookup in src/data/industries.ts; nothing in Sanity).
-  const industries = industriesForCaseStudy(project.slug);
-  const metaItems: { label: string; value: string; links?: { slug: string; name: string; href: string }[] }[] = [
-    { label: "Client", value: project.name },
-    ...(industries.length ? [{ label: "Industry", value: industries.map((i) => i.name).join(", "), links: industries.map((i) => ({ slug: i.slug, name: i.name, href: i.path })) }] : []),
-    { label: "Service", value: project.category },
-    { label: "Year", value: project.year },
-  ];
-  if (project.timeline) {
-    metaItems.push({ label: "Timeline", value: project.timeline });
-  }
+  // A Studio Associate piece (src/lib/associates.ts): the credit line, the Designed by row, the band and
+  // its own planner placement. Studio work is unchanged.
+  const piece = project.projectType === "associate" ? project.associate : undefined;
+  // Client, then Industry (studio work) or Designed by (a piece), Service, Year, Timeline, Credits.
+  const metaItems = caseMetaItems(project, associates);
 
   const metaLine = [
     project.category,
@@ -101,12 +104,19 @@ export default function CaseStudyTemplate({
             {project.name}
           </h1>
         </div>
-        <p
-          className="cs-hero-summary css-reveal"
-          style={{ transitionDelay: "240ms" }}
-        >
-          {project.summary}
-        </p>
+        {piece ? (
+          <div className="cs-hero-summary css-reveal" style={{ transitionDelay: "240ms" }}>
+            <p style={{ margin: 0 }}>{project.summary}</p>
+            <AssociateCredit name={piece.name} />
+          </div>
+        ) : (
+          <p
+            className="cs-hero-summary css-reveal"
+            style={{ transitionDelay: "240ms" }}
+          >
+            {project.summary}
+          </p>
+        )}
         <div
           className="cs-hero-image reveal-clip cs-hero-image-reveal"
           style={{ viewTransitionName: `project-image-${project.slug}` }}
@@ -267,10 +277,13 @@ export default function CaseStudyTemplate({
         </>
       )}
 
+      {/* ═══ THE STUDIO ASSOCIATES BAND (an associate piece only) ═══ */}
+      {piece && <AssociateBand associate={piece.slug} associates={associates} />}
+
       {/* ═══ PLAN SOMETHING SIMILAR ═══ */}
       <section style={{ padding: "clamp(40px, 5vw, 64px) var(--page-px) 0" }}>
         <p className="cs-plan-similar">
-          <IntentLink href={startHref("case_study", serviceForCaseStudy(project.workDelivered))} className="cs-plan-similar-link" data-cursor="link">
+          <IntentLink href={piece ? ASSOCIATE_START : startHref("case_study", serviceForCaseStudy(project.workDelivered))} className="cs-plan-similar-link" data-cursor="link">
             {PLACEMENTS.caseStudy}
           </IntentLink>
         </p>
@@ -282,6 +295,7 @@ export default function CaseStudyTemplate({
           <NextProject
             slug={project.nextProject.slug}
             name={project.nextProject.name}
+            label={project.nextProject.fromAssociates ? NEXT_FROM_ASSOCIATES : undefined}
           />
         </section>
       )}
@@ -303,7 +317,7 @@ export default function CaseStudyTemplate({
             <Button href={DISCOVERY_CALL_URL} variant="primary-inverted" data-cursor="link" target="_blank" rel="noopener noreferrer">
               Book a discovery call
             </Button>
-            <Button href="/start" variant="secondary-inverted" data-cursor="link">
+            <Button href={piece ? ASSOCIATE_START : "/start"} variant="secondary-inverted" data-cursor="link">
               Plan your project
             </Button>
           </div>

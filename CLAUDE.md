@@ -296,6 +296,7 @@ As built (src/app/(site)/work/page.tsx, server; the client island in src/compone
 - An aria-live polite status says what a choice did: "2 projects for food and drink brands. 6 more below."
 - The case study cards (WorkCards.tsx, DisciplineTags) stay for the Initiatives pages and /services; their tags are plain text.
 - Shared with the homepage's (01) Selected work, which uses these parts in a home mode (see Homepage).
+- The Studio Associates tier (since 9 Dec 2026), after everything else and in every state of the index, only when a shown piece exists (getAssociatePieces, toAssociateItems): an h2 "From Studio Associates" in the "Other work" style, "Designers we invite to work with us on specific projects, directed by the studio." and "Who they are" to /about#associates (standalone action link style), then the pieces as index rows (numbered on after the studio rows; "Studio Associate" on the right of the meta line), dimmed with the rest while a choice is made. They never match a business type or discipline, never add to the choice counts, the thumbnails or "Work (08)", and never reach the homepage Selected work. The window follows them too: its type slot reads "Studio Associate" and the line ends "by <name>." (associateLine).
 - After the index: a note, "About our initiatives." (a link to /initiatives), the Next link, then the dark call to action "Have a project in mind?".
 
 Page endings (as built): most pages end with a "Next" link (NextPageLink, src/components/layout/NextPageLink.tsx; each page passes its own route and one map picks the target: /services to Work, /work, /about, /initiatives and /partners to Contact, /contact to Work, /ai and /insights to Services, /careers to About, service pages (sub pages included) to Work, /industries and industry pages to Work, case studies to Contact, articles to Services, programme pages to Initiatives, anything else to Contact), then a dark call to action with the label "(Next step)", a heading and two buttons, "Book a discovery call" (DISCOVERY_CALL_URL, new tab) and a second one (usually "Plan your project"). The homepage has neither; /contact, /start, /brand-pulse and /partners have no dark call to action.
@@ -350,7 +351,8 @@ As built (Search Growth Plan, PR 4, 8 Dec 2026; the routes src/app/(site)/indust
 
 ### Case Study (/work/[slug])
 As built (src/components/casestudy/CaseStudyTemplate.tsx; data from Sanity):
-- Studio work only: a Studio Associate piece (projectType "associate") answers the 404 here until its own pages ship, and never appears as the Next project (see Studio Associates under ENTITIES AND NAMING).
+- Studio Associate pieces (since Branch 4, 9 Dec 2026; see Studio Associates under ENTITIES AND NAMING): a piece whose associate is shown on the website has this page; otherwise the 404. On a piece: the type slot reads "Studio Associate"; under the summary the credit line "Designed by <name>, Studio Associate." (AssociateCredit; 14/20 Gunmetal, the name Obsidian 500 linked to /about#associates, never an outside site; 24px tall, 44px at 1080px and below); in (01) Overview a "Designed by" row with the same link and no Industry row (caseMetaItems); after the work and before "Planning something similar?" the band (AssociateBand: a hairline above, on Silver Mist, never dark; "(Studio Associates)", the approved paragraph, "How we work with specialists" to /about#associates in the standalone action link style, sending associate_band_click { associate }, then "Also in the network: <other shown associates' specialties, lower case, in associate order>." only when there are others). "Planning something similar?" and the dark call to action's "Plan your project" go to /start?from=associate_piece (parsePlacement records attribution.entryPlacement "associate_piece"); Book a discovery call is unchanged. Next project: from a piece, "(Next project) From Studio Associates" to the next piece, and from the last to the first studio project; studio work cycles studio work only (nextProjectFor). The share image is /work/<slug>/share-image: the project name with "by <name>, Studio Associate" under it, in the share image family (any other slug redirects to the default). Structured data: a CreativeWork whose creator is a Person with the associate's name only (associateCreativeWork): never the studio, never its graph, no sameAs. In the sitemap and IndexNow while shown; never in llms.txt.
+- Credits (client and Commons case studies only, decision 4): a "Credits" row last in (01) Overview, one line per credit, "<Role>: <name>, Studio Associate", the name linked to /about#associates only when that associate is in the About block (creditRows). The project stays studio work in every count and list.
 - Hero, one grid (section.cs-hero, which the consent notice also watches; site audit Step 9): the back link "All projects" to /work, the project type label and the h1 with view transition name project-<slug> on 7 parts, the summary on 5 at the foot of the name, from the header bar plus 56px; the image full width under both, so it starts by half the screen (339 to 416px at 1440 by 900). At 1080px and below the image comes straight after the name and the summary follows it (image top about 205 to 223px at 390 by 844).
 - The hero image: full width, 16:9 (3:2 on phones), view transition name project-image-<slug>, wiping in from the left over 0.8s (the shared .reveal-clip; a fade up below 768px). Its source is the featured image, a clean source up to 2400px (Layer 6).
 - (01) Overview: the meta (client, year, sector and the like) and the service tags (links), then the overview text. Right after Client, when industry pages list the case study (industriesForCaseStudy, a reverse lookup of their caseStudies): "Industry" with each industry's name linked to its page (IndustryMetaLink; a 1px Marble Ash underline at 0.16em, Obsidian on hover; 25px tall, 44px at 1080px and below), comma separated, server rendered; a click sends industry_link_click { industry, from: "case_study" }.
@@ -366,7 +368,7 @@ As built (src/components/about/AboutClient.tsx):
 - (03) How we are different: the two column comparison ("duel").
 - (04) Network: the network cards from Sanity (NetworkGrid), then a full width image.
 - (05) Founder: two columns, the photo on 45 and the bio, the primary content, on 55 (site audit Step 9); one column below 900px.
-- (06) Collaborators, with "View careers" and "See our initiatives".
+- (06) Collaborators, with "View careers" and "See our initiatives". Under the network cards, above "Think you belong here? Send your portfolio.", the Studio Associates block (AssociatesBlock, since 9 Dec 2026), only when an associate is shown on the website with a published piece (showAssociates): the anchor #associates (scroll margin --header-bar plus 24px), the label "Studio Associates", "By invitation. Designers whose work we would put our name next to, called in when a brief needs their specialty.", then rows in the site's row language: the number, the name as an h3 (25/32, 500), the specialty (11px label), the one line in Gunmetal and "See their work" on the right, to their newest piece; the whole row is the link (its ::after, as on /initiatives), sending associate_row_click { associate }. Hover (a mouse above 1080px): the .row-bleed Cloudy White ground (small text to Gunmetal), the name from -0.025em to -0.01em over 0.5s, and a decorative 300 by 220 preview of the piece placed by placePreview so it never covers the row's words; images load only after the pointer first enters the block, never priority. Phones: no preview, rows at least 72px. Without JavaScript: plain rows and links. Reduced motion: the ground at once, no preview movement. The (04) Network and (06) Collaborators copy and the network cards are unchanged.
 - The Next link, then the dark call to action "Plan your project.".
 
 ### Contact (/contact)
@@ -420,6 +422,7 @@ As built (src/components/partners/PartnersPage.tsx, server rendered; only the co
 ### Careers, Privacy, Terms
 - /careers: open roles from Sanity (each role opens from its title, a button in the h2; closed roles are inert), the apply form, and an empty state ("We are always looking for sharp thinkers.") in Accessible Ash when there are no roles.
 - The apply form's optional consent (since 9 Dec 2026; guard tests/careers-keep-on-file.test.ts): after the message field, before submit, an unticked checkbox, "If you are not hiring for my role, you may keep my portfolio on file for future project work." (KEEP_ON_FILE_LABEL, src/lib/careers.ts), the site's square tick (.pp-tick) with a real label wrapping the input (id careers-keep-on-file, name keepOnFile), Gunmetal on the Cloudy White panel, keyboard focus as the other ticks, the whole label a 44px tap area at 1080px and below (.careers-tick, careers.css). Sent to /api/careers as keepOnFile: readKeepOnFile takes true (or "on" from a plain form post) and makes anything else, or nothing, false, never a 400; the route forwards it to n8n with the other fields. When it was true, the success state adds "We have kept your portfolio on file for future project work, as you asked." (KEEP_ON_FILE_CONFIRMATION); otherwise the success state is unchanged. Without JavaScript the form still posts to the route, which answers "Your application was not sent." and reads nothing (owner decision, 9 Dec 2026: no change); the checkbox keeps name="keepOnFile" so "on" maps to true if sending without JavaScript is ever built. The Careers Applications workflow and the Applicants table are untouched: keepOnFile is not stored in Airtable until it is mapped there, after merge (docs/integrations/n8n.md).
+- The Apply intro gains, after "We review every application.", "Not every strong portfolio becomes a hire. Some designers we invite to work with us on specific projects, as Studio Associates." with "Studio Associates" linked to /about#associates (AssociatesLine, since 9 Dec 2026), only when the About block renders (the same showAssociates). The keep on file consent never names the programme (guarded).
 - /privacy and /terms: legal wording, approved by the owner. Change only with approval. Section 6 (Data retention) gained, after the contact form sentence, "Job applications are kept while we consider them. If you ask us to keep your portfolio on file for future project work, we keep your application for up to two years from when you send it, and you can ask us to remove it at any time." (owner approved, 9 Dec 2026), and "Last updated" reads December 9, 2026.
 
 ### Insights (/insights)
@@ -514,7 +517,8 @@ Live domain: https://studios.houseofsingh.com (canonical everywhere). Hosting: V
 | /services/[slug]/[sub] | ISR 60 s; only the sub pages written in src/data/service-subpages.ts (/services/brand-identity/logo-design and /packaging-design since PR 2; /services/brand-identity/menu-design, /brand-guidelines and /services/visual-media/product-photography since PR 3, Dec 2026), every other address the 404; in the sitemap and llms.txt only when they exist |
 | /industries | ISR 60 s; the hub, only while an industry page exists (src/data/industries.ts), otherwise the 404 |
 | /industries/[slug] | ISR 60 s; only the industries written in src/data/industries.ts (/industries/coffee-tea since PR 4, Dec 2026; /industries/restaurants-cafes, /jewellery and /beauty-cosmetics since 9 Dec 2026), every other address the 404; in the sitemap and llms.txt only when they exist |
-| /work, /work/[slug] | ISR 60 s; case studies from Sanity, studio work only (Studio Associate pieces answer the 404 until their pages ship) |
+| /work, /work/[slug] | ISR 60 s; case studies from Sanity: studio work, and Studio Associate pieces whose associate is shown on the website (any other piece the 404) |
+| /work/[slug]/share-image | Rendered on request; a shown Studio Associate piece's share image, otherwise a redirect to /share-image.png |
 | /insights, /insights/[slug] | ISR 60 s; every published article generated ahead |
 | /insights/page/[page] (2 onwards) | ISR 60 s; the archive pages behind "Load more" (a real link), indexed with their own title and canonical, not in the sitemap; 404 past the last page. /insights/page and /insights/page/1 redirect (301) to /insights |
 | /about, /careers, /initiatives, /initiatives/[slug] (parallel, commons) | ISR 60 s |
@@ -589,9 +593,15 @@ src/lib/site-graph.ts) and described in plain sentences in llms.txt ("Who is who
   project counts.
 - One rule in code: isStudioWork (and STUDIO_WORK_GROQ, the same rule inside a query) in src/lib/initiatives/types.ts.
   Guard: tests/associates-model.test.ts.
-- Dark until their pages ship: an associate piece is a case study with the project type "associate", and today it
-  answers the 404 at /work/<slug> (through redirectOrNotFound, never built ahead) and is in no list, query, order,
-  sitemap, IndexNow submission or llms.txt. The next branch builds their pages and decides how credits show.
+- Shown, since Branch 4 (owner approved on the canvas and in the Website Blueprint, 9 Dec 2026): a piece has a page
+  only while its associate is published with "Show on website" on (SHOWN_ASSOCIATE_PIECE_GROQ; CASE_PAGE_GROQ is
+  studio work or a shown piece, read only by the case study page, its build list, the sitemap and IndexNow). A piece
+  whose associate is missing or hidden still answers the 404. Every surface renders only when its content exists:
+  with no associate in Sanity nothing on the site changes. Surfaces: the piece page and its band (Case Study), the
+  credits row, the /work tier (Work Page), the About block (About) and the careers sentence (Careers); copy and
+  rules in src/lib/associates.ts, data in src/lib/sanity/associates.ts. Never in llms.txt, the homepage, What we do,
+  service, sub page, industry or Insights related work, STUDIO_PROOF_LINE or any count. No photos, emails,
+  websites, social links or rates anywhere.
 
 ## PRICING
 
@@ -623,7 +633,7 @@ These look unusual or redundant but are deliberate. Any change touching them nee
 - The Sanity services mirror (sanity/schemas/service.ts and scripts/import-services; the code is the source of truth).
 - The Sanity resilience helper (src/lib/sanity/resilience.ts).
 - Privacy and terms wording (the latest owner approved change: the job applications line in Section 6, 9 Dec 2026).
-- The studio proof rule (isStudioWork and STUDIO_WORK_GROQ, src/lib/initiatives/types.ts): Studio Associate pieces never count as the studio's work, in any list, query, count or structured data (9 Dec 2026).
+- The studio proof rule (isStudioWork and STUDIO_WORK_GROQ, src/lib/initiatives/types.ts): Studio Associate pieces never count as the studio's work, in any list, query, count or structured data (9 Dec 2026). Their own surfaces (Branch 4) show them as the associate's work only, through SHOWN_ASSOCIATE_PIECE_GROQ and CASE_PAGE_GROQ.
 - Accessible Ash for small text on light backgrounds, decided 30 Oct 2026 (--text-label, #716F6C), Gunmetal on Cloudy White panels (.surface-cloudy); Marble Ash for non text and for text on dark backgrounds.
 
 ---
@@ -710,9 +720,10 @@ Airtable." On a case study (sanity/schemas/caseStudyAssociate.ts, after Project 
 (associate), a reference shown and required only when the type is Studio Associate; "Credits" (credits), an optional
 list of a role and an associate (both required), hidden on associate pieces, for client or Commons projects an
 associate worked on. The rules are pure functions in src/lib/initiatives/types.ts (associateFieldHidden,
-associateFieldMessage, creditsFieldHidden). Nothing on the site reads the associate type, the reference or credits
-yet: associate pieces stay dark (the 404, in no list) until their pages ship, and that branch decides how credits
-show. The portfolio import takes "projectType": "associate" with "associate": "<slug>" (required for that type,
+associateFieldMessage, creditsFieldHidden). Since Branch 4 (9 Dec 2026) the site reads them: getShownAssociates and getAssociatePieces
+(src/lib/sanity/associates.ts; associates with showOnWebsite == true, published, with at least one published piece,
+in their order), the case study's associate and credits (src/lib/sanity/projects.ts); see Studio Associates under
+ENTITIES AND NAMING. The portfolio import takes "projectType": "associate" with "associate": "<slug>" (required for that type,
 refused on any other), looks the slug up among published associates on --commit and stops the project, naming the
 file, when there is none (checkProjectType, findAssociate). Never create associate documents or associate pieces
 from code or tests: fixtures only.
