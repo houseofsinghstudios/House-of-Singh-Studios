@@ -95,8 +95,8 @@ export const INTRO = {
   youGet: "You will get",
   youGetItems: ["Your brand profile", "Five vital signs, each Good, Needs attention or At risk", "One clear next step"],
   button: "Start the check",
-  // Used on the AI Lab page and on every link into the check from elsewhere.
-  buttonElsewhere: "Take the 60 Second Brand Pulse",
+  // The start button on the Approach page.
+  buttonElsewhere: "Take the Brand Pulse",
   instant: "Instant results. No sign up. No personal details needed.",
   trust: "Built by a Creative Director who judges the RGD design awards and led the creative team for TEDxToronto.",
 };

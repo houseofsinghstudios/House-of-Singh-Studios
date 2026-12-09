@@ -68,14 +68,13 @@ html[data-header-hidden] {
   --text-label: var(--text-secondary);
 }
 /* The same while a hover ground shows: the next project row and the About process steps (.row-bleed),
-   the service deliverables and accordion rows, the About network cards and the AI Lab comparison rows.
+   the service deliverables and accordion rows, and the About network cards.
    Accessible Ash would fall under 4.5:1 there, Gunmetal stays over it. */
 @media (hover: hover) {
   .row-bleed:hover,
   .svc-del-row:hover,
   .svc-acc-row:hover,
-  .about-team-card:hover,
-  .ai-compare-data:hover {
+  .about-team-card:hover {
     --text-label: var(--text-secondary);
   }
 }

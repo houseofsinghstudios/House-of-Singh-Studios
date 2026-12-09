@@ -1,5 +1,5 @@
 "use client";
-// At a glance on /partners: the AI Lab statistics pattern. Client component: when the row comes into
+// At a glance on /partners: the Approach page statistics pattern. Client component: when the row comes into
 // view the figures count up from 0 and the thin lines fill, once. The server HTML carries the final
 // figures and full lines, so search engines, screen readers, visitors without JavaScript and
 // visitors who prefer reduced motion always get the real values. The final value reserves each

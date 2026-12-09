@@ -1,6 +1,6 @@
 /* ── Partners page ──
    Layout glue only. Type sizes, colours, rules and motion come from existing site styles: the
-   Services hero, the AI Lab statistics row, the Initiatives sections, numbered rows, accordion and
+   Services hero, the Approach statistics row, the Initiatives sections, numbered rows, accordion and
    band. Sizes reused here: the accordion title clamp(18px, 2vw, 22px), the section heading
    clamp(28px, 3.5vw, 40px), body 15px and 14px. Rules are 1px Marble. */
 
@@ -34,7 +34,7 @@
   }
 }
 
-/* At a glance: the AI Lab statistics row, four columns, a two by two grid on phones, each line
+/* At a glance: the Approach statistics row, four columns, a two by two grid on phones, each line
    filling the column. */
 .pt-glance-section {
   padding: 0 var(--page-px);

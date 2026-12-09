@@ -1,5 +1,5 @@
 // Shared count up for statistics: numbers count from 0 to their value when a section scrolls into
-// view, once. Used by the AI Lab statistics row and the Partners page figures.
+// view, once. Used by the Approach page statistics row and the Partners page figures.
 //
 // Markup inside the observed element:
 //   data-count-up="91"  the number's text. The server renders the final value; this hook rewrites it.

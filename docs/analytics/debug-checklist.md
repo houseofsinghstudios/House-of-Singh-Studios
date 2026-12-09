@@ -57,6 +57,8 @@ For each row: do the action once, then find the event in DebugView, open it, and
 | 34 | /about, a row in the Studio Associates block | `associate_row_click` | `associate` the associate's slug |
 | 35 | /work, the view switch: "Index", then "Grid" | `work_view_switch` | `view` index, then grid |
 | 36 | /work, a project in the Grid, then (after Back) one in the Index (?view=index) | `work_project_click` | `project` the slug, `view` grid, then index; nothing from the homepage rows |
+| 37 | /approach, "Stack them" under the six AI outputs, twice (only while APPROACH_DEMO_LIVE is on) | `approach_stack_toggle` | `state` stacked, then grid |
+| 38 | /approach, "Plan your project" in the closing call to action | `planner_view` | `entry_placement` approach (the brief records attribution.entryPlacement approach) |
 
 ## Network panel: what each collect request contains
 

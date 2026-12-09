@@ -1,0 +1,434 @@
+/* The Approach page (/approach). Imported by ApproachPage only. The statistics row keeps its shared
+   ai-proof-* styles in globals.css (/partners uses them too); the rows reuse .about-process-step and
+   .row-bleed (globals.css); the testimonial and section headings use service-detail.css. */
+
+.ap-section {
+  padding: clamp(64px, 8vw, 120px) var(--page-px);
+}
+.ap-label {
+  margin: 0 0 24px;
+}
+
+/* ── Hero: the site's text hero, as /services ── */
+.ap-hero {
+  padding: var(--hero-pt) var(--page-px) clamp(64px, 8vw, 100px);
+}
+.ap-hero > .editorial-label {
+  margin: 0 0 16px;
+}
+.ap-hero-heading {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(28px, 4vw, 48px);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--text-primary);
+  margin: 0 0 20px;
+  max-width: 860px;
+  text-wrap: balance;
+}
+.ap-hero-intro {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 560px;
+}
+
+/* ── The shift: dark, heading left and body right, 55/45 ── */
+.ap-shift {
+  background: var(--text-primary);
+  padding: clamp(64px, 10vw, 120px) var(--page-px);
+}
+.ap-shift-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin: 0 0 32px;
+}
+.ap-shift-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  gap: clamp(32px, 4vw, 64px);
+  align-items: start;
+}
+.ap-shift-heading {
+  font-family: var(--sans);
+  font-size: clamp(24px, 3.5vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--bg);
+  margin: 0;
+  text-wrap: balance;
+}
+.ap-shift-body p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+  max-width: 520px;
+}
+.ap-shift-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── A pattern we see: the Initiatives editorial split (numbered-section.css) ── */
+.ap-pattern {
+  padding: clamp(64px, 8vw, 120px) var(--page-px);
+}
+.ap-prose p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin: 0 0 20px;
+  max-width: 680px;
+}
+.ap-prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── What a studio does: About's process rows ── */
+.ap-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ap-row-num {
+  display: block;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text-label);
+  margin-bottom: 8px;
+}
+.ap-row-name {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0;
+  transition: letter-spacing 0.5s ease;
+}
+@media (hover: hover) {
+  .ap-rows .about-process-step:hover .ap-row-name {
+    letter-spacing: 0.01em;
+  }
+}
+.ap-row-text {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 640px;
+}
+
+/* ── Where technology fits: 55/45 ── */
+.ap-tech-heading {
+  margin-bottom: 16px;
+}
+.ap-tech-line {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0 0 48px;
+  max-width: 560px;
+}
+.ap-tech-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  gap: clamp(32px, 4vw, 64px);
+  align-items: start;
+}
+.ap-tech-col-heading {
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+}
+.ap-tech-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ap-tech-list li {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+.ap-tech-name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.ap-commitments {
+  margin: 48px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--text-muted);
+  line-height: 1.8;
+}
+.ap-small {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 24px 0 0;
+  max-width: 640px;
+}
+
+/* An inline link in a sentence: underlined at rest, Obsidian; vertical padding only, which never moves
+   a line: 24px tall at every width, 44px at 1080px and below. */
+.ap-inline-link {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  padding: 2px 0;
+  transition: text-decoration-color 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) {
+  .ap-inline-link:hover {
+    text-decoration-color: transparent;
+  }
+}
+.ap-inline-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+/* ── The sameness demo (behind APPROACH_DEMO_LIVE) ── */
+.ap-demo-heading {
+  margin-bottom: 16px;
+}
+.ap-demo-line {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0 0 48px;
+}
+.ap-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 48px;
+  align-items: start;
+}
+.ap-demo-left {
+  grid-column: 1 / 8;
+}
+.ap-demo-right {
+  grid-column: 9 / -1;
+}
+.ap-tiles {
+  --gap: 16px;
+  --row-gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--row-gap);
+}
+/* Stacked: every tile moves to the centre of the grid, by its own size (translate percentages are the
+   tile's own width and height), grows a little, and fades to about 20 percent. */
+.ap-tile {
+  position: relative;
+  transition: translate 0.8s cubic-bezier(0.23, 1, 0.32, 1), scale 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ap-tile-frame {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--bg-shift);
+  overflow: hidden;
+  transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ap-tile-img {
+  object-fit: cover;
+}
+.ap-tile-caption {
+  margin: 8px 0 0;
+  transition: opacity 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ap-tiles[data-stacked] .ap-tile {
+  translate: calc((1 - var(--c)) * (100% + var(--gap))) calc((0.5 - var(--r)) * (100% + var(--row-gap)));
+  scale: 1.5;
+}
+.ap-tiles[data-stacked] .ap-tile-frame {
+  opacity: 0.2;
+  background: transparent;
+}
+.ap-tiles[data-stacked] .ap-tile-caption {
+  opacity: 0;
+}
+.ap-stack-btn {
+  margin-top: 24px;
+  padding: 3px 0;
+  background: none;
+  border: 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.ap-stack-btn[aria-pressed="true"] {
+  text-decoration-thickness: 2px;
+}
+.ap-stack-btn:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+.ap-demo-kave {
+  font-family: var(--sans);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+}
+.ap-demo-kave-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0 0 24px;
+}
+.ap-demo-kave-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--bg-shift);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.ap-demo-kave-img {
+  object-fit: cover;
+}
+.ap-demo-note {
+  margin-top: 48px;
+}
+
+/* The standalone action link (the second shared link style): underlined at rest, the underline wiping
+   out to the right on hover. 24px tall, 44px at 1080px and below. */
+.ap-link {
+  display: inline-block;
+  padding: 2px 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.ap-link-text {
+  background-image: linear-gradient(var(--text-primary), var(--text-primary));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) {
+  .ap-link:hover .ap-link-text {
+    background-position: 100% 100%;
+    background-size: 0 1px;
+  }
+}
+.ap-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+/* ── Try it, above Brand Pulse ── */
+.ap-try-line {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0 0 clamp(40px, 5vw, 64px);
+  max-width: 560px;
+}
+
+/* ── The Studio Guide teaser (behind STUDIO_GUIDE_LIVE) ── */
+.ap-guide-title {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+}
+.ap-guide-text {
+  font-size: 14px;
+  color: var(--text-label);
+  margin: 0;
+  max-width: 480px;
+}
+
+/* ── The closing call to action: dark ── */
+.ap-cta {
+  background: var(--text-primary);
+  color: var(--bg);
+  padding: clamp(80px, 10vw, 120px) var(--page-px);
+}
+.ap-cta-heading {
+  font-size: clamp(28px, 3.5vw, 40px);
+  letter-spacing: -0.025em;
+  white-space: normal;
+}
+
+/* ── 1080px and below ── */
+@media (max-width: 1080px) {
+  .ap-demo-left,
+  .ap-demo-right {
+    grid-column: 1 / -1;
+  }
+  .ap-inline-link {
+    padding: 12px 0;
+  }
+  .ap-link {
+    display: block;
+    padding: 11px 0;
+    margin: -11px 0;
+  }
+  .ap-stack-btn {
+    padding: 13px 0;
+    margin-top: 11px;
+  }
+}
+@media (max-width: 767px) {
+  .ap-shift-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .ap-tech-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .ap-tiles {
+    --gap: 8px;
+    --row-gap: 16px;
+  }
+}
+@media (max-width: 899px) {
+  .ap-row-num {
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-tile,
+  .ap-tile-frame,
+  .ap-tile-caption,
+  .ap-row-name,
+  .ap-link-text,
+  .ap-inline-link {
+    transition: none;
+  }
+}

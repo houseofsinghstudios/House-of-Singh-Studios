@@ -3,7 +3,7 @@
 export const SITE_LINKS = [
   { label: "Services", href: "/services" },
   { label: "Work", href: "/work" },
-  { label: "AI Lab", href: "/ai" },
+  { label: "Approach", href: "/approach" },
   { label: "About", href: "/about" },
   { label: "Insights", href: "/insights" },
 ] as const;

@@ -1,6 +1,6 @@
 "use client";
-// The AI Lab statistics row. Client component: when the row is 40% on screen the numbers count
-// up and the bars fill, once. The server HTML carries the final figures and full bars, so search
+// The statistics row on the Approach page ("What buyers think"). Client component: when the row is
+// 40% on screen the numbers count up and the bars fill, once. The server HTML carries the final figures and full bars, so search
 // engines, screen readers and visitors without JavaScript always get the real numbers.
 
 import { useRef } from "react";

@@ -25,6 +25,9 @@ export const ENTRY_PLACEMENTS = [
   // A Studio Associate piece: "Planning something similar?" and the dark call to action's "Plan your
   // project" (since Dec 2026).
   "associate_piece",
+  // The Approach page's dark call to action (since Dec 2026). The AI Lab page it replaced had no
+  // placement of its own.
+  "approach",
 ] as const;
 // A service sub page's "Plan your project" carries sub_<sub slug> (src/data/service-subpage-index.ts),
 // an industry page's industry_<slug> (src/data/industry-index.ts).

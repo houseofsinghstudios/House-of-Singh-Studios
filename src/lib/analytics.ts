@@ -27,7 +27,7 @@ const GROUPS: [RegExp, string][] = [
   [/^\/work(\/|$)/, "work"],
   [/^\/insights(\/|$)/, "insights"],
   [/^\/careers(\/|$)/, "careers"],
-  [/^\/(start|brand-pulse|ai)(\/|$)/, "tools"],
+  [/^\/(start|brand-pulse|approach|ai)(\/|$)/, "tools"],
   [/^\/initiatives(\/|$)/, "initiatives"],
   [/^\/partners(\/|$)/, "partners"],
   [/^\/about(\/|$)/, "about"],
