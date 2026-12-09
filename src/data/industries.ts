@@ -47,7 +47,7 @@ export type Industries = Record<string, Industry>;
 export const HUB = {
   title: "Industries | House of Singh Studios",
   description:
-    "Branding, packaging and websites for the industries we know from real client work, starting with coffee and tea brands.",
+    "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, jewellery, and beauty and cosmetics.",
   h1: "Industries we know from the inside",
   intro:
     "We write an industry page only where we have done real client work in it. Each one shows that work, what we have learned about how customers choose in that market, and the questions owners ask us most.",
@@ -139,6 +139,232 @@ export const INDUSTRIES: Industries = {
     ],
     plannerService: "packaging",
     placement: "industry_coffee-tea",
+  },
+  "restaurants-cafes": {
+    name: "Restaurants and cafés",
+    title: "Restaurant and Café Branding | House of Singh Studios",
+    description:
+      "Branding for restaurants, cafés and bakeries: identity, menus and storefront graphics, built as one system. Work for Bruno Bakehouse and The Floreans.",
+    h1: "Branding for restaurants, cafés and bakeries",
+    opening:
+      "House of Singh Studios builds brands for restaurants, cafés and bakeries in Toronto and across the GTA: the identity, the menu, the storefront and the signs, designed as one system. Recent work includes the complete brand for Bruno Bakehouse, an artisan bakery in Oakville, from its positioning to its window graphics, and the identity and menu for The Floreans, an Italian café and kitchen.",
+    sections: [
+      {
+        heading: "The storefront is the first menu",
+        body: "People decide whether to walk in before they read a word of the menu. The sign, the window and the view inside do that work. For Bruno Bakehouse, we enlarged parts of the illustrated emblem, the sun, the wheat and the oven, across the glass, and placed them to frame the view into the bakery instead of covering it, so the bread and the people inside stay part of the sign.",
+      },
+      {
+        heading: "One identity, from the street to the table",
+        body: "A restaurant brand is seen at every size: a sign across the street, a menu in the hand, a sticker on a box. The Floreans identity has two forms for that reason: a plaque shaped wordmark for the sign and the menu, and an F monogram for the smallest details. Bruno's emblem works the same way, with each of its parts drawn to stand on its own.",
+      },
+      {
+        heading: "A menu people can read in seconds",
+        body: "Most guests scan a menu quickly. Clear groups, a fixed order and enough space let them find what they want, and the brand carries through in the type and the details rather than decoration. The Bruno menu sorts bread, pastries, viennoiserie, coffee and seasonal items into one clear order, with illustrations from the same landscape as the logo. See [menu design](/services/brand-identity/menu-design).",
+      },
+      {
+        heading: "A clear idea before the logo",
+        body: "Bruno Bakehouse began with positioning: a bakery between the traditional artisan baker and the modern café, built around one line, Good Bread. Brighter Days. Every later decision, from the colours to the window, came from that idea, which is why the bakery reads as one place rather than a set of separate designs.",
+      },
+      {
+        heading: "What we design for restaurants, cafés and bakeries",
+        list: [
+          "Brand strategy and positioning",
+          "Logo, wordmark and monogram",
+          "Colour, typography and illustration systems",
+          "Menus and menu boards",
+          "Storefront, window and signage graphics",
+          "Large format and in store artwork",
+          "Takeaway packaging, cups and bags",
+        ],
+        after: "Every piece follows the same rules, so the sign, the menu and the takeaway bag read as one place.",
+      },
+    ],
+    caseStudies: ["bruno-bakehouse", "the-floreans"],
+    services: [
+      "/services/brand-identity/menu-design",
+      "/services/brand-identity/logo-design",
+      "/services/brand-identity",
+      "/services/creative-strategy",
+    ],
+    insights: [
+      "what-a-brand-identity-system-actually-includes-and-why-a-logo-is-not-enough",
+      "how-much-does-a-logo-cost-in-canada",
+      "how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown",
+    ],
+    businessType: "food-and-drink",
+    linkPhrase: "restaurants, cafés and bakeries",
+    linkedFrom: [
+      "how-much-does-a-logo-cost-in-canada",
+      "logo-vs-brand-kit-vs-brand-identity",
+      "what-a-brand-identity-system-actually-includes-and-why-a-logo-is-not-enough",
+    ],
+    faqs: [
+      {
+        question: "What does restaurant branding include?",
+        answer:
+          "The positioning and name if they are not settled, then the logo, colours and type, and every place a guest meets them: the sign, the window, the menu, the menu board and the takeaway packaging. Designing them together is what makes a small place feel established from the first visit.",
+      },
+      {
+        question: "How much does restaurant branding cost?",
+        answer:
+          "In Toronto, as across Canada, most businesses pay $8,000 to $35,000 for a complete brand identity from an established studio, before HST. Freelancers typically charge $1,500 to $8,000, and larger agencies start around $25,000. Menus, signs and window graphics are often quoted on top of the identity. See [what brand identity design costs in Canada](/insights/how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown).",
+      },
+      {
+        question: "Do you design signage and window graphics?",
+        answer:
+          "Yes. We design the artwork and prepare production files for your sign maker or printer, as we did for the Bruno Bakehouse windows and menu boards.",
+      },
+      {
+        question: "Do you work with restaurants and cafés outside Toronto?",
+        answer:
+          "Yes. Bruno Bakehouse is in Oakville, and we work with restaurants, cafés and bakeries across the GTA and Canada, with one senior contact throughout.",
+      },
+    ],
+    plannerService: "identity",
+    placement: "industry_restaurants-cafes",
+  },
+  jewellery: {
+    name: "Jewellery",
+    title: "Jewellery Branding and Packaging | House of Singh Studios",
+    description:
+      "Branding and packaging for jewellery brands: symbol, identity, boxes, pouches and gift wrap, designed as one system. Work for Trilokchand Jewellers.",
+    h1: "Branding and packaging for jewellery brands",
+    opening:
+      "House of Singh Studios builds brands for jewellers and fine jewellery houses: the symbol and wordmark, the colour and type, and the boxes, pouches and gift wrap that carry each piece home, designed as one system. Recent work includes the complete identity and packaging for Trilokchand Jewellers, a contemporary Indian fine jewellery brand.",
+    sections: [
+      {
+        heading: "Heritage through meaning, not ornament",
+        body: "Many jewellers signal heritage with gold, red and dense pattern, which makes them look like every other store. Trilokchand Jewellers took a different route: its character comes from the name and what it means. The symbol joins three references from the name into one fluid mark, so the brand feels rooted without a single traditional motif.",
+      },
+      {
+        heading: "The box is part of the piece",
+        body: "A customer opens the box before they wear the piece, and often gives it as a gift. For Trilokchand, the identity turns tactile on the packaging: deep plum boxes with warm ivory interiors, velvet pouches with gold cord, a rope handled shopping bag, a card, a hanging tag and a ribbon that repeats the symbol. Gold is used as a precise accent rather than covering every surface, which is what keeps it feeling premium.",
+      },
+      {
+        heading: "A mark that holds at the smallest size",
+        body: "Jewellery brands live on small surfaces: a tag, a box lid, a pouch. A symbol has to hold its shape at a few millimetres and still carry the meaning of the name. The Trilokchand symbol is one continuous form with a single dot, so it reads in gold foil on a business card and as a quiet signature on a ribbon.",
+      },
+      {
+        heading: "What we design for jewellery brands",
+        list: [
+          "Symbol, wordmark and monogram",
+          "Colour and typography systems",
+          "Jewellery boxes, pouches and inserts",
+          "Shopping bags, gift wrap, ribbons and tags",
+          "Business cards and care cards",
+          "Product photography for the online store",
+        ],
+        after: "Every piece follows the same rules, so the box, the bag and the product photograph read as one house.",
+      },
+    ],
+    caseStudies: ["trilokchand-jewellers"],
+    services: [
+      "/services/brand-identity/logo-design",
+      "/services/brand-identity/packaging-design",
+      "/services/brand-identity",
+      "/services/visual-media/product-photography",
+    ],
+    insights: ["how-much-does-a-logo-cost-in-canada", "packaging-design-cost-canada", "brand-colour-meanings"],
+    businessType: "fashion-and-jewellery",
+    linkPhrase: "jewellery brands",
+    linkedFrom: ["packaging-design-cost-canada", "packaging-design-trends-2027", "brand-colour-meanings"],
+    faqs: [
+      {
+        question: "How do you make a jewellery brand feel premium?",
+        answer:
+          "Restraint. A narrow palette, one accent used precisely, generous space and a mark that does the work patterns usually do. Premium comes from consistency across the box, the bag and the tag more than from any single finish.",
+      },
+      {
+        question: "Can you design packaging for our whole range?",
+        answer:
+          "Yes. A packaging system sets the colours, the materials and where the mark sits, then sizes it for rings, earrings, necklaces and gift sets, so every box belongs to the same house.",
+      },
+      {
+        question: "How much does jewellery branding cost?",
+        answer:
+          "A complete brand identity from an established studio in Canada typically costs $8,000 to $35,000 before HST, and packaging is often quoted on top, by the number of pieces in the range. See [what brand identity design costs in Canada](/insights/how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown) and [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+      },
+      {
+        question: "Do you work with jewellers outside Toronto?",
+        answer:
+          "Yes. We work with jewellery brands across Canada and the United States, on calls and shared files, with one senior contact throughout.",
+      },
+    ],
+    plannerService: "identity",
+    placement: "industry_jewellery",
+  },
+  "beauty-cosmetics": {
+    name: "Beauty and cosmetics",
+    title: "Beauty and Cosmetic Branding | House of Singh Studios",
+    description:
+      "Branding and packaging for beauty, skincare and fragrance brands: identity, cartons, bottles and campaign imagery as one system. Work for THREE.",
+    h1: "Branding and packaging for beauty, skincare and fragrance brands",
+    opening:
+      "House of Singh Studios builds brands for beauty, skincare and fragrance companies: the idea, the identity, the cartons and bottles, and the campaign imagery, designed as one system. Recent work includes the complete brand for THREE, a fragrance house, from the idea behind its name to the bottle and the campaign.",
+    sections: [
+      {
+        heading: "One idea carries the whole range",
+        body: "THREE began with one observation: a fragrance is never experienced all at once, it unfolds in three movements, top, heart and base. That idea named the brand, put three vertical gold elements inside the wordmark and divided every carton into three fields. When one idea drives every decision, a beauty brand reads as one house rather than a collection of separate products.",
+      },
+      {
+        heading: "Different products, the same packaging",
+        body: "Beauty ranges grow by scent, shade or formula. The structure stays fixed and only colour and texture change, so THREE's Luminous, Ember and Mineral read as three distinct fragrances and clearly as one house. A skincare line works the same way: one layout for every product, with one element that tells a cleanser from a serum at a glance.",
+      },
+      {
+        heading: "Premium without ornament",
+        body: "Premium in beauty rarely comes from decoration. THREE uses black, warm ivory and a muted metallic gold, abstract textures instead of literal flowers, and one heavy glass bottle across the collection. Restraint is what lets the product and the campaign imagery carry the brand.",
+      },
+      {
+        heading: "Labels carry the rules",
+        body: "Cosmetics sold in Canada carry required details such as the ingredient list and net quantity, and most of that information in both English and French. We plan that space into the layout from the start, so a new product never means squeezing text onto a finished design. Read [what Bill 96 means for your packaging](/insights/bill-96-packaging-signage-design-guide).",
+      },
+      {
+        heading: "What we design for beauty, skincare and fragrance brands",
+        list: [
+          "Brand concept and positioning",
+          "Logo, wordmark and colour system",
+          "Packaging systems for cartons, jars, tubes and bottles",
+          "Bottle and container design direction",
+          "Campaign and product imagery",
+          "Brand guidelines",
+        ],
+        after: "Every piece follows the same rules, so the carton, the bottle and the campaign read as one brand.",
+      },
+    ],
+    caseStudies: ["three"],
+    services: [
+      "/services/brand-identity/packaging-design",
+      "/services/brand-identity",
+      "/services/brand-identity/brand-guidelines",
+      "/services/visual-media/product-photography",
+    ],
+    insights: ["packaging-design-cost-canada", "bill-96-packaging-signage-design-guide", "green-claims-packaging-canada-2026"],
+    businessType: "beauty-and-fragrance",
+    linkPhrase: "beauty, skincare and fragrance brands",
+    linkedFrom: ["green-claims-packaging-canada-2026", "bill-96-packaging-signage-design-guide", "packaging-design-trends-2027"],
+    faqs: [
+      {
+        question: "What makes skincare and cosmetic packaging work?",
+        answer:
+          "A layout the customer learns once. Keep the name, the type and the order of information fixed across the range, and let one element, usually colour or texture, tell products apart, with room planned for the required details.",
+      },
+      {
+        question: "Can you design a beauty range that will keep growing?",
+        answer: "Yes, that is the point of a system. For THREE, a new fragrance needs a new palette and texture, not a new identity.",
+      },
+      {
+        question: "How much does cosmetic or skincare branding cost?",
+        answer:
+          "A complete brand identity from an established studio in Canada typically costs $8,000 to $35,000 before HST. Packaging design typically costs $300 to $2,500 per product with a freelancer, $2,500 to $15,000 with a boutique studio and $15,000 or more with an agency. See [what brand identity design costs in Canada](/insights/how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown) and [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+      },
+      {
+        question: "Do you work with beauty brands outside Toronto?",
+        answer:
+          "Yes. We work with beauty, skincare and fragrance brands across Canada and the United States, on calls and shared files, with one senior contact throughout.",
+      },
+    ],
+    plannerService: "packaging",
+    placement: "industry_beauty-cosmetics",
   },
 };
 

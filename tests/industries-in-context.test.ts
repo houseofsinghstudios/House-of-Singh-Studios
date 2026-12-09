@@ -42,7 +42,7 @@ test("thresholds: the section and the footer link from three live pages, hub gro
   assert.equal(INDUSTRY_SECTION_MIN, 3);
   assert.equal(INDUSTRY_GROUP_MIN, 2);
   assert.deepEqual([1, 2, 3, 4].map((n) => showIndustrySection(n)), [false, false, true, true]);
-  assert.equal(showIndustrySection(), false, "one page is live today");
+  assert.equal(showIndustrySection(), true, "four pages are live (9 Dec 2026): the section and the footer link show");
   assert.match(read("src/components/industries/IndustriesSection.tsx"), /if \(!showIndustrySection\(rows\.length\)\) return null;/);
   assert.match(read("src/components/layout/Footer.tsx"), /\{ label: "Services", href: "\/services" \},\s*\.\.\.\(showIndustrySection\(\) \? \[\{ label: "Industries", href: "\/industries" \}\] : \[\]\),\s*\{ label: "Work"/);
   // The footer runs in the browser: it reads the slugs only index, never the copy.
@@ -50,7 +50,12 @@ test("thresholds: the section and the footer link from three live pages, hub gro
 });
 
 test("hub groups: flat with one or two types of one page each, by business type once one type holds two", () => {
-  assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN).map((g) => g.label), [null], "live: one page, flat");
+  // Live (9 Dec 2026): Food and drink holds two pages, so the hub groups, in BUSINESS_TYPES order.
+  assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN).map((g) => [g.label, g.items.map((i) => i.slug)]), [
+    ["Food and drink", ["coffee-tea", "restaurants-cafes"]],
+    ["Beauty and fragrance", ["beauty-cosmetics"]],
+    ["Fashion and jewellery", ["jewellery"]],
+  ], "live: grouped");
   assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN, pick(["bakeries"])).map((g) => g.label), [null], "one page");
   assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN, pick(["bakeries", "jewellers"])).map((g) => g.label), [null], "two pages, two types");
   const three = industryGroups(INDUSTRY_GROUP_MIN, FIXTURE);
@@ -115,18 +120,25 @@ test("invitation row: (Your market) for the chosen business type only; the islan
   }
   const rows = read("src/components/work/index/WorkRows.tsx");
   assert.match(rows, /<p className="editorial-label wi-market-label">\(Your market\)<\/p>/);
-  assert.match(rows, /How we work with \{m\.linkPhrase\}/);
+  assert.match(rows, /<span className="wi-market-text">How we work with \{m\.linkPhrase\}<\/span>/);
   assert.match(rows, /track\("industry_link_click", \{ industry: m\.slug, from \}\)/);
   assert.match(rows, /<Market market=\{market\} from=\{home \? "home" : "work"\} \/>/);
   assert.match(read("src/app/(site)/work/page.tsx"), /const industries = industryLinks\(\);/);
   assert.match(read("src/components/homepage/SelectedWorkSection.tsx"), /industries=\{industryLinks\(\)\}/);
   const css = read("src/components/work/index/work-index.css");
   assert.match(css, /@media \(max-width: 1080px\) \{\s*\.wi-market-links \{\s*gap: 0;\s*\}\s*\.wi-market-link \{\s*display: block;\s*padding: 11px 0;/);
+  // The underline follows the words onto every line, never the box (a long phrase wraps).
+  assert.match(css, /\.wi-market-text \{[^}]*background-size: 100% 1px;[^}]*box-decoration-break: clone;/);
+  assert.doesNotMatch(css, /\.wi-market-link::after/);
 });
 
 test("case study: Industry right after Client for a case study an industry lists, linked and tracked", () => {
   assert.deepEqual(industriesForCaseStudy("kave"), [{ slug: "coffee-tea", name: "Coffee and tea", path: "/industries/coffee-tea" }]);
-  assert.deepEqual(industriesForCaseStudy("three"), []);
+  assert.deepEqual(industriesForCaseStudy("bruno-bakehouse").map((i) => i.slug), ["restaurants-cafes"]);
+  assert.deepEqual(industriesForCaseStudy("the-floreans").map((i) => i.slug), ["restaurants-cafes"]);
+  assert.deepEqual(industriesForCaseStudy("trilokchand-jewellers").map((i) => i.slug), ["jewellery"]);
+  assert.deepEqual(industriesForCaseStudy("three"), [{ slug: "beauty-cosmetics", name: "Beauty and cosmetics", path: "/industries/beauty-cosmetics" }]);
+  assert.deepEqual(industriesForCaseStudy("christmas-carnival"), [], "no industry lists it");
   assert.deepEqual(industriesForCaseStudy("kave", FIXTURE).map((i) => i.slug), ["coffee-roasters"]);
   const tpl = read("src/components/casestudy/CaseStudyTemplate.tsx");
   assert.ok(tpl.indexOf('label: "Client"') < tpl.indexOf('label: "Industry"') && tpl.indexOf('label: "Industry"') < tpl.indexOf('label: "Service"'));
@@ -148,7 +160,12 @@ test("articles: Related industries under Related services, for the owner approve
     "bill-96-packaging-signage-design-guide",
   ]);
   assert.deepEqual(industriesForArticle("brand-photography-toronto-cost"), [], "not approved");
-  assert.deepEqual(industriesForArticle("packaging-design-cost-canada").map((i) => i.name), ["Coffee and tea"]);
+  // Batch 2 (owner approved, 9 Dec 2026).
+  assert.deepEqual(INDUSTRIES["restaurants-cafes"].linkedFrom, ["how-much-does-a-logo-cost-in-canada", "logo-vs-brand-kit-vs-brand-identity", "what-a-brand-identity-system-actually-includes-and-why-a-logo-is-not-enough"]);
+  assert.deepEqual(INDUSTRIES.jewellery.linkedFrom, ["packaging-design-cost-canada", "packaging-design-trends-2027", "brand-colour-meanings"]);
+  assert.deepEqual(INDUSTRIES["beauty-cosmetics"].linkedFrom, ["green-claims-packaging-canada-2026", "bill-96-packaging-signage-design-guide", "packaging-design-trends-2027"]);
+  assert.deepEqual(industriesForArticle("packaging-design-cost-canada").map((i) => i.name), ["Coffee and tea", "Jewellery"]);
+  assert.deepEqual(industriesForArticle("packaging-design-trends-2027").map((i) => i.name), ["Coffee and tea", "Jewellery", "Beauty and cosmetics"]);
   const mod = read("src/components/insights/RelatedWork.tsx");
   assert.ok(mod.indexOf(">Related services<") > 0 && mod.indexOf(">Related services<") < mod.indexOf(">Related industries<"));
   assert.match(read("src/app/(site)/insights/[slug]/page.tsx"), /industries=\{industriesForArticle\(post\.slug\.current\)\.map/);
