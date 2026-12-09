@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { HUB, INDUSTRIES, allIndustries, industry, liveIndustries, type Industries } from "@/data/industries";
+import { HUB, INDUSTRIES, allIndustries, industry, industryWorkLink, liveIndustries, type Industries } from "@/data/industries";
 import { INDUSTRY_INDEX, industryPlacements } from "@/data/industry-index";
 import { SERVICE_SUBPAGES } from "@/data/service-subpages";
 import { relatedService } from "@/lib/related-services";
@@ -36,12 +36,15 @@ function checkEntries(data: Industries, index: readonly string[]) {
     assert.equal(page.opening.split(/(?<=\.)\s+/).length, 2, `${path}: a two sentence opening`);
     // Every related service is a live service page; the work link is a real /work choice.
     for (const s of page.services) assert.ok(relatedService(s), `${path}: ${s} is a live service page`);
-    const forType = new URL(page.work.href, "https://studios.houseofsingh.com").searchParams.get("for");
-    assert.ok(page.work.href.startsWith("/work") && (!forType || BUSINESS_TYPES.some((t) => t.id === forType)), `${path}: ${page.work.href}`);
+    // A valid business type and a link phrase; the work link is derived from the type.
+    assert.ok(BUSINESS_TYPES.some((t) => t.id === page.businessType), `${path}: businessType ${page.businessType}`);
+    assert.ok(page.linkPhrase && page.linkPhrase === page.linkPhrase.toLowerCase() && !/[.]$/.test(page.linkPhrase), `${path}: linkPhrase`);
+    const work = industryWorkLink(page);
+    assert.equal(work.href, `/work?for=${page.businessType}`, path);
     // House style: no dashes, no banned words, Canadian spelling, no price of the studio's own, and
     // dollar figures only in an answer to a cost question (market ranges from our Insights guides).
     const sectionText = page.sections.flatMap((s) => [s.heading, s.body ?? "", ...(s.list ?? []), s.after ?? ""]).map(plainText);
-    const prose = [page.name, page.title, page.description, page.h1, page.opening, page.work.label, ...sectionText];
+    const prose = [page.name, page.title, page.description, page.h1, page.opening, work.label, page.linkPhrase, ...sectionText];
     for (const text of [...prose, ...page.faqs.flatMap((f) => [f.question, plainText(f.answer)])]) {
       assert.doesNotMatch(text, /[‐‑‒–—―]| - /, `${path}: no dashes: ${text}`);
       assert.doesNotMatch(text, /projects start from|our prices|we charge|starting at \$/i, `${path}: no studio prices`);
@@ -65,7 +68,8 @@ test("the shipped page (coffee and tea) and the fixture follow the rules", () =>
   assert.deepEqual(coffee.caseStudies, ["kave", "tairn-and-co"]);
   assert.deepEqual(coffee.services, ["/services/brand-identity/packaging-design", "/services/visual-media/product-photography", "/services/digital-design", "/services/brand-identity"]);
   assert.deepEqual(coffee.insights, ["packaging-design-cost-canada", "packaging-design-trends-2027", "2027-packaging-deadlines-canada"]);
-  assert.deepEqual(coffee.work, { label: "All food and drink work", href: "/work?for=food-and-drink" });
+  assert.deepEqual(industryWorkLink(coffee), { label: "All food and drink work", href: "/work?for=food-and-drink" });
+  assert.deepEqual([coffee.businessType, coffee.linkPhrase], ["food-and-drink", "coffee and tea brands"]);
   checkEntries(INDUSTRIES, INDUSTRY_INDEX);
   checkEntries(FIXTURE, FIXTURE_INDEX);
   for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], "2026-12-08", `${path}: lastmod`);
@@ -82,7 +86,7 @@ test("an industry page exists only from its entry; anything else is the 404", ()
   assert.match(route, /return allIndustries\(\)\.map\(\(\{ slug \}\) => \(\{ slug \}\)\);/);
   assert.match(route, /if \(!page\) return redirectOrNotFound\(`\/industries\/\$\{slug\}`, \{ notFoundIfUnreachable: true \}\);/);
   // The hub exists only while an industry does.
-  assert.match(read(HUB_ROUTE), /if \(industries\.length === 0\) notFound\(\);/);
+  assert.match(read(HUB_ROUTE), /if \(allIndustries\(\)\.length === 0\) notFound\(\);/);
 });
 
 test("the path at the top and the BreadcrumbList match, after Home", () => {
@@ -113,14 +117,14 @@ test("the page: related services resolve, labels unnumbered, Next to Work, Plan 
   assert.match(read("src/components/layout/NextPageLink.tsx"), /if \(pathname === "\/industries" \|\| pathname\.startsWith\("\/industries\/"\)\) return \{ name: "Work", href: "\/work" \};/);
   assert.equal(parsePlacement("industry_coffee-tea"), "industry_coffee-tea");
   assert.equal(parsePlacement("industry_bakeries"), "direct", "accepted only while the page exists");
-  assert.deepEqual(industryPlacements(FIXTURE_INDEX), ["industry_bakeries"]);
+  assert.deepEqual(industryPlacements(FIXTURE_INDEX), ["industry_bakeries", "industry_coffee-roasters", "industry_jewellers"]);
 });
 
 test("the hub: its description names every live industry; one row per live industry", () => {
   for (const { page } of allIndustries()) assert.ok(HUB.description.toLowerCase().includes(page.name.toLowerCase()), page.name);
   assert.equal(HUB.title, "Industries | House of Singh Studios");
   assert.equal(HUB.h1, "Industries we know from the inside");
-  assert.match(read(HUB_ROUTE), /\{industries\.map\(\(\{ slug, page, path \}, i\) => \(/);
+  assert.match(read(HUB_ROUTE), /<IndustryRows groups=\{groups\} size="hub" \/>/);
 });
 
 test("sitemap and llms.txt list only the industries that exist", () => {
@@ -134,13 +138,14 @@ test("sitemap and llms.txt list only the industries that exist", () => {
   assert.doesNotMatch(buildLlmsTxt([], SERVICE_SUBPAGES, {}), /## Industries/, "no group without a page");
 });
 
-test("links in: By industry on /services and on the packaging design and product photography sub pages", () => {
+test("links in: By industry on the packaging design and product photography sub pages, no longer on /services", () => {
   assert.deepEqual(liveIndustries(), [{ name: "Coffee and tea", path: "/industries/coffee-tea" }]);
   assert.deepEqual(liveIndustries(["bakeries"]), [], "only industries that exist");
   assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["packaging-design"].industries, ["coffee-tea"]);
   assert.deepEqual(SERVICE_SUBPAGES["visual-media"]["product-photography"].industries, ["coffee-tea"]);
   const services = read("src/app/(site)/services/page.tsx");
-  assert.ok(services.indexOf("<IndustryLine />") > services.indexOf("<ServiceBlocks") && services.indexOf("<IndustryLine />") < services.indexOf("<ServiceQuestions"));
+  // /services no longer carries the line (Dec 2026): its (Industries) section replaces it from three pages.
+  assert.doesNotMatch(services, /IndustryLine/);
   assert.match(read("src/components/services/ServiceSubpage.tsx"), /<IndustryLine slugs=\{page\.industries \?\? \[\]\} \/>/);
   const line = read("src/components/industries/IndustryLine.tsx");
   assert.match(line, /if \(links\.length === 0\) return null;/);

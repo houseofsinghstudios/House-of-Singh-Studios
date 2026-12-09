@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import NextPageLink from "@/components/layout/NextPageLink";
 import WorkIndex, { WorkIndexFromUrl } from "@/components/work/index/WorkIndex";
 import { toWorkItem } from "@/components/work/index/work-items";
+import { industryLinks } from "@/data/industries";
 import { getIndexProjects } from "@/lib/sanity/projects";
 import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
 import { PAGE_DESCRIPTIONS } from "@/lib/page-descriptions";
@@ -29,6 +30,8 @@ export const metadata: Metadata = {
 
 export default async function WorkPage() {
   const items = (await getIndexProjects()).map(toWorkItem);
+  // The live industry pages for the invitation row's "(Your market)": slugs and link words, no copy.
+  const industries = industryLinks();
   const count = String(items.length).padStart(2, "0");
 
   return (
@@ -42,8 +45,8 @@ export default async function WorkPage() {
         <h1 className="sr-only">Work: brand identity, packaging, websites and photography by House of Singh Studios, Toronto</h1>
         {/* The choices live in the address (?for= and ?in=). Until the browser reads it, and in the
             page source, the whole list shows in the default order, every project an h3 link. */}
-        <Suspense fallback={<WorkIndex items={items} choice={{}} />}>
-          <WorkIndexFromUrl items={items} />
+        <Suspense fallback={<WorkIndex items={items} choice={{}} industries={industries} />}>
+          <WorkIndexFromUrl items={items} industries={industries} />
         </Suspense>
       </section>
 

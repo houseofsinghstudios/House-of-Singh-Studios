@@ -5,6 +5,8 @@
 
 import Image from "next/image";
 import IntentLink from "@/components/IntentLink";
+import { track } from "@/lib/analytics";
+import type { IndustryLink } from "@/data/industries";
 import type { WorkItem } from "./types";
 
 interface RowHandlers {
@@ -71,9 +73,31 @@ interface Props extends RowHandlers {
   // The homepage: rows without the strip (so none of its images load), and "More from the studio" as a
   // small label (the section's sentence is its h2) where /work has the h2 "Other work".
   home?: boolean;
+  // The live industry pages for the chosen business type (none without one, or for a discipline only):
+  // "(Your market)" and a "How we work with <linkPhrase>" link each, under the question.
+  market?: IndustryLink[];
 }
 
-export default function WorkRows({ matches, rest, hasChoice, question, listRef, onListLeave, home, ...handlers }: Props) {
+// "(Your market)": the industry pages for the chosen business type, under the invitation's question.
+function Market({ market, from }: { market: IndustryLink[]; from: "work" | "home" }) {
+  if (market.length === 0) return null;
+  return (
+    <div className="wi-market">
+      <p className="editorial-label wi-market-label">(Your market)</p>
+      <ul className="wi-market-links">
+        {market.map((m) => (
+          <li key={m.slug}>
+            <IntentLink href={`/industries/${m.slug}`} className="wi-market-link" data-cursor="link" onClick={() => track("industry_link_click", { industry: m.slug, from })}>
+              How we work with {m.linkPhrase}
+            </IntentLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function WorkRows({ matches, rest, hasChoice, question, listRef, onListLeave, home, market = [], ...handlers }: Props) {
   const noMatch = hasChoice && matches.length === 0;
   const row = (item: WorkItem, dim: boolean) => <Row key={item.slug} item={item} dim={dim} strip={!home} {...handlers} />;
   return (
@@ -82,7 +106,10 @@ export default function WorkRows({ matches, rest, hasChoice, question, listRef, 
       {matches.length > 0 && <ul className="wi-rows">{matches.map((item) => row(item, false))}</ul>}
       {matches.length > 0 && question && (
         <div className="wi-invite">
-          <p className="wi-invite-question">{question}</p>
+          <div className="wi-invite-main">
+            <p className="wi-invite-question">{question}</p>
+            <Market market={market} from={home ? "home" : "work"} />
+          </div>
           <IntentLink href="/start" className="wi-invite-link" data-cursor="link">
             Plan your project
           </IntentLink>

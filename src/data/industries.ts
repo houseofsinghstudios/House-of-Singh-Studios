@@ -6,6 +6,7 @@
 // (tests/industries.test.ts fails otherwise), and keep HUB.description naming every live industry.
 // House style: sentence case, no dashes, no studio prices, real work only.
 import type { ServiceId } from "@/lib/project-planner/types";
+import { BUSINESS_TYPES, type BusinessTypeId } from "@/lib/work-index";
 
 export type Industry = {
   // The short name in the path and link lists ("Coffee and tea").
@@ -24,8 +25,14 @@ export type Industry = {
   services: string[];
   // Insights article slugs, in order; only the published ones are shown.
   insights: string[];
-  // The link at the foot of Related work.
-  work: { label: string; href: string };
+  // The /work business type this market belongs to (BUSINESS_TYPES, src/lib/work-index.ts): it gives
+  // the link at the foot of Related work, the invitation row links on /work and the homepage, and the
+  // hub's groups.
+  businessType: BusinessTypeId;
+  // The words after "How we work with" in the invitation row ("coffee and tea brands").
+  linkPhrase: string;
+  // Insights article slugs whose Related work module lists this industry (owner approved, per page).
+  linkedFrom: string[];
   faqs: { question: string; answer: string }[];
   // The planner's service for "Plan your project".
   plannerService: Exclude<ServiceId, "unsure">;
@@ -92,7 +99,16 @@ export const INDUSTRIES: Industries = {
       "/services/brand-identity",
     ],
     insights: ["packaging-design-cost-canada", "packaging-design-trends-2027", "2027-packaging-deadlines-canada"],
-    work: { label: "All food and drink work", href: "/work?for=food-and-drink" },
+    businessType: "food-and-drink",
+    linkPhrase: "coffee and tea brands",
+    linkedFrom: [
+      "packaging-design-cost-canada",
+      "packaging-design-trends-2027",
+      "2027-packaging-deadlines-canada",
+      "made-in-canada-vs-product-of-canada-branding",
+      "green-claims-packaging-canada-2026",
+      "bill-96-packaging-signage-design-guide",
+    ],
     faqs: [
       {
         question: "What makes coffee branding work on the shelf?",
@@ -144,4 +160,41 @@ export function allIndustries(data: Industries = INDUSTRIES): { slug: string; pa
 // The live industries among these slugs, for a "By industry" line.
 export function liveIndustries(slugs: readonly string[] = Object.keys(INDUSTRIES), data: Industries = INDUSTRIES) {
   return slugs.map((s) => ({ slug: s, page: industry(s, data) })).filter((x): x is { slug: string; page: Industry } => Boolean(x.page)).map(({ slug, page }) => ({ name: page.name, path: industryPath(slug) }));
+}
+
+// "All food and drink work" to /work?for=food-and-drink: from the business type, never stored.
+export function industryWorkLink(page: Industry): { label: string; href: string } {
+  const type = BUSINESS_TYPES.find((t) => t.id === page.businessType);
+  return { label: `All ${(type?.label ?? "").toLowerCase()} work`, href: `/work?for=${page.businessType}` };
+}
+
+// What the /work and homepage islands receive: no copy, only the slug, the link words and the type.
+export type IndustryLink = { slug: string; linkPhrase: string; businessType: BusinessTypeId };
+export function industryLinks(data: Industries = INDUSTRIES): IndustryLink[] {
+  return allIndustries(data).map(({ slug, page }) => ({ slug, linkPhrase: page.linkPhrase, businessType: page.businessType }));
+}
+
+// The industries whose page lists this case study (the case study's Industry row), and the ones that
+// list this article (the article's Related industries row).
+export function industriesForCaseStudy(caseStudy: string, data: Industries = INDUSTRIES) {
+  return allIndustries(data).filter(({ page }) => page.caseStudies.includes(caseStudy)).map(({ slug, page, path }) => ({ slug, name: page.name, path }));
+}
+export function industriesForArticle(article: string, data: Industries = INDUSTRIES) {
+  return allIndustries(data).filter(({ page }) => page.linkedFrom.includes(article)).map(({ slug, page, path }) => ({ slug, name: page.name, path }));
+}
+
+// An industry's own case studies that exist, in its order, client and Commons work only: its Related
+// work, and the thumbnails and count in the industry rows. Never another page's projects.
+export function industryProjects<T extends { slug: string; projectType?: string | null }>(page: Industry, projects: T[]): T[] {
+  return page.caseStudies
+    .map((s) => projects.find((p) => p.slug === s))
+    .filter((p): p is T => Boolean(p) && (p!.projectType === "client" || p!.projectType === "commons"));
+}
+
+// The hub's groups: by business type, in BUSINESS_TYPES order, when any type holds INDUSTRY_GROUP_MIN
+// or more live pages; otherwise one flat group without a heading.
+export function industryGroups(groupMin: number, data: Industries = INDUSTRIES) {
+  const all = allIndustries(data);
+  const byType = BUSINESS_TYPES.map((t) => ({ id: t.id, label: t.label as string, items: all.filter((i) => i.page.businessType === t.id) })).filter((g) => g.items.length > 0);
+  return byType.some((g) => g.items.length >= groupMin) ? byType : [{ id: null, label: null, items: all }];
 }

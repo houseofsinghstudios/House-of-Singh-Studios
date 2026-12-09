@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirectOrNotFound } from "@/lib/redirect-or-not-found";
-import { allIndustries, industry, industryPath } from "@/data/industries";
+import { allIndustries, industry, industryPath, industryProjects } from "@/data/industries";
 import IndustryPage from "@/components/industries/IndustryPage";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import type { MoreLink } from "@/components/services/ServiceMoreLinks";
@@ -47,7 +47,8 @@ export default async function IndustryRoute({ params }: Params) {
   // 404 stands even when Sanity cannot be reached for the redirect lookup.
   if (!page) return redirectOrNotFound(`/industries/${slug}`, { notFoundIfUnreachable: true });
   const [grouped, articleCards] = await Promise.all([getAllProjectsGroupedByService(), getArticleCards()]);
-  const projects = inOrder<ServiceProject>(page.caseStudies, Object.values(grouped).flat());
+  // The industry's own case studies, in its order, client and Commons work only (industryProjects).
+  const projects = industryProjects<ServiceProject>(page, Object.values(grouped).flat());
   const articles = inOrder(page.insights, articleCards).map((a) => ({ ...a, line: articleLine(a.slug, a.line) }));
   const services = page.services.map(relatedService).filter((s): s is MoreLink => Boolean(s));
   return (

@@ -18,6 +18,7 @@ import {
   type BusinessTypeId,
   type HomeKey,
   type IndexChoice,
+  marketFor,
 } from "@/lib/work-index";
 import { Choice } from "./WorkSentence";
 import WorkChoicePanel from "./WorkChoicePanel";
@@ -25,6 +26,7 @@ import WorkRows from "./WorkRows";
 import WorkWindow from "./WorkWindow";
 import { businessOptions, useIndexWindow, useLists } from "./index-shared";
 import type { WorkItem } from "./types";
+import type { IndustryLink } from "@/data/industries";
 import "./work-index.css";
 import "./home-work.css";
 
@@ -58,9 +60,11 @@ interface Props {
   label: React.ReactNode;
   // The h2's id: the section is named by its heading (aria-labelledby, SelectedWorkSection).
   headingId: string;
+  // The live industry pages, slugs and link words only (industryLinks, from the server).
+  industries?: IndustryLink[];
 }
 
-export default function HomeWorkIndex({ items, orders, label, headingId }: Props) {
+export default function HomeWorkIndex({ items, orders, label, headingId, industries = [] }: Props) {
   const [sector, setSector] = useState<BusinessTypeId | undefined>();
   // The choice is shared with (04) Start, which shows it on the call brief; cleared when this leaves.
   useEffect(() => setHomeSector(sector), [sector]);
@@ -95,7 +99,7 @@ export default function HomeWorkIndex({ items, orders, label, headingId }: Props
         {statusText(choice, matches.length, rest.length)}
       </p>
       <div className="wi-index wi-index--home">
-        <WorkRows home matches={matches} rest={rest} hasChoice={Boolean(sector)} question={invitationQuestion(choice)} listRef={listRef} {...rowHandlers} />
+        <WorkRows home matches={matches} rest={rest} hasChoice={Boolean(sector)} question={invitationQuestion(choice)} market={marketFor(industries, sector)} listRef={listRef} {...rowHandlers} />
         <WorkWindow item={win.item} image={win.image} step={win.step} cycling={win.cycling} onCycleEnd={win.next} windowRef={windowRef} armed={armed} codes={false} />
       </div>
       {/* The closing row, across the grid under the list: the choice carries forward to /work?for=. */}

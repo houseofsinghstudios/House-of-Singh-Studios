@@ -9,3 +9,10 @@ export const industryPlacement = (slug: string) => `industry_${slug}`;
 export function industryPlacements(index: readonly string[] = INDUSTRY_INDEX): string[] {
   return index.map(industryPlacement);
 }
+
+// The (Industries) section on /services and the footer's "Industries" link show from this many live
+// industry pages; the hub groups its rows by business type when one type holds INDUSTRY_GROUP_MIN.
+// Here, with the slugs, so the footer (a client component) can count without loading any copy.
+export const INDUSTRY_SECTION_MIN = 3;
+export const INDUSTRY_GROUP_MIN = 2;
+export const showIndustrySection = (count: number = INDUSTRY_INDEX.length) => count >= INDUSTRY_SECTION_MIN;

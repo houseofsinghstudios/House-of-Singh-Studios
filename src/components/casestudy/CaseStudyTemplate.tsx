@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { ProjectDetail } from "@/data/projectDetails";
 import Button from "@/components/ui/Button";
 import OverviewMeta from "./OverviewMeta";
+import { industriesForCaseStudy } from "@/data/industries";
 import DeliverableGrid from "./DeliverableGrid";
 import ImageGallery from "./ImageGallery";
 import NextProject from "./NextProject";
@@ -28,8 +29,12 @@ export default function CaseStudyTemplate({
   project: ProjectDetail;
   services?: ServiceLink[];
 }) {
-  const metaItems = [
+  // "Industry", directly after "Client", when an industry page lists this case study (a reverse
+  // lookup in src/data/industries.ts; nothing in Sanity).
+  const industries = industriesForCaseStudy(project.slug);
+  const metaItems: { label: string; value: string; links?: { slug: string; name: string; href: string }[] }[] = [
     { label: "Client", value: project.name },
+    ...(industries.length ? [{ label: "Industry", value: industries.map((i) => i.name).join(", "), links: industries.map((i) => ({ slug: i.slug, name: i.name, href: i.path })) }] : []),
     { label: "Service", value: project.category },
     { label: "Year", value: project.year },
   ];

@@ -52,6 +52,7 @@ For each row: do the action once, then find the event in DebugView, open it, and
 | 29 | The brief, "Choose a time for your call" | `planner_call_click` | `primary_service` |
 | 30 | The brief, "Send my brief" (the form opens) | `planner_send_open` | none |
 | 31 | Any question, "Rather talk now? Book a discovery call" | `planner_skip_to_call`, and `discovery_call_click` (row 11) just before it | `step_id` of the question left from |
+| 32 | /work?for=food-and-drink, "How we work with coffee and tea brands" under the invitation row; then the same on the homepage (01) Selected work with Food and drink chosen; then the Industry link on /work/kave | `industry_link_click` | `industry` coffee-tea, `from` work, then home, then case_study |
 
 ## Network panel: what each collect request contains
 

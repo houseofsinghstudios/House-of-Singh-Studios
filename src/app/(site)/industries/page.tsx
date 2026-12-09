@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import IntentLink from "@/components/IntentLink";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import NextPageLink from "@/components/layout/NextPageLink";
+import IndustryRows from "@/components/industries/IndustryRows";
 import { DEFAULT_SHARE_IMAGE, WEBSITE_OG } from "@/lib/seo";
 import { SITE } from "@/lib/service-path";
 import { HUB, allIndustries } from "@/data/industries";
+import { industryRowGroups } from "@/lib/industry-rows";
+import { getAllProjectsGroupedByService } from "@/lib/sanity/projects";
 import "@/components/services/service-detail.css";
 
-// The industries hub: the H1, the intro and one row per live industry (src/data/industries.ts), in the
-// deliverable row style of the "More in" lists. Static, refreshed every minute like the service pages.
+// The industries hub: the H1, the intro and the shared industry rows (IndustryRows, the /services row
+// layout with the name at 32px), grouped under business type headings when one type holds
+// INDUSTRY_GROUP_MIN or more live pages, otherwise one flat list. Refreshed every minute like the
+// service pages (the thumbnails and counts come from Sanity).
 export const revalidate = 60;
 
 const URL = `${SITE}/industries`;
@@ -21,10 +25,11 @@ export const metadata: Metadata = {
   openGraph: { ...WEBSITE_OG, title: HUB.title, description: HUB.description, url: URL, images: [DEFAULT_SHARE_IMAGE] },
 };
 
-export default function IndustriesPage() {
-  const industries = allIndustries();
+export default async function IndustriesPage() {
   // Without a live industry there is no hub (and none in the sitemap or llms.txt).
-  if (industries.length === 0) notFound();
+  if (allIndustries().length === 0) notFound();
+  const grouped = await getAllProjectsGroupedByService();
+  const groups = industryRowGroups(Object.values(grouped).flat());
   return (
     <>
       <BreadcrumbSchema items={[{ name: "Home", url: SITE }, { name: "Industries", url: URL }]} />
@@ -33,18 +38,8 @@ export default function IndustriesPage() {
         <h1 className="svcd-headline css-reveal" style={{ transitionDelay: "60ms" }}>{HUB.h1}</h1>
         <p className="svcd-hero-body css-reveal" style={{ transitionDelay: "120ms" }}>{HUB.intro}</p>
       </section>
-      <section className="svcd-extra" aria-label="Industries" style={{ padding: "clamp(48px, 8vw, 96px) var(--page-px)" }}>
-        <ul className="svcd-more-list css-reveal" style={{ maxWidth: 880 }}>
-          {industries.map(({ slug, page, path }, i) => (
-            <li key={slug} className="svc-del-row">
-              <span className="svc-del-num">{String(i + 1).padStart(2, "0")}</span>
-              <div className="svc-del-content">
-                <IntentLink href={path} className="svc-del-name svcd-more-link">{page.name}</IntentLink>
-                <p className="svc-del-desc">{page.description}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+      <section aria-label="Industries" className="css-reveal" style={{ padding: "0 var(--page-px) clamp(64px, 8vw, 120px)" }}>
+        <IndustryRows groups={groups} size="hub" />
       </section>
       <NextPageLink current="/industries" />
     </>
