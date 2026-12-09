@@ -88,7 +88,7 @@ function Market({ market, from }: { market: IndustryLink[]; from: "work" | "home
         {market.map((m) => (
           <li key={m.slug}>
             <IntentLink href={`/industries/${m.slug}`} className="wi-market-link" data-cursor="link" onClick={() => track("industry_link_click", { industry: m.slug, from })}>
-              How we work with {m.linkPhrase}
+              <span className="wi-market-text">How we work with {m.linkPhrase}</span>
             </IntentLink>
           </li>
         ))}

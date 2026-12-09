@@ -358,7 +358,6 @@ html:not([data-js]) .wi-chev {
   gap: 12px;
 }
 .wi-market-link {
-  position: relative;
   display: inline-block;
   padding: 1px 0;
   font-size: 16px;
@@ -367,21 +366,22 @@ html:not([data-js]) .wi-chev {
   color: var(--text-primary);
   text-decoration: none;
 }
-.wi-market-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 100%;
-  height: 1px;
-  background: var(--text-primary);
-  transform-origin: left;
-  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+/* The underline sits under the words, on every line they wrap to (a long link phrase runs to two
+   lines): a one colour background image on the inline text, repeated per line by clone, never a rule
+   as wide as the link's box. Hover wipes it out to the right, as the standalone action link style. */
+.wi-market-text {
+  background-image: linear-gradient(var(--text-primary), var(--text-primary));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
 @media (hover: hover) {
-  .wi-market-link:hover::after {
-    transform: scaleX(0);
-    transform-origin: right;
+  .wi-market-link:hover .wi-market-text {
+    background-position: 100% 100%;
+    background-size: 0 1px;
   }
 }
 .wi-market-link:focus-visible {
@@ -396,12 +396,9 @@ html:not([data-js]) .wi-chev {
     display: block;
     padding: 11px 0;
   }
-  .wi-market-link::after {
-    bottom: 9px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wi-market-link::after {
+  .wi-market-text {
     transition: none;
   }
 }

@@ -120,13 +120,16 @@ test("invitation row: (Your market) for the chosen business type only; the islan
   }
   const rows = read("src/components/work/index/WorkRows.tsx");
   assert.match(rows, /<p className="editorial-label wi-market-label">\(Your market\)<\/p>/);
-  assert.match(rows, /How we work with \{m\.linkPhrase\}/);
+  assert.match(rows, /<span className="wi-market-text">How we work with \{m\.linkPhrase\}<\/span>/);
   assert.match(rows, /track\("industry_link_click", \{ industry: m\.slug, from \}\)/);
   assert.match(rows, /<Market market=\{market\} from=\{home \? "home" : "work"\} \/>/);
   assert.match(read("src/app/(site)/work/page.tsx"), /const industries = industryLinks\(\);/);
   assert.match(read("src/components/homepage/SelectedWorkSection.tsx"), /industries=\{industryLinks\(\)\}/);
   const css = read("src/components/work/index/work-index.css");
   assert.match(css, /@media \(max-width: 1080px\) \{\s*\.wi-market-links \{\s*gap: 0;\s*\}\s*\.wi-market-link \{\s*display: block;\s*padding: 11px 0;/);
+  // The underline follows the words onto every line, never the box (a long phrase wraps).
+  assert.match(css, /\.wi-market-text \{[^}]*background-size: 100% 1px;[^}]*box-decoration-break: clone;/);
+  assert.doesNotMatch(css, /\.wi-market-link::after/);
 });
 
 test("case study: Industry right after Client for a case study an industry lists, linked and tracked", () => {
