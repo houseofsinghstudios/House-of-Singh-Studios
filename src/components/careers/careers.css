@@ -184,6 +184,14 @@ form:not([data-pointer-focus]) .careers-form-textarea:focus-visible {
 }
 
 /* The primary button's light sweep, as a one colour background that grows from the left (S-18). */
+/* The optional "keep on file" consent: the site's square tick (.pp-tick, globals.css), Gunmetal on the
+   Cloudy White panel (5.3:1). Tap area (site audit S-10): the whole label, 44px at 1080px and below,
+   padding taken back by an equal negative margin so nothing moves. */
+.careers-tick {
+  margin-top: 0;
+  font-size: 14px;
+}
+
 @media (hover: hover) {
   .careers-submit-btn:hover {
     background-size: 100% 100%;
@@ -215,5 +223,12 @@ form:not([data-pointer-focus]) .careers-form-textarea:focus-visible {
     flex-direction: row;
     justify-content: space-between;
     width: 100%;
+  }
+}
+
+@media (max-width: 1080px) {
+  .careers-tick {
+    padding: 12px 0;
+    margin: -12px 0;
   }
 }
