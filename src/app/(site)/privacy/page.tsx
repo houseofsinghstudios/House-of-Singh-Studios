@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="legal-updated" style={{ fontFamily: "var(--sans)", fontSize: 13, color: "var(--text-label)", marginBottom: "clamp(40px, 5vw, 64px)" }}>
-          Last updated: October 31, 2026
+          Last updated: December 9, 2026
         </p>
 
         <div className="legal-body" style={{ fontFamily: "var(--sans)", fontSize: "clamp(15px, 1.1vw, 16px)", lineHeight: 1.75, color: "var(--text-secondary)", maxWidth: 680 }}>
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
 
           <h2 style={{ fontFamily: "var(--sans)", fontWeight: 500, fontSize: "clamp(18px, 1.5vw, 22px)", color: "var(--text-primary)", margin: "0 0 12px", letterSpacing: "-0.01em" }}>6. Data retention</h2>
           <p style={{ margin: "0 0 32px" }}>
-            We retain personal information only as long as necessary to fulfill the purposes for which it was collected, or as required by law. Contact form submissions are retained for the duration of the business relationship and for a reasonable period afterward, up to a maximum of seven years from last contact unless a longer period is required by law. Detailed Google Analytics data is kept for 14 months, then deleted; summary reports without individual data may be kept longer. Microsoft Clarity keeps session recordings for 30 days, except a small sample and any recordings we save, which it keeps for up to 13 months. Heatmaps and click data are kept for 13 months. Items our website keeps in your browser for the current tab are cleared when you close it; your analytics choice lasts 12 months. You may request deletion of your personal information at any time.
+            We retain personal information only as long as necessary to fulfill the purposes for which it was collected, or as required by law. Contact form submissions are retained for the duration of the business relationship and for a reasonable period afterward, up to a maximum of seven years from last contact unless a longer period is required by law. Job applications are kept while we consider them. If you ask us to keep your portfolio on file for future project work, we keep your application for up to two years from when you send it, and you can ask us to remove it at any time. Detailed Google Analytics data is kept for 14 months, then deleted; summary reports without individual data may be kept longer. Microsoft Clarity keeps session recordings for 30 days, except a small sample and any recordings we save, which it keeps for up to 13 months. Heatmaps and click data are kept for 13 months. Items our website keeps in your browser for the current tab are cleared when you close it; your analytics choice lasts 12 months. You may request deletion of your personal information at any time.
           </p>
 
           <h2 style={{ fontFamily: "var(--sans)", fontWeight: 500, fontSize: "clamp(18px, 1.5vw, 22px)", color: "var(--text-primary)", margin: "0 0 12px", letterSpacing: "-0.01em" }}>7. Data security</h2>

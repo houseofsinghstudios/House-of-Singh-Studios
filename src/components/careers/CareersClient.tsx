@@ -1,6 +1,6 @@
 "use client";
 // A client component: the careers page's open roles (each a RoleCard that opens and closes) and the
-// apply form, which sends to /api/careers.
+// apply form, which sends to /api/careers, with its optional "keep on file" consent.
 
 import { useState, useRef } from "react";
 import Button from "@/components/ui/Button";
@@ -9,6 +9,7 @@ import { STUDIO_EMAIL } from "@/lib/constants/contact";
 import { trackOnce } from "@/lib/analytics";
 import { createSubmissionKeeper } from "@/lib/submission-id";
 import { usePointerFocusFlag } from "@/lib/use-pointer-focus";
+import { KEEP_ON_FILE_CONFIRMATION, KEEP_ON_FILE_LABEL } from "@/lib/careers";
 import RoleCard, { type Role } from "./RoleCard";
 import "./careers.css";
 
@@ -31,6 +32,11 @@ export default function CareersClient({ roles }: CareersClientProps) {
     portfolioUrl: "",
     message: "",
   });
+
+  // The optional consent, unticked by default; keptOnFile is what the sent application said, for the
+  // success state's confirmation.
+  const [keepOnFile, setKeepOnFile] = useState(false);
+  const [keptOnFile, setKeptOnFile] = useState(false);
 
   const formSectionRef = useRef<HTMLDivElement>(null);
   // Keyboard focus shows a 2px rule on each field; a mouse or touch press holds it back (careers.css).
@@ -57,17 +63,19 @@ export default function CareersClient({ roles }: CareersClientProps) {
     // A ref, not state: a second submit can arrive before the disabled button renders.
     if (inFlight.current) return;
     inFlight.current = true;
-    const id = submission.idFor({ ...formData, honeypot });
+    const id = submission.idFor({ ...formData, keepOnFile, honeypot });
 
     setFormState("submitting");
     try {
       const res = await fetch("/api/careers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, honeypot, submissionId: id }),
+        body: JSON.stringify({ ...formData, keepOnFile, honeypot, submissionId: id }),
       });
       if (res.ok) {
         submission.done();
+        setKeptOnFile(keepOnFile);
+        setKeepOnFile(false);
         setFormState("success");
         // Kept apart from leads, and never for the bot trap. No name, email or message.
         if (!honeypot) trackOnce("job_application", id);
@@ -304,6 +312,11 @@ export default function CareersClient({ roles }: CareersClientProps) {
                 We review every submission. If your work fits a current or
                 future project, we will be in touch.
               </p>
+              {keptOnFile && (
+                <p className="careers-kept" style={{ fontFamily: "var(--sans)", fontSize: 16, color: "var(--text-secondary)", marginTop: 12 }}>
+                  {KEEP_ON_FILE_CONFIRMATION}
+                </p>
+              )}
             </div>
           ) : (
             <form ref={formRef} onSubmit={handleSubmit} method="post" action="/api/careers" data-clarity-mask="True">
@@ -406,6 +419,20 @@ export default function CareersClient({ roles }: CareersClientProps) {
                     setFormData((p) => ({ ...p, message: e.target.value }))
                   }
                 />
+              </div>
+              {/* Optional, unticked by default. Without JavaScript a ticked box posts "on", which
+                  readKeepOnFile maps to true, though the route answers plain posts without reading them. */}
+              <div className="careers-form-field">
+                <label className="pp-tick careers-tick">
+                  <input
+                    id="careers-keep-on-file"
+                    type="checkbox"
+                    name="keepOnFile"
+                    checked={keepOnFile}
+                    onChange={(e) => setKeepOnFile(e.target.checked)}
+                  />
+                  <span>{KEEP_ON_FILE_LABEL}</span>
+                </label>
               </div>
               <div style={{ position: "absolute", left: "-9999px", opacity: 0, height: 0, overflow: "hidden" }} aria-hidden="true">
                 <label htmlFor="careers-honeypot">Do not fill this field</label>

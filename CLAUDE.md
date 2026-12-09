@@ -417,7 +417,8 @@ As built (src/components/partners/PartnersPage.tsx, server rendered; only the co
 
 ### Careers, Privacy, Terms
 - /careers: open roles from Sanity (each role opens from its title, a button in the h2; closed roles are inert), the apply form, and an empty state ("We are always looking for sharp thinkers.") in Accessible Ash when there are no roles.
-- /privacy and /terms: legal wording, approved by the owner. Change only with approval.
+- The apply form's optional consent (since 9 Dec 2026; guard tests/careers-keep-on-file.test.ts): after the message field, before submit, an unticked checkbox, "If you are not hiring for my role, you may keep my portfolio on file for future project work." (KEEP_ON_FILE_LABEL, src/lib/careers.ts), the site's square tick (.pp-tick) with a real label wrapping the input (id careers-keep-on-file, name keepOnFile), Gunmetal on the Cloudy White panel, keyboard focus as the other ticks, the whole label a 44px tap area at 1080px and below (.careers-tick, careers.css). Sent to /api/careers as keepOnFile: readKeepOnFile takes true (or "on" from a plain form post) and makes anything else, or nothing, false, never a 400; the route forwards it to n8n with the other fields. When it was true, the success state adds "We have kept your portfolio on file for future project work, as you asked." (KEEP_ON_FILE_CONFIRMATION); otherwise the success state is unchanged. Without JavaScript the form still posts to the route, which answers "Your application was not sent." and reads nothing (owner decision, 9 Dec 2026: no change); the checkbox keeps name="keepOnFile" so "on" maps to true if sending without JavaScript is ever built. The Careers Applications workflow and the Applicants table are untouched: keepOnFile is not stored in Airtable until it is mapped there, after merge (docs/integrations/n8n.md).
+- /privacy and /terms: legal wording, approved by the owner. Change only with approval. Section 6 (Data retention) gained, after the contact form sentence, "Job applications are kept while we consider them. If you ask us to keep your portfolio on file for future project work, we keep your application for up to two years from when you send it, and you can ask us to remove it at any time." (owner approved, 9 Dec 2026), and "Last updated" reads December 9, 2026.
 
 ### Insights (/insights)
 As built (src/components/insights/InsightsClient.tsx):
@@ -603,7 +604,7 @@ These look unusual or redundant but are deliberate. Any change touching them nee
 - Form protections: honeypots, the shared rate limiter, length limits, timeouts, the partner permission checkbox.
 - The Sanity services mirror (sanity/schemas/service.ts and scripts/import-services; the code is the source of truth).
 - The Sanity resilience helper (src/lib/sanity/resilience.ts).
-- Privacy and terms wording.
+- Privacy and terms wording (the latest owner approved change: the job applications line in Section 6, 9 Dec 2026).
 - Accessible Ash for small text on light backgrounds, decided 30 Oct 2026 (--text-label, #716F6C), Gunmetal on Cloudy White panels (.surface-cloudy); Marble Ash for non text and for text on dark backgrounds.
 
 ---

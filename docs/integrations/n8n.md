@@ -119,12 +119,17 @@ Shared field formats:
 | role | string | up to 120, required |
 | portfolioUrl | string | up to 500, optional |
 | message | string | up to 5,000, optional |
+| keepOnFile | boolean | always sent; true only when the applicant ticked "If you are not hiring for my role, you may keep my portfolio on file for future project work." (since 9 Dec 2026); anything other than true, or "on" from a plain form post, becomes false, never a 400 |
 | source | string | always "careers-page" |
 | submissionId | string | see above; optional |
 | submittedAt | string | ISO date and time |
 
 - **Duplicates:** same as Lead Capture, the last 500 `submissionId`s; a repeat is skipped.
 - **Writes:** a row in **Applicants** (Status "New").
+- **Not yet stored:** the workflow does not map `keepOnFile` to Applicants yet, so the consent is only in the
+  run's input until a field is added in Airtable and mapped in Careers Applications (planned after the 9 Dec
+  2026 change; the website shows the applicant a confirmation when they tick it). The privacy policy keeps such
+  an application for up to two years.
 - **Emails:**
   - the careers inbox ("New application: …", replies go to the applicant);
   - a confirmation to the applicant.
