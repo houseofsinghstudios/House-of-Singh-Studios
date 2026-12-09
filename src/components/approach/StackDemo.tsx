@@ -29,7 +29,9 @@ export default function StackDemo({ images, caption, button }: Props) {
         {images.map((image, i) => (
           <li key={image.src} className="ap-tile" style={{ "--c": i % 3, "--r": Math.floor(i / 3) } as React.CSSProperties}>
             <div className="ap-tile-frame">
-              <Image src={image.src} alt={image.alt} fill sizes="(max-width: 1080px) 33vw, 20vw" loading="lazy" className="ap-tile-img" />
+              {/* Served as they are (the loader passes /public files through), so unoptimized: no srcset of
+                  identical addresses. */}
+              <Image src={image.src} alt={image.alt} fill unoptimized loading="lazy" className="ap-tile-img" />
             </div>
             <p className="editorial-label ap-tile-caption">{caption}</p>
           </li>
