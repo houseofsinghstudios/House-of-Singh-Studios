@@ -32,7 +32,8 @@ function checkEntries(data: Industries, index: readonly string[]) {
     assert.ok(page.title.endsWith(" | House of Singh Studios"), `${path}: title ends with the studio's name`);
     assert.equal(page.placement, `industry_${slug}`, path);
     assert.ok((SERVICE_IDS as readonly string[]).includes(page.plannerService), path);
-    assert.match(page.name, /^[A-Z][a-z0-9]*( [a-z0-9]+)*$/, `${path}: the name in sentence case`);
+    // Any lowercase letter after the capital, so an accented word ("Restaurants and cafés") passes.
+    assert.match(page.name, /^\p{Lu}[\p{Ll}0-9]*( [\p{Ll}0-9]+)*$/u, `${path}: the name in sentence case`);
     assert.equal(page.opening.split(/(?<=\.)\s+/).length, 2, `${path}: a two sentence opening`);
     // Every related service is a live service page; the work link is a real /work choice.
     for (const s of page.services) assert.ok(relatedService(s), `${path}: ${s} is a live service page`);
@@ -60,8 +61,8 @@ function checkEntries(data: Industries, index: readonly string[]) {
   }
 }
 
-test("the shipped page (coffee and tea) and the fixture follow the rules", () => {
-  assert.deepEqual([...INDUSTRY_INDEX], ["coffee-tea"]);
+test("the shipped pages and the fixture follow the rules", () => {
+  assert.deepEqual([...INDUSTRY_INDEX], ["coffee-tea", "restaurants-cafes", "jewellery", "beauty-cosmetics"]);
   const coffee = INDUSTRIES["coffee-tea"];
   assert.equal(coffee.title, "Coffee and Tea Branding | House of Singh Studios");
   assert.deepEqual([coffee.plannerService, coffee.placement], ["packaging", "industry_coffee-tea"]);
@@ -72,15 +73,32 @@ test("the shipped page (coffee and tea) and the fixture follow the rules", () =>
   assert.deepEqual([coffee.businessType, coffee.linkPhrase], ["food-and-drink", "coffee and tea brands"]);
   checkEntries(INDUSTRIES, INDUSTRY_INDEX);
   checkEntries(FIXTURE, FIXTURE_INDEX);
-  for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], "2026-12-08", `${path}: lastmod`);
-  assert.equal(STATIC_LASTMOD["/industries"], "2026-12-08");
+  // Batch 2 (owner approved copy, 9 Dec 2026, word for word).
+  const batch = (slug: string) => INDUSTRIES[slug];
+  assert.deepEqual(
+    ["restaurants-cafes", "jewellery", "beauty-cosmetics"].map((s) => [batch(s).title, batch(s).h1, batch(s).plannerService, batch(s).placement, batch(s).businessType, batch(s).linkPhrase]),
+    [
+      ["Restaurant and Café Branding | House of Singh Studios", "Branding for restaurants, cafés and bakeries", "identity", "industry_restaurants-cafes", "food-and-drink", "restaurants, cafés and bakeries"],
+      ["Jewellery Branding and Packaging | House of Singh Studios", "Branding and packaging for jewellery brands", "identity", "industry_jewellery", "fashion-and-jewellery", "jewellery brands"],
+      ["Beauty and Cosmetic Branding | House of Singh Studios", "Branding and packaging for beauty, skincare and fragrance brands", "packaging", "industry_beauty-cosmetics", "beauty-and-fragrance", "beauty, skincare and fragrance brands"],
+    ]
+  );
+  assert.deepEqual(batch("restaurants-cafes").caseStudies, ["bruno-bakehouse", "the-floreans"]);
+  assert.deepEqual(batch("jewellery").caseStudies, ["trilokchand-jewellers"]);
+  assert.deepEqual(batch("beauty-cosmetics").caseStudies, ["three"]);
+  assert.deepEqual(batch("restaurants-cafes").services, ["/services/brand-identity/menu-design", "/services/brand-identity/logo-design", "/services/brand-identity", "/services/creative-strategy"]);
+  assert.deepEqual(batch("jewellery").services, ["/services/brand-identity/logo-design", "/services/brand-identity/packaging-design", "/services/brand-identity", "/services/visual-media/product-photography"]);
+  assert.deepEqual(batch("beauty-cosmetics").services, ["/services/brand-identity/packaging-design", "/services/brand-identity", "/services/brand-identity/brand-guidelines", "/services/visual-media/product-photography"]);
+  for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], path === "/industries/coffee-tea" ? "2026-12-08" : "2026-12-09", `${path}: lastmod`);
+  assert.equal(STATIC_LASTMOD["/industries"], "2026-12-09");
+  assert.equal(HUB.description, "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, jewellery, and beauty and cosmetics.");
 });
 
 test("an industry page exists only from its entry; anything else is the 404", () => {
   assert.equal(industry("bakeries", FIXTURE)?.h1, "Branding for bakeries");
   assert.equal(industry("bakeries"), undefined, "the fixture never ships");
   assert.equal(industry("constructor"), undefined, "no inherited keys");
-  assert.deepEqual(allIndustries().map((i) => i.path), ["/industries/coffee-tea"]);
+  assert.deepEqual(allIndustries().map((i) => i.path), ["/industries/coffee-tea", "/industries/restaurants-cafes", "/industries/jewellery", "/industries/beauty-cosmetics"]);
   const route = read(ROUTE);
   assert.match(route, /export const revalidate = 60;/);
   assert.match(route, /return allIndustries\(\)\.map\(\(\{ slug \}\) => \(\{ slug \}\)\);/);
@@ -138,10 +156,15 @@ test("sitemap and llms.txt list only the industries that exist", () => {
   assert.doesNotMatch(buildLlmsTxt([], SERVICE_SUBPAGES, {}), /## Industries/, "no group without a page");
 });
 
-test("links in: By industry on the packaging design and product photography sub pages, no longer on /services", () => {
-  assert.deepEqual(liveIndustries(), [{ name: "Coffee and tea", path: "/industries/coffee-tea" }]);
+test("links in: By industry on the sub pages that fit each industry, no longer on /services", () => {
+  assert.deepEqual(liveIndustries().map((i) => i.name), ["Coffee and tea", "Restaurants and cafés", "Jewellery", "Beauty and cosmetics"]);
   assert.deepEqual(liveIndustries(["bakeries"]), [], "only industries that exist");
-  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["packaging-design"].industries, ["coffee-tea"]);
+  // Owner approved, 9 Dec 2026: every industry named here is live, so no link points at a missing page.
+  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["logo-design"].industries, ["restaurants-cafes", "jewellery", "beauty-cosmetics"]);
+  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["packaging-design"].industries, ["coffee-tea", "jewellery", "beauty-cosmetics"]);
+  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["menu-design"].industries, ["restaurants-cafes"]);
+  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["brand-guidelines"].industries, ["restaurants-cafes", "beauty-cosmetics"]);
+  for (const pillar of Object.values(SERVICE_SUBPAGES)) for (const sub of Object.values(pillar)) for (const slug of sub.industries ?? []) assert.ok(INDUSTRIES[slug], `${slug} is live`);
   assert.deepEqual(SERVICE_SUBPAGES["visual-media"]["product-photography"].industries, ["coffee-tea"]);
   const services = read("src/app/(site)/services/page.tsx");
   // /services no longer carries the line (Dec 2026): its (Industries) section replaces it from three pages.

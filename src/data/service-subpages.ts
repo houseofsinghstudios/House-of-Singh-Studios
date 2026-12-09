@@ -106,6 +106,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       ],
       plannerService: "identity",
       placement: "sub_logo-design",
+      industries: ["restaurants-cafes", "jewellery", "beauty-cosmetics"],
     },
     "packaging-design": {
       name: "Packaging design",
@@ -160,7 +161,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       ],
       plannerService: "packaging",
       placement: "sub_packaging-design",
-      industries: ["coffee-tea"],
+      industries: ["coffee-tea", "jewellery", "beauty-cosmetics"],
     },
     "menu-design": {
       name: "Menu design",
@@ -220,6 +221,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       ],
       plannerService: "identity",
       placement: "sub_menu-design",
+      industries: ["restaurants-cafes"],
     },
     "brand-guidelines": {
       name: "Brand guidelines",
@@ -288,6 +290,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       ],
       plannerService: "identity",
       placement: "sub_brand-guidelines",
+      industries: ["restaurants-cafes", "beauty-cosmetics"],
     },
   },
   "visual-media": {

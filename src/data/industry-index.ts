@@ -2,7 +2,7 @@
 // to accept an industry page's placement (industry_<slug>, parsePlacement), so the pages' copy
 // (src/data/industries.ts) never goes into its bundle. It must list exactly the entries of that file
 // (tests/industries.test.ts).
-export const INDUSTRY_INDEX: readonly string[] = ["coffee-tea"];
+export const INDUSTRY_INDEX: readonly string[] = ["coffee-tea", "restaurants-cafes", "jewellery", "beauty-cosmetics"];
 
 export const industryPlacement = (slug: string) => `industry_${slug}`;
 
