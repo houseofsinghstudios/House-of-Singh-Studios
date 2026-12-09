@@ -8,6 +8,7 @@ import {
 import { INDEX_IMAGE_MAX, SECTOR_OPTIONS } from "../../src/lib/work-index";
 import { repeatedDiscipline, WWD_MAX_ENTRIES } from "../../src/lib/what-we-do";
 import { services } from "../../src/data/services";
+import { associateField, creditsField } from "./caseStudyAssociate";
 
 // The 30 disciplines of the homepage What we do, straight from the four services (one list, no copy).
 const WWD_DISCIPLINE_OPTIONS = services.flatMap((s) => s.deliverables.map((d) => ({ title: `${d.name} (${s.name})`, value: d.name })));
@@ -82,7 +83,7 @@ export default defineType({
       title: "Project type",
       type: "string",
       description:
-        "Every project must say what it is. Explorations and Parallel projects never show as client work. Exploration: self initiated work for an invented brand. Parallel: a real business reimagined with written permission. Commons: pro bono work.",
+        "Every project must say what it is. Explorations and Parallel projects never show as client work. Exploration: self initiated work for an invented brand. Parallel: a real business reimagined with written permission. Commons: pro bono work. Studio Associate: a piece by an invited designer in our network, credited to them, never presented as studio work.",
       options: {
         // Must match src/lib/initiatives/types.ts and scripts/import-portfolio/lib/config.mjs.
         list: [
@@ -90,6 +91,7 @@ export default defineType({
           { title: "Exploration", value: "exploration" },
           { title: "Parallel", value: "parallel" },
           { title: "Commons", value: "commons" },
+          { title: "Studio Associate", value: "associate" },
         ],
         layout: "radio",
       },
@@ -98,6 +100,8 @@ export default defineType({
       initialValue: "client",
       validation: (rule) => rule.required(),
     }),
+    associateField,
+    creditsField,
     defineField({
       name: "heroShow",
       title: "Show in the homepage hero",

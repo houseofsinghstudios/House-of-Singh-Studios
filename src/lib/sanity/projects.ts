@@ -7,7 +7,7 @@ import { coverAlt, projectAlt } from "@/lib/alt-text";
 import type { Project } from "@/data/projects";
 import type { PortableTextBlock as PortableTextBody } from "@portabletext/react";
 import type { BlockImage, CaseStudyBlock, ProjectDetail, ProjectDetailImage } from "@/data/projectDetails";
-import { projectType, type ProjectType } from "@/lib/initiatives/types";
+import { STUDIO_WORK_GROQ, projectType, type ProjectType } from "@/lib/initiatives/types";
 import { heroObjectPosition, sortHeroProjects, type HeroFit, type HeroImage, type HeroProject } from "@/lib/homepage-hero";
 import { sortIndexProjects, toIndexProject, type IndexProject, type IndexProjectDoc } from "@/lib/work-index";
 import { pickWork, type WwdProjectDoc, type WwdWork } from "@/lib/what-we-do";
@@ -37,6 +37,9 @@ const blocksProjection = `blocks[] {
 // Published documents only, the same filter in every query (and the client reads the published
 // perspective as well): no drafts, no release versions.
 const PUBLISHED = `!(_id in path("drafts.**")) && !(_id in path("versions.**"))`;
+// Every case study query reads studio work only: Studio Associate pieces stay out of every page, list,
+// order and count (isStudioWork, src/lib/initiatives/types.ts). Guard: tests/associates-model.test.ts.
+const STUDIO_CASE = `_type == "caseStudy" && ${STUDIO_WORK_GROQ}`;
 
 // Everything a case study page and the /work list read.
 const caseStudyFields = `
@@ -75,20 +78,20 @@ const caseStudyFields = `
 // A case study card: the service pages' rows and the "Related work" row under an article.
 const caseStudyCardFields = `title, "slug": slug.current, client, industry, overview, disciplines, projectType, featuredImage`;
 
-const allProjectsQuery = `*[_type == "caseStudy" && ${PUBLISHED}] | order(publishedAt desc) {${caseStudyFields}}`;
+const allProjectsQuery = `*[${STUDIO_CASE} && ${PUBLISHED}] | order(publishedAt desc) {${caseStudyFields}}`;
 
-const projectBySlugQuery = `*[_type == "caseStudy" && slug.current == $slug && ${PUBLISHED}][0] {${caseStudyFields}}`;
+const projectBySlugQuery = `*[${STUDIO_CASE} && slug.current == $slug && ${PUBLISHED}][0] {${caseStudyFields}}`;
 
 // A case study page: that case study in full, and every case study's slug and title in the /work
 // order, only to find the next project (the list wraps round).
 const projectDetailQuery = `{
   "doc": ${projectBySlugQuery},
-  "order": *[_type == "caseStudy" && ${PUBLISHED}] | order(publishedAt desc) { "slug": slug.current, title }
+  "order": *[${STUDIO_CASE} && ${PUBLISHED}] | order(publishedAt desc) { "slug": slug.current, title }
 }`;
 
 // The homepage hero: case studies marked "Show in the homepage hero" that have a slug and at least one
 // hero image. Ordered in code (src/lib/homepage-hero.ts), not here.
-const heroProjectsQuery = `*[_type == "caseStudy" && heroShow == true && defined(slug.current) && count(heroImages) > 0 && ${PUBLISHED}] {
+const heroProjectsQuery = `*[${STUDIO_CASE} && heroShow == true && defined(slug.current) && count(heroImages) > 0 && ${PUBLISHED}] {
   title,
   "slug": slug.current,
   heroName,
@@ -123,7 +126,7 @@ const indexImageProjection = `{
     "lqip": asset->metadata.lqip
   }`;
 
-const indexProjectsQuery = `*[_type == "caseStudy" && defined(slug.current) && ${PUBLISHED}] | order(publishedAt desc) {
+const indexProjectsQuery = `*[${STUDIO_CASE} && defined(slug.current) && ${PUBLISHED}] | order(publishedAt desc) {
   title,
   "slug": slug.current,
   sector,
@@ -644,7 +647,7 @@ function firstSentence(text: unknown): string {
   return (match ? match[0] : trimmed).trim();
 }
 
-const serviceCategoryQuery = `*[_type == "caseStudy" && (defined(serviceCategories) || defined(serviceCategory)) && ${PUBLISHED}] | order(publishedAt desc) {
+const serviceCategoryQuery = `*[${STUDIO_CASE} && (defined(serviceCategories) || defined(serviceCategory)) && ${PUBLISHED}] | order(publishedAt desc) {
   ${caseStudyCardFields},
   ${serviceCategoriesProjection}
 }`;
@@ -702,7 +705,7 @@ export async function getProjectCards(): Promise<ServiceProject[]> {
   return readSanity(
     "case study cards",
     async () => {
-      const docs = await client.fetch<CaseStudyDoc[]>(`*[_type == "caseStudy" && defined(slug.current) && ${PUBLISHED}] | order(publishedAt desc) { ${caseStudyCardFields} }`);
+      const docs = await client.fetch<CaseStudyDoc[]>(`*[${STUDIO_CASE} && defined(slug.current) && ${PUBLISHED}] | order(publishedAt desc) { ${caseStudyCardFields} }`);
       return Array.isArray(docs) ? docs.map(toServiceProject).filter((p: ServiceProject) => p.slug) : [];
     },
     () => []
@@ -717,7 +720,7 @@ export interface PlannerCaseStudy {
   workDelivered: string[];
 }
 
-const plannerCaseStudiesQuery = `*[_type == "caseStudy" && defined(slug.current) && count(workDelivered) > 0 && ${PUBLISHED}] | order(publishedAt desc) {
+const plannerCaseStudiesQuery = `*[${STUDIO_CASE} && defined(slug.current) && count(workDelivered) > 0 && ${PUBLISHED}] | order(publishedAt desc) {
   "title": title,
   "slug": slug.current,
   workDelivered
@@ -741,7 +744,7 @@ export async function getPlannerCaseStudies(): Promise<PlannerCaseStudy[]> {
 
 // ── Initiatives: published case studies of one project type, newest first ──
 
-const projectsByTypeQuery = `*[_type == "caseStudy" && projectType in $types && defined(slug.current) && ${PUBLISHED}] | order(publishedAt desc) {
+const projectsByTypeQuery = `*[${STUDIO_CASE} && projectType in $types && defined(slug.current) && ${PUBLISHED}] | order(publishedAt desc) {
   title,
   "slug": slug.current,
   year,
@@ -755,7 +758,7 @@ const projectsByTypeQuery = `*[_type == "caseStudy" && projectType in $types && 
 // Grouped by type. Empty lists when Sanity has none (or, while building, cannot be reached): pages
 // show their empty line.
 export async function getProjectsByType(types: ProjectType[]): Promise<Record<ProjectType, Project[]>> {
-  const empty = (): Record<ProjectType, Project[]> => ({ client: [], exploration: [], parallel: [], commons: [] });
+  const empty = (): Record<ProjectType, Project[]> => ({ client: [], exploration: [], parallel: [], commons: [], associate: [] });
   return readSanity(
     "case studies by type",
     async () => {
@@ -776,7 +779,7 @@ export async function getProjectsByType(types: ProjectType[]): Promise<Record<Pr
 // ── Homepage (02) What we do: the real work behind each discipline ──
 
 // Projects with at least one "What we do" entry. Ordered and filtered in code (src/lib/what-we-do.ts).
-const whatWeDoQuery = `*[_type == "caseStudy" && defined(slug.current) && count(whatWeDo) > 0 && ${PUBLISHED}] {
+const whatWeDoQuery = `*[${STUDIO_CASE} && defined(slug.current) && count(whatWeDo) > 0 && ${PUBLISHED}] {
   "slug": slug.current,
   title,
   heroName,

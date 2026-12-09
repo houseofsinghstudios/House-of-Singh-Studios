@@ -2,6 +2,7 @@
 // The words come from src/data/services.ts (WhatWeDoSection reads them on the server); the
 // real work behind a discipline comes from the Studio "What we do" fieldset (getWhatWeDoWork).
 import { asText } from "./as-text";
+import { isStudioWork } from "./initiatives/types";
 
 interface WwdDiscipline {
   name: string;
@@ -145,12 +146,12 @@ const order = (p: WwdProjectDoc) => (typeof p.homeOrder === "number" && Number.i
 
 // Only commissioned work is used: projects marked client or Commons. Explorations, Parallel projects and
 // projects with no type are never used, so "See it in <name>" never reads as client work when it is
-// not. Then by Homepage order (none last), then newest, then title.
+// not; never a Studio Associate piece (isStudioWork). Then by Homepage order (none last), then newest, then title.
 const COMMISSIONED = new Set(["client", "commons"]);
 
 export function rankWorkProjects(docs: readonly WwdProjectDoc[]): WwdProjectDoc[] {
   return docs
-    .filter((p) => asText(p.slug) && COMMISSIONED.has(asText(p.projectType)))
+    .filter((p) => asText(p.slug) && isStudioWork(p.projectType) && COMMISSIONED.has(asText(p.projectType)))
     .sort((a, b) => order(a) - order(b) || asText(b.publishedAt).localeCompare(asText(a.publishedAt)) || asText(a.title).localeCompare(asText(b.title)));
 }
 

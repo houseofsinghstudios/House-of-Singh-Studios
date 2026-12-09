@@ -1,7 +1,7 @@
 import type { StructureResolver } from "sanity/structure";
 
-// Services (a reference copy of the code) and network members are listed under their own titles, by
-// their order. Everything else is listed as before. The Service Pricing singleton and its schema were
+// Services (a reference copy of the code), network members and Studio Associates are listed under
+// their own titles, by their order. Everything else is listed as before. The Service Pricing singleton and its schema were
 // removed on 22 Nov 2026 (nothing read them since 20 Nov 2026).
 //
 // Types the site never reads: hidden from the desk and from every "create new" menu. Their schemas
@@ -12,6 +12,7 @@ export const HIDDEN_TYPES = ["teamMember", "package"];
 const ORDERED_LISTS: Record<string, string> = {
   service: "Services (reference copy)",
   networkMember: "Network members",
+  associate: "Studio Associates",
 };
 
 // Listed under a plural title of their own.

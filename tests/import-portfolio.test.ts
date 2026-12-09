@@ -40,19 +40,20 @@ test("checkProjectType: missing fails naming the file; every allowed value passe
   assert.equal(missing.projectType, undefined, "never defaulted to client");
   assert.equal(errors.length, 1);
   assert.match(errors[0], /^imports\/bruno\/project\.json has no "projectType"\./);
-  assert.match(errors[0], /add one of client, exploration, parallel, commons/);
+  assert.match(errors[0], /add one of client, exploration, parallel, commons, associate/);
 
-  assert.deepEqual(PROJECT_TYPES, ["client", "exploration", "parallel", "commons"]);
+  assert.deepEqual(PROJECT_TYPES, ["client", "exploration", "parallel", "commons", "associate"]);
   for (const value of PROJECT_TYPES) {
     const e: string[] = [];
-    checkProjectType({ projectType: value }, e);
+    // An associate piece also names its associate (tests/associates-model.test.ts).
+    checkProjectType(value === "associate" ? { projectType: value, associate: "jane-doe" } : { projectType: value }, e);
     assert.deepEqual(e, [], value);
   }
   for (const bad of ["Client", "pro-bono", "", 3, null, ["parallel"]]) {
     const e: string[] = [];
     checkProjectType({ projectType: bad }, e);
     assert.equal(e.length, 1, String(bad));
-    assert.match(e[0], /must be one of: client, exploration, parallel, commons/);
+    assert.match(e[0], /must be one of: client, exploration, parallel, commons, associate/);
   }
 });
 

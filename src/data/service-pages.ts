@@ -10,6 +10,7 @@
 type PlannerService = "identity" | "website" | "photo" | "video" | "strategy";
 type ServicePlacement = "service_brand_identity" | "service_digital_design" | "service_visual_media" | "service_creative_strategy";
 import { STUDIO_PROJECTS, STUDIO_INDUSTRIES, STUDIO_PROOF_LINE } from "@/lib/constants/studio-proof";
+import { isStudioWork } from "@/lib/initiatives/types";
 
 export type ServicePageSection = {
   // The small editorial label, in brackets, sentence case.
@@ -194,7 +195,7 @@ export function servicePageCopy(slug: string): ServicePageCopy | undefined {
 
 // Related work's order: the page's lead case studies first, in the order given, then the rest with
 // client and Commons work before explorations and Parallel projects (each keeps its label on the card),
-// otherwise as Sanity returns them (newest first).
+// otherwise as Sanity returns them (newest first). Studio work only: a Studio Associate piece never shows.
 export function orderServiceProjects<T extends { slug: string; projectType?: string | null }>(slug: string, projects: T[]): T[] {
   const lead = servicePageCopy(slug)?.leadCaseStudies ?? [];
   const rank = (p: T) => {
@@ -202,5 +203,8 @@ export function orderServiceProjects<T extends { slug: string; projectType?: str
     if (i >= 0) return i;
     return lead.length + (p.projectType === "client" || p.projectType === "commons" ? 0 : 1);
   };
-  return projects.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(({ p }) => p);
+  return projects
+    .filter((p) => isStudioWork(p.projectType))
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(({ p }) => p);
 }
