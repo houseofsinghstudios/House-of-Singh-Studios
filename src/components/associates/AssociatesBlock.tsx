@@ -8,6 +8,7 @@
 // showAssociates is true (the page decides).
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import IntentLink from "@/components/IntentLink";
 import { track } from "@/lib/analytics";
 import { placePreview } from "@/lib/what-we-do";
@@ -50,6 +51,7 @@ function Row({ a, n, onEnter, onMove, onLeave }: { a: ShownAssociate; n: number;
 export default function AssociatesBlock({ associates }: { associates: ShownAssociate[] }) {
   const previewRef = useRef<HTMLDivElement>(null);
   const wordsRef = useRef<Element | null>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
   const [armed, setArmed] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
 
@@ -57,11 +59,13 @@ export default function AssociatesBlock({ associates }: { associates: ShownAssoc
     if (!wantsPreview(e) || !a.piece.preview) return;
     setArmed(true);
     wordsRef.current = (e.currentTarget as HTMLElement).querySelector(".as-row-words");
-    move(previewRef.current, wordsRef.current, { x: e.clientX, y: e.clientY });
+    pointer.current = { x: e.clientX, y: e.clientY };
+    move(previewRef.current, wordsRef.current, pointer.current);
     setCurrent(a.slug);
   };
   const onMove = (e: React.PointerEvent) => {
-    if (current) move(previewRef.current, wordsRef.current, { x: e.clientX, y: e.clientY });
+    pointer.current = { x: e.clientX, y: e.clientY };
+    if (current) move(previewRef.current, wordsRef.current, pointer.current);
   };
   const onLeave = () => setCurrent(null);
 
@@ -74,25 +78,38 @@ export default function AssociatesBlock({ associates }: { associates: ShownAssoc
           <Row key={a.slug} a={a} n={i + 1} onEnter={onEnter} onMove={onMove} onLeave={onLeave} />
         ))}
       </ol>
-      <div className="as-preview" ref={previewRef} aria-hidden="true" data-show={current ? true : undefined}>
-        <div className="as-preview-frame">
-          {armed &&
-            associates.map((a) =>
-              a.piece.preview ? (
-                <Image
-                  key={a.slug}
-                  src={a.piece.preview.src}
-                  alt=""
-                  fill
-                  sizes="300px"
-                  className="as-preview-img"
-                  data-on={current === a.slug ? true : undefined}
-                  style={{ objectFit: "cover", objectPosition: a.piece.preview.position }}
-                />
-              ) : null
-            )}
-        </div>
-      </div>
+      {/* The preview is fixed to the viewport, so it lives on document.body: the About section reveals
+          with a transform, and a transformed ancestor would turn position: fixed into positioning inside
+          it. Mounted once armed (the pointer's first entry), so nothing renders before then. */}
+      {armed &&
+        createPortal(
+          <div
+            className="as-preview"
+            // Placed as soon as it mounts, so the first hover shows it beside the pointer at once.
+            ref={(el) => {
+              previewRef.current = el;
+              if (el && pointer.current) move(el, wordsRef.current, pointer.current);
+            }}
+            aria-hidden="true" data-show={current ? true : undefined}>
+            <div className="as-preview-frame">
+              {associates.map((a) =>
+                  a.piece.preview ? (
+                    <Image
+                      key={a.slug}
+                      src={a.piece.preview.src}
+                      alt=""
+                      fill
+                      sizes="300px"
+                      className="as-preview-img"
+                      data-on={current === a.slug ? true : undefined}
+                      style={{ objectFit: "cover", objectPosition: a.piece.preview.position }}
+                    />
+                  ) : null
+                )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

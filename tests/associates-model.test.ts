@@ -379,6 +379,9 @@ test("the About block: the anchor, the rows, the whole row a link, the hover pre
   assert.match(block, /href=\{`\/work\/\$\{a\.piece\.slug\}`\}/);
   assert.match(block, /placePreview\(pointer, words\.getBoundingClientRect\(\)/);
   assert.match(block, /\{armed &&/, "images only after the pointer first enters");
+  // Fixed to the viewport from document.body: the About section reveals with a transform, which would
+  // otherwise turn position: fixed into positioning inside it (found in the fixture check, Dec 2026).
+  assert.match(block, /createPortal\(\s*<div\s+className="as-preview"[\s\S]*?document\.body\s*\)/);
   assert.match(block, /sizes="300px"/);
   assert.doesNotMatch(block, /\spriority[\s=/>]/, "never a priority image");
   const css = read("src/components/associates/associates.css");
