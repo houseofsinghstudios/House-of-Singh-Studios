@@ -3,8 +3,9 @@
 // fails if a code page is missing.
 
 // Code pages listed in the sitemap, besides the service pages from src/data/services.ts and the
-// service sub pages from src/data/service-subpages.ts (each sub page needs its own date below).
-export const STATIC_PAGES = ["", "/about", "/ai", "/brand-pulse", "/careers", "/contact", "/insights", "/partners", "/privacy", "/services", "/start", "/terms", "/work", "/initiatives"];
+// service sub pages from src/data/service-subpages.ts and the industry pages and their hub from
+// src/data/industries.ts (each needs its own date below).
+export const STATIC_PAGES = ["", "/about", "/ai", "/brand-pulse", "/careers", "/contact", "/insights", "/partners", "/privacy", "/services", "/start", "/terms", "/work", "/initiatives", "/industries"];
 
 export const STATIC_LASTMOD: Record<string, string> = {
   "": "2026-10-28",
@@ -32,6 +33,8 @@ export const STATIC_LASTMOD: Record<string, string> = {
   "/services/brand-identity/menu-design": "2026-12-08",
   "/services/brand-identity/brand-guidelines": "2026-12-08",
   "/services/visual-media/product-photography": "2026-12-08",
+  "/industries": "2026-12-08",
+  "/industries/coffee-tea": "2026-12-08",
 };
 
 // A programme page added later takes the Initiatives date until it has its own.

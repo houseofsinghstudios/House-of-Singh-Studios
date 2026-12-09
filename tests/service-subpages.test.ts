@@ -10,7 +10,7 @@ import { SERVICE_SUBPAGES, allSubpages, serviceSubpage, subpagesOf, type Service
 import { SUBPAGE_INDEX, subpagePlacements } from "@/data/service-subpage-index";
 import { HUB_FAQS, HUB_LINE } from "@/data/services-hub";
 import { services } from "@/data/services";
-import { PILLAR_NAMES, breadcrumbItems, servicePath } from "@/lib/service-path";
+import { PILLAR_NAMES, breadcrumbItems, moreInLabel, servicePath } from "@/lib/service-path";
 import { buildLlmsTxt } from "@/lib/llms";
 import { STATIC_LASTMOD } from "@/lib/sitemap-dates";
 import { parsePlacement } from "@/lib/project-planner/start-links";
@@ -149,7 +149,11 @@ test("links between levels: only when sub pages exist, and every sub page links 
   assert.match(pages, / See \[product photography\]\(\/services\/visual-media\/product-photography\)\.",/);
   assert.deepEqual(subpagesOf("brand-identity", FIXTURE).map((s) => s.page.name), ["Rebranding"]);
   assert.match(read("src/components/services/ServiceMoreLinks.tsx"), /if \(links\.length === 0\) return null;/);
-  assert.match(read("src/components/services/ServiceMoreLinks.tsx"), /\(More in \{pillarName\.toLowerCase\(\)\}\)/);
+  // The label is the caller's: "(More in brand identity)" on pillars and sub pages (moreInLabel).
+  assert.equal(moreInLabel("Brand identity"), "(More in brand identity)");
+  assert.match(read("src/components/services/ServiceMoreLinks.tsx"), /\{label\}/);
+  assert.match(read("src/components/services/ServiceDetail.tsx"), /label=\{moreInLabel\(PILLAR_NAMES\[slug\] \?\? service\.name\)\}/);
+  assert.match(read("src/components/services/ServiceSubpage.tsx"), /<ServiceMoreLinks label=\{moreInLabel\(pillarName\)\} links=\{more\} \/>/);
   assert.match(read("src/components/services/ServiceDetail.tsx"), /links=\{subpagesOf\(slug\)\.map/);
   assert.match(read("src/components/services/ServiceBlocks.tsx"), /\{subpagesOf\(block\.slug\)\.length > 0 && \(/);
   // The sub page's own list opens with its pillar.

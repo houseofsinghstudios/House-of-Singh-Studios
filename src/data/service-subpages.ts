@@ -26,6 +26,9 @@ export type ServiceSubpage = {
   plannerService: Exclude<ServiceId, "unsure">;
   // sub_<sub slug>, which the planner records as attribution.entryPlacement.
   placement: string;
+  // Industry page slugs (src/data/industries.ts) for a "By industry" line after the sections; only the
+  // ones that exist show.
+  industries?: string[];
 };
 
 export type ServiceSubpages = Record<string, Record<string, ServiceSubpage>>;
@@ -157,6 +160,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       ],
       plannerService: "packaging",
       placement: "sub_packaging-design",
+      industries: ["coffee-tea"],
     },
     "menu-design": {
       name: "Menu design",
@@ -342,6 +346,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       ],
       plannerService: "photo",
       placement: "sub_product-photography",
+      industries: ["coffee-tea"],
     },
   },
 };

@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { buildLlmsTxt } from "@/lib/llms";
 import { allSubpages } from "@/data/service-subpages";
+import { HUB, allIndustries } from "@/data/industries";
 import { services } from "@/data/services";
 import { siteGraph } from "@/lib/site-graph";
 
@@ -64,6 +65,12 @@ test("no service answer and no llms.txt line states the studio's own price", () 
     for (const f of sub.faqs) assert.ok(!statesStudioPrice(f.answer), `${page}: ${f.question}`);
     for (const sec of sub.sections) for (const text of [sec.body ?? "", ...(sec.list ?? []), sec.after ?? ""]) assert.ok(!statesStudioPrice(text), `${page}: ${sec.heading}`);
     for (const text of [sub.description, sub.opening]) assert.ok(!statesStudioPrice(text), page);
+  }
+  // The industry pages (src/data/industries.ts), the same way.
+  for (const { path: page, page: ind } of allIndustries()) {
+    for (const f of ind.faqs) assert.ok(!statesStudioPrice(f.answer), `${page}: ${f.question}`);
+    for (const sec of ind.sections) for (const text of [sec.body ?? "", ...(sec.list ?? []), sec.after ?? ""]) assert.ok(!statesStudioPrice(text), `${page}: ${sec.heading}`);
+    for (const text of [ind.description, ind.opening, HUB.description, HUB.intro]) assert.ok(!statesStudioPrice(text), page);
   }
   const txt = buildLlmsTxt([{ slug: "branding-agency-pricing-toronto", title: "Branding Agency Pricing in Toronto", description: "What Toronto studios and agencies charge." }]);
   for (const line of txt.split("\n")) assert.ok(!statesStudioPrice(line), line);
