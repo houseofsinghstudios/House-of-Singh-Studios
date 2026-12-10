@@ -2,6 +2,7 @@
 // and its BreadcrumbList, the hub, the sitemap and llms.txt, the planner placement, the links in from
 // /services and the sub pages, and the house style and price rules. A fixture (tests/fixtures) stands
 // in for a page that does not ship. Run with: npm run test
+import { SITE_LINKS } from "@/components/layout/site-links";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -173,6 +174,8 @@ test("links in: By industry on the sub pages that fit each industry, no longer o
   const line = read("src/components/industries/IndustryLine.tsx");
   assert.match(line, /if \(links\.length === 0\) return null;/);
   assert.match(line, /<span className="ind-line-label">By industry:<\/span>/);
-  // Not in the header or the footer until there are three or four pages (owner decision, Dec 2026).
-  assert.doesNotMatch(read("src/components/layout/site-links.ts"), /industries/i);
+  // Never in the header (owner decision, Dec 2026): not among the header's pages, and the header names
+  // no industries list. The footer and the drawer's second group show it from three live pages.
+  assert.ok(!SITE_LINKS.some((link) => /industries/i.test(link.href)));
+  assert.doesNotMatch(read("src/components/layout/Header.tsx"), /industries/i);
 });

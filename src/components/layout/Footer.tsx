@@ -6,25 +6,18 @@ import { CONSENT_COPY } from "@/lib/constants/consent";
 import { CLARITY_HOST } from "@/lib/constants/clarity";
 import { PRIVACY_CHOICES_EVENT } from "@/components/consent/ConsentManager";
 import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
-import { showIndustrySection } from "@/data/industry-index";
+import { COMPANY_LINKS, industriesLinks } from "./site-links";
 
 // Three columns of four links, grouped by what the visitor wants: the work, the studio, a way to start.
 // Commons is linked from the About page and the Initiatives page, not here. Studio gains "Industries"
-// after Services once INDUSTRY_SECTION_MIN industry pages are live (owner decision, Dec 2026), counted
-// from the slugs only index, so no page copy comes into the browser.
+// after Services once INDUSTRY_SECTION_MIN industry pages are live (owner decision, Dec 2026; industriesLinks
+// and COMPANY_LINKS in site-links.ts, shared with the phone drawer's second group).
 const STUDIO_LINKS = [
   { label: "Services", href: "/services" },
-  ...(showIndustrySection() ? [{ label: "Industries", href: "/industries" }] : []),
+  ...industriesLinks(),
   { label: "Work", href: "/work" },
   { label: "Approach", href: "/approach" },
   { label: "Insights", href: "/insights" },
-];
-
-const COMPANY_LINKS = [
-  { label: "About", href: "/about" },
-  { label: "Initiatives", href: "/initiatives" },
-  { label: "Partners", href: "/partners" },
-  { label: "Careers", href: "/careers" },
 ];
 
 const START_LINKS = [

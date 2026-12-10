@@ -5,7 +5,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { HIDE_AFTER, INITIAL_SCROLL, SCROLLED_AT, THRESHOLD, isScrolled, nextHeaderScroll, type HeaderScroll } from "@/lib/header-scroll";
-import { SITE_LINKS } from "@/components/layout/site-links";
+import { COMPANY_LINKS, DRAWER_MORE_LINKS, SITE_LINKS } from "@/components/layout/site-links";
+import { showIndustrySection } from "@/data/industry-index";
 import { formatTorontoTime, torontoTime } from "@/lib/toronto-time";
 
 // Scrolls through a list of positions and gives the state after each.
@@ -109,6 +110,24 @@ test("drawer: a disclosure the menu button controls, six links including Contact
   for (const closes of [/e\.key === "Escape"/, /className="menu-scrim"[^>]*onClick=\{onClose\}/, /onClick=\{onClose\}\s*style/, /SWIPE_CLOSE_PX = 60/]) assert.match(drawer, closes);
   assert.match(drawer, /EditorialLabel text="Studio"/);
   assert.match(drawer, /EditorialLabel text="Local time"/);
+});
+
+test("drawer: a quieter second group under the main links, from the shared lists", () => {
+  const drawer = readFileSync("src/components/layout/MenuDrawer.tsx", "utf8");
+  // Industries (while the industry section shows), then the company pages but About (a main link).
+  assert.deepEqual(DRAWER_MORE_LINKS.map((l) => l.label), [...(showIndustrySection() ? ["Industries"] : []), "Initiatives", "Partners", "Careers"]);
+  assert.deepEqual(COMPANY_LINKS.map((l) => l.label), ["About", "Initiatives", "Partners", "Careers"], "the footer's Company column");
+  assert.match(drawer, /<nav className="menu-drawer-more" aria-label="More pages">/);
+  assert.doesNotMatch(drawer, /label: "(Industries|Initiatives|Partners|Careers)"/, "nothing retyped");
+  // After the main links in the stagger, in the same drawer, so Tab wraps through them too.
+  assert.match(drawer, /const MORE_LINKS = DRAWER_MORE_LINKS\.map\(\(link, i\) => \(\{ \.\.\.link, i: DRAWER_LINKS\.length \+ i \}\)\);/);
+  assert.ok(drawer.indexOf('className="menu-drawer-more"') < drawer.indexOf("<DrawerFoot"));
+  assert.match(drawer, /className="mobile-nav-link mobile-nav-link--more"\s+onClick=\{onClose\}/);
+  const css = readFileSync("src/app/globals.css", "utf8");
+  assert.match(css, /\.menu-drawer-more \{[^}]*margin-top: 32px;[^}]*border-top: 1px solid var\(--border\);/);
+  assert.match(css, /\.mobile-nav-link--more \{\s*min-height: 44px;\s*font-size: 15px;\s*line-height: 22px;\s*font-weight: 400;[^}]*color: var\(--text-secondary\);/);
+  // The desktop header is unchanged: its five pages only.
+  assert.doesNotMatch(readFileSync("src/components/layout/Header.tsx", "utf8"), /DRAWER_MORE_LINKS|COMPANY_LINKS/);
 });
 
 test("the menu button morphs into the close cross, above the drawer; instantly with reduced motion", () => {
