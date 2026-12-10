@@ -47,7 +47,7 @@ export type Industries = Record<string, Industry>;
 export const HUB = {
   title: "Industries | House of Singh Studios",
   description:
-    "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, jewellery, and beauty and cosmetics.",
+    "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, ice cream and gelato, jewellery, and beauty and cosmetics.",
   h1: "Industries we know from the inside",
   intro:
     "We write an industry page only where we have done real client work in it. Each one shows that work, what we have learned about how customers choose in that market, and the questions owners ask us most.",
@@ -222,6 +222,85 @@ export const INDUSTRIES: Industries = {
     ],
     plannerService: "identity",
     placement: "industry_restaurants-cafes",
+  },
+  "ice-cream-gelato": {
+    name: "Ice cream and gelato",
+    title: "Ice Cream and Gelato Branding | House of Singh Studios",
+    description:
+      "Branding, packaging and signage for ice cream and gelato shops, built as one system. Work for Lenta Gelato. Toronto design studio.",
+    h1: "Branding and packaging for ice cream and gelato brands",
+    opening:
+      "House of Singh Studios builds brands for ice cream and gelato businesses in Toronto and across Canada: the mark, the cups and pints, the menu board and the shop, designed as one system. Our recent work includes the complete brand for Lenta Gelato, a new gelato brand, from its snail mascot to its packaging, signage and staff apparel.",
+    sections: [
+      {
+        heading: "Customers choose at the counter",
+        body: "In an ice cream or gelato shop, the decision happens at the counter, in a few seconds, between the flavours in front of the customer. The menu board, the flavour labels and the cups do most of the selling. For Lenta Gelato, the flavour board uses the brand's cream and terracotta on every plaque, so the shop reads as one brand from the door to the spoon.",
+      },
+      {
+        heading: "Packaging that works in the freezer and the hand",
+        body: "A gelato brand rarely has one package. It has pints, cups in several sizes, takeaway tubs, cone jackets, lids, labels and bags. We design them as one system: the same marks and the same main colours on every piece, so a full freezer of pints reads as one brand, and a new flavour needs a new label, not a new design.",
+      },
+      {
+        heading: "A name and a mark people remember",
+        body: "A shop brand needs something customers can point at and talk about. Lenta is Italian for slow, and its mark turns that into a picture: a snail with a gelato swirl for a shell, holding a spoon. One idea like that carries from the hanging sign to the cone jacket to the staff apron.",
+      },
+      {
+        heading: "What we design for ice cream and gelato brands",
+        list: [
+          "Logo and mascot",
+          "Brand guidelines",
+          "Packaging for pints, cups, tubs and cone jackets",
+          "Flavour labels and menu boards",
+          "Storefront signage and window lettering",
+          "Takeaway bags and staff apparel",
+        ],
+        after: "Every piece follows the same rules, so the sign, the cup and the apron look like they came from the same shop.",
+      },
+      {
+        heading: "Ready before opening day",
+        body: "The brand is best finished before the shop opens, because the cups, signs and aprons all have to be ordered from it. For Lenta Gelato, we built the brand while the owners developed their flavours and the first store was under construction, so everything could be produced from one set of rules. Read [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+      },
+    ],
+    caseStudies: ["lenta-gelato"],
+    services: [
+      "/services/brand-identity/packaging-design",
+      "/services/brand-identity/logo-design",
+      "/services/brand-identity/brand-guidelines",
+      "/services/brand-identity",
+    ],
+    insights: ["packaging-design-cost-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-trends-2027"],
+    businessType: "food-and-drink",
+    linkPhrase: "ice cream and gelato brands",
+    linkedFrom: ["packaging-design-cost-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-trends-2027"],
+    faqs: [
+      {
+        question: "How do you brand an ice cream or gelato shop?",
+        answer:
+          "We start with what makes the shop different, such as how the ice cream is made or where it comes from, and turn it into one mark that works as small as a cup lid and as large as a sign. Then we set two or three colours and a system for flavour labels, so every new flavour fits. For Lenta Gelato, the idea was slowness: the name means slow in Italian, and the mascot is a snail.",
+      },
+      {
+        question: "Do you design ice cream packaging?",
+        answer:
+          "Yes: pints, cups, takeaway tubs, cone jackets, lids, flavour labels and bags, designed as one system rather than one item at a time. Lenta Gelato's packaging covers all of these from the same marks and colours.",
+      },
+      {
+        question: "How much does ice cream branding cost?",
+        answer:
+          "In Canada, a focused logo project with a design studio typically costs about $1,000 to $5,000, and complete identity systems cost more. Packaging design typically costs $300 to $2,500 per product with a freelancer and $2,500 to $15,000 with a boutique studio. See [what a logo costs in Canada](/insights/how-much-does-a-logo-cost-in-canada) and [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+      },
+      {
+        question: "Should the brand be ready before the shop opens?",
+        answer:
+          "Yes. Signs, cups, menu boards and aprons all have to be ordered from the brand, often weeks ahead. Lenta Gelato's brand was finished before opening day, so everything could be produced from one set of rules.",
+      },
+      {
+        question: "Do you work with ice cream and gelato businesses outside Toronto?",
+        answer:
+          "Yes. We work with businesses across Canada and the United States, on calls and shared files, with one senior contact throughout.",
+      },
+    ],
+    plannerService: "identity",
+    placement: "industry_ice-cream-gelato",
   },
   jewellery: {
     name: "Jewellery",

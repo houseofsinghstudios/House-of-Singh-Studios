@@ -174,7 +174,12 @@ test("sitemap and llms.txt list only the sub pages that exist, under their pilla
   const visual = shipped.findIndex((l) => l.includes("(https://studios.houseofsingh.com/services/visual-media)"));
   assert.match(shipped[visual + 1], /^  - \[Product photography in Toronto, planned from your brand\]\(https:\/\/studios\.houseofsingh\.com\/services\/visual-media\/product-photography\): /);
   assert.equal(shipped.filter((l) => /\/services\/[a-z-]+\/[a-z-]+\)/.test(l)).length, 5, "only the pages that exist");
-  for (const { path } of allSubpages()) assert.equal(STATIC_LASTMOD[path], "2026-12-08", path);
+  // Logo design and packaging design changed on 10 Dec 2026: their By industry line gained Ice cream and gelato.
+  const CHANGED: Record<string, string> = {
+    "/services/brand-identity/logo-design": "2026-12-10",
+    "/services/brand-identity/packaging-design": "2026-12-10",
+  };
+  for (const { path } of allSubpages()) assert.equal(STATIC_LASTMOD[path], CHANGED[path] ?? "2026-12-08", path);
   const lines = buildLlmsTxt([], FIXTURE).split("\n");
   const pillar = lines.findIndex((l) => l.includes("(https://studios.houseofsingh.com/services/brand-identity)"));
   assert.equal(lines[pillar + 1], "  - [Rebranding in Toronto](https://studios.houseofsingh.com/services/brand-identity/rebranding): A test entry: rebranding for Toronto businesses that have outgrown the brand they started with.");

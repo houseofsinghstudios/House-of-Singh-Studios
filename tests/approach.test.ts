@@ -137,4 +137,7 @@ test("every section has its heading; the commitments are a block of their own", 
   // The consulting line stays under them.
   const tech = read(`${DIR}/ApproachTech.tsx`);
   assert.ok(tech.indexOf("ap-commitments") < tech.indexOf("TECH.teamLink"));
+  // The consulting line (owner approved wording, 10 Dec 2026); the link and the full stop after it unchanged.
+  assert.equal(COPY.TECH.teamBefore, "We also offer consultations for teams that want to put these tools to work. ");
+  assert.deepEqual([COPY.TECH.teamLink, COPY.TECH.teamAfter], ["Ask us on a discovery call", "."]);
 });

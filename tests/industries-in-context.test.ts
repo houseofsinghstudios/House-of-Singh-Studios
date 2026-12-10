@@ -53,9 +53,9 @@ test("thresholds: the section and the footer link from three live pages, hub gro
 });
 
 test("hub groups: flat with one or two types of one page each, by business type once one type holds two", () => {
-  // Live (9 Dec 2026): Food and drink holds two pages, so the hub groups, in BUSINESS_TYPES order.
+  // Live (10 Dec 2026): Food and drink holds three pages, so the hub groups, in BUSINESS_TYPES order.
   assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN).map((g) => [g.label, g.items.map((i) => i.slug)]), [
-    ["Food and drink", ["coffee-tea", "restaurants-cafes"]],
+    ["Food and drink", ["coffee-tea", "restaurants-cafes", "ice-cream-gelato"]],
     ["Beauty and fragrance", ["beauty-cosmetics"]],
     ["Fashion and jewellery", ["jewellery"]],
   ], "live: grouped");
@@ -144,6 +144,7 @@ test("case study: Industry right after Client for a case study an industry lists
   assert.deepEqual(industriesForCaseStudy("the-floreans").map((i) => i.slug), ["restaurants-cafes"]);
   assert.deepEqual(industriesForCaseStudy("trilokchand-jewellers").map((i) => i.slug), ["jewellery"]);
   assert.deepEqual(industriesForCaseStudy("three"), [{ slug: "beauty-cosmetics", name: "Beauty and cosmetics", path: "/industries/beauty-cosmetics" }]);
+  assert.deepEqual(industriesForCaseStudy("lenta-gelato"), [{ slug: "ice-cream-gelato", name: "Ice cream and gelato", path: "/industries/ice-cream-gelato" }]);
   assert.deepEqual(industriesForCaseStudy("christmas-carnival"), [], "no industry lists it");
   assert.deepEqual(industriesForCaseStudy("kave", FIXTURE).map((i) => i.slug), ["coffee-roasters"]);
   // The meta rows are built in caseMetaItems (since the Studio Associates surfaces, Dec 2026).
@@ -171,8 +172,12 @@ test("articles: Related industries under Related services, for the owner approve
   assert.deepEqual(INDUSTRIES["restaurants-cafes"].linkedFrom, ["how-much-does-a-logo-cost-in-canada", "logo-vs-brand-kit-vs-brand-identity", "what-a-brand-identity-system-actually-includes-and-why-a-logo-is-not-enough"]);
   assert.deepEqual(INDUSTRIES.jewellery.linkedFrom, ["packaging-design-cost-canada", "packaging-design-trends-2027", "brand-colour-meanings"]);
   assert.deepEqual(INDUSTRIES["beauty-cosmetics"].linkedFrom, ["green-claims-packaging-canada-2026", "bill-96-packaging-signage-design-guide", "packaging-design-trends-2027"]);
-  assert.deepEqual(industriesForArticle("packaging-design-cost-canada").map((i) => i.name), ["Coffee and tea", "Jewellery"]);
-  assert.deepEqual(industriesForArticle("packaging-design-trends-2027").map((i) => i.name), ["Coffee and tea", "Jewellery", "Beauty and cosmetics"]);
+  // Batch 3 (owner approved, 10 Dec 2026).
+  assert.deepEqual(INDUSTRIES["ice-cream-gelato"].linkedFrom, ["packaging-design-cost-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-trends-2027"]);
+  // An article several pages name lists them in page order.
+  assert.deepEqual(industriesForArticle("packaging-design-cost-canada").map((i) => i.name), ["Coffee and tea", "Ice cream and gelato", "Jewellery"]);
+  assert.deepEqual(industriesForArticle("packaging-design-trends-2027").map((i) => i.name), ["Coffee and tea", "Ice cream and gelato", "Jewellery", "Beauty and cosmetics"]);
+  assert.deepEqual(industriesForArticle("how-much-does-a-logo-cost-in-canada").map((i) => i.name), ["Restaurants and cafés", "Ice cream and gelato"]);
   const mod = read("src/components/insights/RelatedWork.tsx");
   assert.ok(mod.indexOf(">Related services<") > 0 && mod.indexOf(">Related services<") < mod.indexOf(">Related industries<"));
   assert.match(read("src/app/(site)/insights/[slug]/page.tsx"), /industries=\{industriesForArticle\(post\.slug\.current\)\.map/);
