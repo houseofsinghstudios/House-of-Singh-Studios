@@ -35,8 +35,10 @@ export function ApproachPattern() {
   return (
     <section className="init-section init-split ap-pattern" aria-labelledby="ap-pattern-heading">
       <div className="init-split-head">
-        {/* The label is the section's heading: the brief gives this section no heading of its own. */}
-        <h2 id="ap-pattern-heading" className="editorial-label css-reveal">{PATTERN.label}</h2>
+        <p className="editorial-label ap-label css-reveal">{PATTERN.label}</p>
+        <h2 id="ap-pattern-heading" className="svcd-process-heading css-reveal" style={{ transitionDelay: "80ms" }}>
+          {PATTERN.heading}
+        </h2>
       </div>
       <div className="init-split-body ap-prose reveal-stagger-parent">
         {PATTERN.body.map((p) => (

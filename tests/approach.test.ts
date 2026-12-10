@@ -11,7 +11,7 @@ import { APPROACH_DEMO_LIVE } from "@/lib/constants/features";
 import { APPROACH_DEMO_IMAGES } from "@/data/approach-demo";
 import * as COPY from "@/lib/approach";
 import { parsePlacement } from "@/lib/project-planner/start-links";
-import { INTRO } from "@/lib/brand-pulse/content";
+import { ARTICLE_CTA, INTRO } from "@/lib/brand-pulse/content";
 import { PAGE_DESCRIPTIONS } from "@/lib/page-descriptions";
 import { STATIC_LASTMOD, STATIC_PAGES } from "@/lib/sitemap-dates";
 
@@ -91,13 +91,17 @@ test("nothing of the AI Lab page is left: no comparison table, old statistics, o
   assert.deepEqual(dark.map((rule) => rule.split(" ")[0]), [".ap-shift", ".ap-cta"]);
 });
 
-test("the call to action records the approach placement; the Brand Pulse button reads Take the Brand Pulse", () => {
+test("the call to action records the approach placement; both Brand Pulse buttons read Take the Brand Pulse", () => {
   assert.equal(COPY.CTA.planHref, "/start?from=approach");
   assert.equal(parsePlacement("approach"), "approach");
   assert.equal(parsePlacement("ai"), "direct", "the AI Lab page never had a placement of its own");
   assert.equal(INTRO.buttonElsewhere, "Take the Brand Pulse");
   assert.match(read(`${DIR}/ApproachPage.tsx`), /<BrandPulse startLabel=\{INTRO\.buttonElsewhere\} \/>/);
-  assert.match(COPY.TRY.line, /^Not sure what your brand needs yet\? Answer seven questions about your business/);
+  assert.equal(ARTICLE_CTA.button, "Take the Brand Pulse", "the end of article call to action too");
+  // Brand Pulse's own intro introduces it: no "(Try it)" label or line above it.
+  const page = read(`${DIR}/ApproachPage.tsx`);
+  assert.doesNotMatch(page, /Try it|ap-try/);
+  assert.match(page, /<section id="brand-pulse" className="ap-section">\s*<BrandPulse/);
 });
 
 test("the copy: no dashes, no prices, sentence case labels, the action names", () => {
@@ -107,11 +111,30 @@ test("the copy: no dashes, no prices, sentence case labels, the action names", (
     assert.doesNotMatch(text, /[‐‑‒–—―]| - /, `no dashes: ${text}`);
     assert.doesNotMatch(text, /\$\d/, `no prices: ${text}`);
   }
-  for (const label of [COPY.HERO, COPY.SHIFT, COPY.PATTERN, COPY.DEMO, COPY.STUDIO_ROWS, COPY.TECH, COPY.BUYERS, COPY.TRY, COPY.CTA].map((s) => s.label)) {
+  for (const label of [COPY.HERO, COPY.SHIFT, COPY.PATTERN, COPY.DEMO, COPY.STUDIO_ROWS, COPY.TECH, COPY.BUYERS, COPY.TECH.commitments, COPY.CTA].map((s) => s.label)) {
     assert.match(label, /^\([A-Z][a-z ,]*\)$/, `sentence case label: ${label}`);
   }
   assert.match(read(`${DIR}/ApproachCta.tsx`), />\s*Book a discovery call\s*</);
   assert.match(read(`${DIR}/ApproachCta.tsx`), />\s*Plan your project\s*</);
   assert.equal(COPY.CTA.heading, "Start with your business, not a prompt.");
   assert.equal(COPY.HERO.heading, "Anyone can make a logo now. Knowing which one is right for your business is the work.");
+});
+
+test("every section has its heading; the commitments are a block of their own", () => {
+  assert.equal(COPY.PATTERN.heading, "How a quick logo turns into a slow problem.");
+  assert.equal(COPY.BUYERS.heading, "Buyers notice the difference.");
+  // In the site's section heading style, under the label: the split's left column for the pattern
+  // (above the body once it stacks on phones), above the statistics for the buyers.
+  assert.match(read(`${DIR}/ApproachIntro.tsx`), /<div className="init-split-head">\s*<p className="editorial-label ap-label css-reveal">\{PATTERN\.label\}<\/p>\s*<h2 id="ap-pattern-heading" className="svcd-process-heading/);
+  assert.match(read(`${DIR}/ApproachPage.tsx`), /\{BUYERS\.label\}<\/p>\s*<h2 id="ap-buyers-heading" className="svcd-process-heading css-reveal">\{BUYERS\.heading\}<\/h2>\s*<div className="css-reveal">\s*<ProofStats/);
+  assert.deepEqual(COPY.TECH.commitments, {
+    label: "(Our two commitments)",
+    lines: ["Every mark is drawn by a person.", "A person reviews everything before it reaches you."],
+  });
+  const css = read(`${DIR}/approach.css`);
+  assert.match(css, /\.ap-commitments \{[^}]*border-top: 1px solid var\(--text-muted\);/, "a hairline above");
+  assert.match(css, /\.ap-commitment \{[^}]*font-size: 20px;\s*line-height: 28px;\s*font-weight: 500;\s*color: var\(--text-primary\);/);
+  // The consulting line stays under them.
+  const tech = read(`${DIR}/ApproachTech.tsx`);
+  assert.ok(tech.indexOf("ap-commitments") < tech.indexOf("TECH.teamLink"));
 });

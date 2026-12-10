@@ -2,9 +2,6 @@
 // guards read them in one place (tests/approach.test.ts). Owner approved copy, Dec 2026, word for word.
 // Pure: no React.
 
-import { countWord } from "@/lib/what-we-do";
-import { QUESTION_ORDER } from "@/lib/brand-pulse/types";
-
 export const APPROACH_TITLE = "Approach";
 
 export const HERO = {
@@ -26,6 +23,7 @@ export const SHIFT = {
 
 export const PATTERN = {
   label: "(A pattern we see)",
+  heading: "How a quick logo turns into a slow problem.",
   body: [
     "It usually starts with a logo made in an afternoon. A free tool, a few prompts, something that looks fine on a phone screen.",
     "Then the business grows. The mark has to work on a storefront, a cup, a menu and a delivery bag. It blurs when it is small and looks thin when it is large. A competitor down the street has something that looks almost the same, because it came from the same tools. The team starts patching: a new colour here, a different font there.",
@@ -97,7 +95,11 @@ export const TECH = {
     "Deciding what is right for your business.",
     "Anything that reaches you before a person has reviewed it.",
   ],
-  commitments: "Our two commitments. Every mark is drawn by a person. A person reviews everything before it reaches you.",
+  // The two commitments: a block of their own under the two columns.
+  commitments: {
+    label: "(Our two commitments)",
+    lines: ["Every mark is drawn by a person.", "A person reviews everything before it reaches you."],
+  },
   // The last line: the words before the link and the link (to DISCOVERY_CALL_URL).
   teamBefore: "If your own team wants to put these tools to work, we can help with that too. ",
   teamLink: "Ask us on a discovery call",
@@ -106,6 +108,7 @@ export const TECH = {
 
 export const BUYERS = {
   label: "(What buyers think)",
+  heading: "Buyers notice the difference.",
   stats: [
     {
       value: 78,
@@ -130,12 +133,6 @@ export const BUYERS = {
 
 // Keval, CPA and Controller, Ferrari (Sanity, owner approved; also on /services/creative-strategy).
 export const TESTIMONIAL_ID = "91a99820-bf50-4643-91a0-41808b27f156";
-
-// "Seven" is the Brand Pulse question count, written as a word, as the Brand Pulse guide does.
-export const TRY = {
-  label: "(Try it)",
-  line: `Not sure what your brand needs yet? Answer ${countWord(QUESTION_ORDER.length).toLowerCase()} questions about your business and see where it stands. One minute, free.`,
-};
 
 export const CTA = {
   label: "(Next step)",

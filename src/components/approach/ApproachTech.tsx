@@ -1,5 +1,5 @@
 // Where technology fits: where the studio uses AI tools and where it never does, 55/45, then the two
-// commitments and the discovery call line. A server component; the discovery call link is a plain
+// commitments in a block of their own and the discovery call line. A server component; the discovery call link is a plain
 // anchor (an outside page, new tab), counted by the site wide discovery_call_click listener.
 
 import { TECH } from "@/lib/approach";
@@ -31,7 +31,12 @@ export default function ApproachTech() {
           </ul>
         </div>
       </div>
-      <p className="editorial-label ap-commitments css-reveal">{TECH.commitments}</p>
+      <div className="ap-commitments css-reveal">
+        <p className="editorial-label ap-label">{TECH.commitments.label}</p>
+        {TECH.commitments.lines.map((line) => (
+          <p key={line} className="ap-commitment">{line}</p>
+        ))}
+      </div>
       <p className="ap-small css-reveal">
         {TECH.teamBefore}
         <a href={DISCOVERY_CALL_URL} target="_blank" rel="noopener noreferrer" className="ap-inline-link" data-cursor="link">

@@ -14,7 +14,7 @@ import ApproachTech from "./ApproachTech";
 import ApproachCta from "./ApproachCta";
 import { INTRO } from "@/lib/brand-pulse/content";
 import { APPROACH_DEMO_LIVE, STUDIO_GUIDE_LIVE } from "@/lib/constants/features";
-import { BUYERS, TRY } from "@/lib/approach";
+import { BUYERS } from "@/lib/approach";
 import type { ServiceTestimonialDoc } from "@/lib/sanity/testimonials";
 import "@/components/services/service-detail.css";
 import "./approach.css";
@@ -35,8 +35,8 @@ export default function ApproachPage({ testimonial, kave }: Props) {
       <ApproachTech />
 
       <section className="ap-section" aria-labelledby="ap-buyers-heading">
-        {/* The label is the section's heading: the brief gives this section no heading of its own. */}
-        <h2 id="ap-buyers-heading" className="editorial-label ap-label css-reveal">{BUYERS.label}</h2>
+        <p className="editorial-label ap-label css-reveal">{BUYERS.label}</p>
+        <h2 id="ap-buyers-heading" className="svcd-process-heading css-reveal">{BUYERS.heading}</h2>
         <div className="css-reveal">
           <ProofStats stats={BUYERS.stats} />
         </div>
@@ -45,9 +45,8 @@ export default function ApproachPage({ testimonial, kave }: Props) {
       {/* Keval's words, by id; nothing when Sanity has none. */}
       <ServiceTestimonial testimonial={testimonial} />
 
-      <section id="brand-pulse" className="ap-section ap-try">
-        <p className="editorial-label ap-label css-reveal">{TRY.label}</p>
-        <p className="ap-try-line css-reveal">{TRY.line}</p>
+      {/* Brand Pulse with its own intro, as on /brand-pulse. */}
+      <section id="brand-pulse" className="ap-section">
         <BrandPulse startLabel={INTRO.buttonElsewhere} />
       </section>
 

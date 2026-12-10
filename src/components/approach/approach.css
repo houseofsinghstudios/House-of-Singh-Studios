@@ -168,11 +168,22 @@
   font-weight: 500;
   color: var(--text-primary);
 }
+/* The two commitments: a block under the two columns, a hairline above, the label, then one line each. */
 .ap-commitments {
   margin: 48px 0 0;
-  padding-top: 24px;
+  padding-top: 32px;
   border-top: 1px solid var(--text-muted);
-  line-height: 1.8;
+}
+.ap-commitments .ap-label {
+  margin-bottom: 16px;
+}
+.ap-commitment {
+  font-family: var(--sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0;
 }
 .ap-small {
   font-size: 14px;
@@ -345,15 +356,6 @@
 .ap-link:focus-visible {
   outline: 2px solid var(--text-primary);
   outline-offset: 3px;
-}
-
-/* ── Try it, above Brand Pulse ── */
-.ap-try-line {
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  margin: 0 0 clamp(40px, 5vw, 64px);
-  max-width: 560px;
 }
 
 /* ── The Studio Guide teaser (behind STUDIO_GUIDE_LIVE) ── */

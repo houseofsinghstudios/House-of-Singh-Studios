@@ -227,7 +227,7 @@ export const ARTICLE_CTA = {
   label: "(Brand Pulse)",
   heading: "How healthy is your brand?",
   text: "A plain read on five vital signs, in about a minute.",
-  button: "Take the 60 Second Brand Pulse",
+  button: "Take the Brand Pulse",
 };
 
 export const PAGE = {
