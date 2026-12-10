@@ -84,6 +84,9 @@ const nextConfig: NextConfig = {
       // Short links for bios and print. The query string (UTM tags) carries over unchanged.
       // Not in the sitemap: they are addresses to share, not pages.
       { source: "/pulse", destination: "/brand-pulse", statusCode: 301 },
+      // The AI Lab page became Approach (Dec 2026, owner approved). /ai/ reaches this rule too: Next.js
+      // drops the trailing slash first.
+      { source: "/ai", destination: "/approach", statusCode: 301 },
       { source: "/plan", destination: "/start", statusCode: 301 },
       // The Packages page is retired: the Project Planner is where a project starts now.
       { source: "/packages", destination: "/start", statusCode: 301 },

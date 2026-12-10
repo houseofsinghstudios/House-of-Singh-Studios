@@ -5,12 +5,12 @@
 // Code pages listed in the sitemap, besides the service pages from src/data/services.ts and the
 // service sub pages from src/data/service-subpages.ts and the industry pages and their hub from
 // src/data/industries.ts (each needs its own date below).
-export const STATIC_PAGES = ["", "/about", "/ai", "/brand-pulse", "/careers", "/contact", "/insights", "/partners", "/privacy", "/services", "/start", "/terms", "/work", "/initiatives", "/industries"];
+export const STATIC_PAGES = ["", "/about", "/approach", "/brand-pulse", "/careers", "/contact", "/insights", "/partners", "/privacy", "/services", "/start", "/terms", "/work", "/initiatives", "/industries"];
 
 export const STATIC_LASTMOD: Record<string, string> = {
   "": "2026-10-28",
   "/about": "2026-10-28",
-  "/ai": "2026-10-28",
+  "/approach": "2026-12-09",
   "/brand-pulse": "2026-10-28",
   "/careers": "2026-12-09",
   "/contact": "2026-10-26",

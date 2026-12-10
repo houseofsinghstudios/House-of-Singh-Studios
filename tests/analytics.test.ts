@@ -23,7 +23,7 @@ test("content group from the route", () => {
     ["/work", "work"], ["/work/marell-studio", "work"],
     ["/insights", "insights"], ["/insights/branding-agency-pricing-toronto", "insights"],
     ["/careers", "careers"],
-    ["/start", "tools"], ["/brand-pulse", "tools"], ["/ai", "tools"],
+    ["/start", "tools"], ["/brand-pulse", "tools"], ["/approach", "tools"], ["/ai", "tools"],
     ["/initiatives", "initiatives"], ["/initiatives/commons", "initiatives"],
     ["/partners", "partners"], ["/about", "about"], ["/contact", "contact"],
     ["/privacy", "legal"], ["/terms", "legal"],

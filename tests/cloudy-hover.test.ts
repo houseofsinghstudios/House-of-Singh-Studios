@@ -9,9 +9,11 @@ test("hover grounds: every Cloudy White hover sets --text-label to Gunmetal", ()
   const css = readFileSync("src/app/globals.css", "utf8");
   const rule = css.match(/@media \(hover: hover\) \{\s*((?:\.[\w-]+:hover,?\s*)+)\{\s*--text-label: var\(--text-secondary\);/);
   assert.ok(rule, "the shared hover rule");
-  for (const sel of [".row-bleed:hover", ".svc-del-row:hover", ".svc-acc-row:hover", ".about-team-card:hover", ".ai-compare-data:hover"]) {
+  for (const sel of [".row-bleed:hover", ".svc-del-row:hover", ".svc-acc-row:hover", ".about-team-card:hover"]) {
     assert.ok(rule[1].includes(sel), sel);
   }
+  // The AI Lab comparison rows left with the AI Lab page (Dec 2026); the Approach rows are .row-bleed.
+  assert.ok(!rule[1].includes(".ai-compare-data:hover"));
   assert.match(css, /\.surface-cloudy,\s*\.svc-block-img-placeholder \{\s*--text-label: var\(--text-secondary\);/);
 });
 

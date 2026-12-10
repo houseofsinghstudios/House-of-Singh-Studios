@@ -16,7 +16,7 @@ const STUDIO_LINKS = [
   { label: "Services", href: "/services" },
   ...(showIndustrySection() ? [{ label: "Industries", href: "/industries" }] : []),
   { label: "Work", href: "/work" },
-  { label: "AI Lab", href: "/ai" },
+  { label: "Approach", href: "/approach" },
   { label: "Insights", href: "/insights" },
 ];
 

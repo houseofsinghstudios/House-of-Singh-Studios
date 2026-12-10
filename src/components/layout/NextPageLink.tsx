@@ -9,7 +9,7 @@ const NEXT_MAP: Record<string, { name: string; href: string }> = {
   "/work": { name: "Contact", href: "/contact" },
   "/about": { name: "Contact", href: "/contact" },
   "/contact": { name: "Work", href: "/work" },
-  "/ai": { name: "Services", href: "/services" },
+  "/approach": { name: "Services", href: "/services" },
   "/insights": { name: "Services", href: "/services" },
   "/careers": { name: "About", href: "/about" },
   "/initiatives": { name: "Contact", href: "/contact" },

@@ -73,7 +73,7 @@ test("desktop header: the studio's name as the home link, five links and Plan yo
   assert.doesNotMatch(header, /next\/image|<Image|hos-studios-wordmark/);
   assert.doesNotMatch(header, /hos-studios-logo\.svg|header-crest/);
   // One list of the main pages for the header and the drawer (site-links.ts).
-  assert.deepEqual(SITE_LINKS.map((l) => l.label), ["Services", "Work", "AI Lab", "About", "Insights"]);
+  assert.deepEqual(SITE_LINKS.map((l) => l.label), ["Services", "Work", "Approach", "About", "Insights"]);
   assert.match(header, /\{SITE_LINKS\.map\(\(link\) => \{/);
   assert.match(header, /href="\/start" className="btn-primary header-cta" data-cursor="link" onClick=\{\(\) => track\("header_cta_click", \{ location: "header" \}\)\}>\s*Plan your project/);
   assert.match(header, /track\("menu_open"\)/);
@@ -104,7 +104,7 @@ test("drawer: a disclosure the menu button controls, six links including Contact
   assert.match(header, /aria-label=\{open \? "Close menu" : "Open menu"\}/);
   // The same pages as the header, then Contact.
   assert.match(drawer, /const DRAWER_LINKS = \[\.\.\.SITE_LINKS, \{ label: "Contact", href: "\/contact" \}\];/);
-  assert.doesNotMatch(drawer, /label: "(Services|Work|AI Lab|About|Insights)"/, "no second copy of the pages");
+  assert.doesNotMatch(drawer, /label: "(Services|Work|Approach|About|Insights)"/, "no second copy of the pages");
   assert.doesNotMatch(drawer, /Plan your project|\/start/);
   for (const closes of [/e\.key === "Escape"/, /className="menu-scrim"[^>]*onClick=\{onClose\}/, /onClick=\{onClose\}\s*style/, /SWIPE_CLOSE_PX = 60/]) assert.match(drawer, closes);
   assert.match(drawer, /EditorialLabel text="Studio"/);
