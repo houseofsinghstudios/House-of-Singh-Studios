@@ -63,7 +63,7 @@ function checkEntries(data: Industries, index: readonly string[]) {
 }
 
 test("the shipped pages and the fixture follow the rules", () => {
-  assert.deepEqual([...INDUSTRY_INDEX], ["coffee-tea", "restaurants-cafes", "jewellery", "beauty-cosmetics"]);
+  assert.deepEqual([...INDUSTRY_INDEX], ["coffee-tea", "restaurants-cafes", "ice-cream-gelato", "jewellery", "beauty-cosmetics"]);
   const coffee = INDUSTRIES["coffee-tea"];
   assert.equal(coffee.title, "Coffee and Tea Branding | House of Singh Studios");
   assert.deepEqual([coffee.plannerService, coffee.placement], ["packaging", "industry_coffee-tea"]);
@@ -90,16 +90,35 @@ test("the shipped pages and the fixture follow the rules", () => {
   assert.deepEqual(batch("restaurants-cafes").services, ["/services/brand-identity/menu-design", "/services/brand-identity/logo-design", "/services/brand-identity", "/services/creative-strategy"]);
   assert.deepEqual(batch("jewellery").services, ["/services/brand-identity/logo-design", "/services/brand-identity/packaging-design", "/services/brand-identity", "/services/visual-media/product-photography"]);
   assert.deepEqual(batch("beauty-cosmetics").services, ["/services/brand-identity/packaging-design", "/services/brand-identity", "/services/brand-identity/brand-guidelines", "/services/visual-media/product-photography"]);
-  for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], path === "/industries/coffee-tea" ? "2026-12-08" : "2026-12-09", `${path}: lastmod`);
-  assert.equal(STATIC_LASTMOD["/industries"], "2026-12-09");
-  assert.equal(HUB.description, "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, jewellery, and beauty and cosmetics.");
+  // Batch 3 (owner approved copy, 10 Dec 2026, word for word).
+  const gelato = batch("ice-cream-gelato");
+  assert.deepEqual(
+    [gelato.name, gelato.title, gelato.h1, gelato.plannerService, gelato.placement, gelato.businessType, gelato.linkPhrase],
+    ["Ice cream and gelato", "Ice Cream and Gelato Branding | House of Singh Studios", "Branding and packaging for ice cream and gelato brands", "identity", "industry_ice-cream-gelato", "food-and-drink", "ice cream and gelato brands"],
+  );
+  assert.equal(gelato.description, "Branding, packaging and signage for ice cream and gelato shops, built as one system. Work for Lenta Gelato. Toronto design studio.");
+  assert.deepEqual(gelato.caseStudies, ["lenta-gelato"]);
+  assert.deepEqual(gelato.services, ["/services/brand-identity/packaging-design", "/services/brand-identity/logo-design", "/services/brand-identity/brand-guidelines", "/services/brand-identity"]);
+  assert.deepEqual(gelato.insights, ["packaging-design-cost-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-trends-2027"]);
+  assert.deepEqual(gelato.sections.map((s) => s.heading), [
+    "Customers choose at the counter",
+    "Packaging that works in the freezer and the hand",
+    "A name and a mark people remember",
+    "What we design for ice cream and gelato brands",
+    "Ready before opening day",
+  ]);
+  assert.equal(gelato.faqs.length, 5);
+  const LASTMOD: Record<string, string> = { "/industries/coffee-tea": "2026-12-08", "/industries/ice-cream-gelato": "2026-12-10" };
+  for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], LASTMOD[path] ?? "2026-12-09", `${path}: lastmod`);
+  assert.equal(STATIC_LASTMOD["/industries"], "2026-12-10");
+  assert.equal(HUB.description, "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, ice cream and gelato, jewellery, and beauty and cosmetics.");
 });
 
 test("an industry page exists only from its entry; anything else is the 404", () => {
   assert.equal(industry("bakeries", FIXTURE)?.h1, "Branding for bakeries");
   assert.equal(industry("bakeries"), undefined, "the fixture never ships");
   assert.equal(industry("constructor"), undefined, "no inherited keys");
-  assert.deepEqual(allIndustries().map((i) => i.path), ["/industries/coffee-tea", "/industries/restaurants-cafes", "/industries/jewellery", "/industries/beauty-cosmetics"]);
+  assert.deepEqual(allIndustries().map((i) => i.path), ["/industries/coffee-tea", "/industries/restaurants-cafes", "/industries/ice-cream-gelato", "/industries/jewellery", "/industries/beauty-cosmetics"]);
   const route = read(ROUTE);
   assert.match(route, /export const revalidate = 60;/);
   assert.match(route, /return allIndustries\(\)\.map\(\(\{ slug \}\) => \(\{ slug \}\)\);/);
@@ -158,11 +177,11 @@ test("sitemap and llms.txt list only the industries that exist", () => {
 });
 
 test("links in: By industry on the sub pages that fit each industry, no longer on /services", () => {
-  assert.deepEqual(liveIndustries().map((i) => i.name), ["Coffee and tea", "Restaurants and cafés", "Jewellery", "Beauty and cosmetics"]);
+  assert.deepEqual(liveIndustries().map((i) => i.name), ["Coffee and tea", "Restaurants and cafés", "Ice cream and gelato", "Jewellery", "Beauty and cosmetics"]);
   assert.deepEqual(liveIndustries(["bakeries"]), [], "only industries that exist");
   // Owner approved, 9 Dec 2026: every industry named here is live, so no link points at a missing page.
-  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["logo-design"].industries, ["restaurants-cafes", "jewellery", "beauty-cosmetics"]);
-  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["packaging-design"].industries, ["coffee-tea", "jewellery", "beauty-cosmetics"]);
+  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["logo-design"].industries, ["restaurants-cafes", "jewellery", "beauty-cosmetics", "ice-cream-gelato"]);
+  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["packaging-design"].industries, ["coffee-tea", "jewellery", "beauty-cosmetics", "ice-cream-gelato"]);
   assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["menu-design"].industries, ["restaurants-cafes"]);
   assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["brand-guidelines"].industries, ["restaurants-cafes", "beauty-cosmetics"]);
   for (const pillar of Object.values(SERVICE_SUBPAGES)) for (const sub of Object.values(pillar)) for (const slug of sub.industries ?? []) assert.ok(INDUSTRIES[slug], `${slug} is live`);

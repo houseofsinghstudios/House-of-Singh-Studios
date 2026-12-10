@@ -101,7 +101,7 @@ export const TECH = {
     lines: ["Every mark is drawn by a person.", "A person reviews everything before it reaches you."],
   },
   // The last line: the words before the link and the link (to DISCOVERY_CALL_URL).
-  teamBefore: "If your own team wants to put these tools to work, we can help with that too. ",
+  teamBefore: "We also offer consultations for teams that want to put these tools to work. ",
   teamLink: "Ask us on a discovery call",
   teamAfter: ".",
 };
