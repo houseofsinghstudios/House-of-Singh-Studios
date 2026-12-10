@@ -57,8 +57,8 @@ test("the menu, footer, sitemap, llms.txt and descriptions name Approach, never 
   assert.equal(COPY.APPROACH_TITLE, "Approach");
 });
 
-test("the sameness demo stays off and renders nothing until APPROACH_DEMO_LIVE", () => {
-  assert.equal(APPROACH_DEMO_LIVE, false);
+test("the sameness demo renders only behind APPROACH_DEMO_LIVE, on since 9 Dec 2026 with its six files", () => {
+  assert.equal(APPROACH_DEMO_LIVE, true);
   assert.match(read(`${DIR}/ApproachPage.tsx`), /\{APPROACH_DEMO_LIVE && <ApproachDemo kave=\{kave\} \/>\}/);
   // Kave is read from Sanity only while the demo is live.
   assert.match(read("src/app/(site)/approach/page.tsx"), /APPROACH_DEMO_LIVE \? getProjectDetailBySlug\(DEMO\.kaveSlug\) : Promise\.resolve\(null\)/);
