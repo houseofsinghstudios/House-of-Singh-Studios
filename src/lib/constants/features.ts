@@ -12,4 +12,4 @@ export const STUDIO_GUIDE_LIVE = false;
 // src/data/approach-demo.ts, beside Kave). Off until the six images are in /public/approach/; with it
 // false the section does not render at all. tests/approach.test.ts fails if it is turned on while any
 // listed file is missing or too large.
-export const APPROACH_DEMO_LIVE = false;
+export const APPROACH_DEMO_LIVE = true;

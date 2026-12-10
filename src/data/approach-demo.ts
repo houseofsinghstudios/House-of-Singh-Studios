@@ -10,7 +10,18 @@ export interface DemoImage {
   alt: string;
 }
 
-export const APPROACH_DEMO_IMAGES: readonly DemoImage[] = [1, 2, 3, 4, 5, 6].map((n) => ({
-  src: `/approach/ai-output-${n}.png`,
-  alt: `AI output ${n} of 6 for the brief "A logo for a specialty coffee brand", unedited.`,
+// Made on 9 December 2026 from that exact brief, six times, with one image tool, and not edited. The
+// tool returned transparent backgrounds, which were flattened onto white; nothing else was changed.
+const ALTS = [
+  "a coffee logo named Coffee Mesa: a coffee branch, a flower and mountains under an arch.",
+  "a coffee logo named Altura: coffee leaves and cherries over mountains under an arch.",
+  "a coffee logo named Highland: mountains above coffee leaves, cherries and a flower under an arch.",
+  "a coffee logo named Summit: mountains and fields in a circle, with a sprig of coffee cherries.",
+  "a coffee logo named Highland Roast: coffee leaves and cherries over mountains and fields in a circle.",
+  "a coffee logo named Summit Bean: mountains above coffee leaves, cherries and a flower under an arch.",
+] as const;
+
+export const APPROACH_DEMO_IMAGES: readonly DemoImage[] = ALTS.map((alt, i) => ({
+  src: `/approach/ai-output-${i + 1}.jpg`,
+  alt: `AI output ${i + 1} of 6, unedited: ${alt}`,
 }));
