@@ -15,11 +15,14 @@
 import IntentLink from "@/components/IntentLink";
 import { useEffect, useRef } from "react";
 import EditorialLabel from "@/components/ui/EditorialLabel";
-import { SITE_LINKS } from "./site-links";
+import { DRAWER_MORE_LINKS, SITE_LINKS } from "./site-links";
 import TorontoTime from "./TorontoTime";
 
 // The header's pages, then Contact (on desktop it has no link in the header).
 const DRAWER_LINKS = [...SITE_LINKS, { label: "Contact", href: "/contact" }];
+// Under them, a quieter second group (Industries while shown, Initiatives, Partners, Careers), entering
+// with the same stagger, after the main links.
+const MORE_LINKS = DRAWER_MORE_LINKS.map((link, i) => ({ ...link, i: DRAWER_LINKS.length + i }));
 
 // Everything outside the drawer that can take focus, except the menu button. Inert while open.
 const OUTSIDE = "header.site-header > :not(.header-mobile-hamburger), main, footer, .ft-reveal, .skip-link";
@@ -141,6 +144,19 @@ export default function MenuDrawer({ id, open, onClose, toggleRef }: Props) {
               className="mobile-nav-link"
               onClick={onClose}
               style={{ "--i": i } as React.CSSProperties}
+            >
+              {link.label}
+            </IntentLink>
+          ))}
+        </nav>
+        <nav className="menu-drawer-more" aria-label="More pages">
+          {MORE_LINKS.map((link) => (
+            <IntentLink
+              key={link.href}
+              href={link.href}
+              className="mobile-nav-link mobile-nav-link--more"
+              onClick={onClose}
+              style={{ "--i": link.i } as React.CSSProperties}
             >
               {link.label}
             </IntentLink>

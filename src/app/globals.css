@@ -1920,6 +1920,30 @@ body.nav-open {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
+/* The quieter second group (Industries, Initiatives, Partners, Careers): 32px under the main links, a
+   hairline above, 15/22 Gunmetal at 400, each 44px tall to the finger, no dividers between them. They
+   take the main links' entrance and stagger (their --i continues after the main links); hover darkens
+   them to Obsidian. */
+.menu-drawer-more {
+  display: flex;
+  flex-direction: column;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.mobile-nav-link--more {
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+}
+@media (hover: hover) {
+  .menu-drawer[data-open="true"] .mobile-nav-link--more:hover {
+    color: var(--text-primary);
+  }
+}
 .menu-drawer-foot {
   margin-top: auto;
   padding-top: 32px;

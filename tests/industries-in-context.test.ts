@@ -44,7 +44,10 @@ test("thresholds: the section and the footer link from three live pages, hub gro
   assert.deepEqual([1, 2, 3, 4].map((n) => showIndustrySection(n)), [false, false, true, true]);
   assert.equal(showIndustrySection(), true, "four pages are live (9 Dec 2026): the section and the footer link show");
   assert.match(read("src/components/industries/IndustriesSection.tsx"), /if \(!showIndustrySection\(rows\.length\)\) return null;/);
-  assert.match(read("src/components/layout/Footer.tsx"), /\{ label: "Services", href: "\/services" \},\s*\.\.\.\(showIndustrySection\(\) \? \[\{ label: "Industries", href: "\/industries" \}\] : \[\]\),\s*\{ label: "Work"/);
+  // The footer's Studio column and the drawer's second group read one rule (industriesLinks, site-links.ts).
+  assert.match(read("src/components/layout/site-links.ts"), /industriesLinks = \(\) => \(showIndustrySection\(\) \? \[INDUSTRIES_LINK\] : \[\]\)/);
+  assert.match(read("src/components/layout/Footer.tsx"), /\{ label: "Services", href: "\/services" \},\s*\.\.\.industriesLinks\(\),\s*\{ label: "Work"/);
+  assert.doesNotMatch(read("src/components/layout/site-links.ts"), /@\/data\/industries"/);
   // The footer runs in the browser: it reads the slugs only index, never the copy.
   assert.doesNotMatch(read("src/components/layout/Footer.tsx"), /@\/data\/industries"/);
 });
