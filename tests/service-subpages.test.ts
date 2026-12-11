@@ -174,10 +174,11 @@ test("sitemap and llms.txt list only the sub pages that exist, under their pilla
   const visual = shipped.findIndex((l) => l.includes("(https://studios.houseofsingh.com/services/visual-media)"));
   assert.match(shipped[visual + 1], /^  - \[Product photography in Toronto, planned from your brand\]\(https:\/\/studios\.houseofsingh\.com\/services\/visual-media\/product-photography\): /);
   assert.equal(shipped.filter((l) => /\/services\/[a-z-]+\/[a-z-]+\)/.test(l)).length, 5, "only the pages that exist");
-  // Logo design and packaging design changed on 10 Dec 2026: their By industry line gained Ice cream and gelato.
+  // Logo design and packaging design changed on 10 and 11 Dec 2026: their By industry line gained Ice
+  // cream and gelato, then Clothing and apparel.
   const CHANGED: Record<string, string> = {
-    "/services/brand-identity/logo-design": "2026-12-10",
-    "/services/brand-identity/packaging-design": "2026-12-10",
+    "/services/brand-identity/logo-design": "2026-12-11",
+    "/services/brand-identity/packaging-design": "2026-12-11",
   };
   for (const { path } of allSubpages()) assert.equal(STATIC_LASTMOD[path], CHANGED[path] ?? "2026-12-08", path);
   const lines = buildLlmsTxt([], FIXTURE).split("\n");
