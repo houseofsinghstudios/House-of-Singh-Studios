@@ -58,38 +58,47 @@ export const INDUSTRIES: Industries = {
     name: "Coffee and tea",
     title: "Coffee and Tea Branding | House of Singh Studios",
     description:
-      "Branding, packaging and websites for coffee roasters and tea companies, built as one system. Work for Kave and Tairn and Co. Toronto design studio.",
-    h1: "Branding and packaging for coffee and tea brands",
+      "Coffee branding and tea branding for roasters and tea companies: logo, bags, cartons and online store, designed as one system. Toronto design studio.",
+    h1: "Coffee and tea branding for roasters and tea companies",
     opening:
-      "House of Singh Studios builds brands for coffee roasters and tea companies in Toronto and across Canada: the identity, the packaging range, the product photography and the online store, designed as one system. Recent work includes the packaging system and website for Kave, a specialty coffee company, and the complete brand for Tairn and Co., a Toronto tea company, from the wordmark to the ecommerce site.",
+      "You have the beans or the blends, and now they have to stand out on a shelf full of good coffee and tea. House of Singh Studios designs coffee and tea branding as one system, from the logo and the packaging range to the product photography and the online store, for roasters and tea companies in Toronto, across Canada and in the United States.",
     sections: [
       {
-        heading: "Customers choose by origin and flavour",
-        body: "In coffee and tea, the customer decides in a few seconds, and they decide on origin, roast or flavour before they think about the brand. Good packaging makes that choice easy: the same layout on every product, with one thing that changes and tells them which is which. For Kave, each origin owns a colour. For Tairn and Co., each flavour does, so a customer finds Darjeeling or Sencha from across the shop without reading a word.",
+        heading: "Why so many coffee bags look the same",
+        body: "Kraft paper, a mountain line drawing and an origin stamp: specialty coffee and tea packaging has a uniform, and the more brands wear it, the less any of them is remembered. Customers choose on origin, roast or flavour in a few seconds, then come back for the brand that made that choice easy and felt like theirs. Coffee branding that earns the reorder gives you a clear point of view and a layout customers learn once.",
       },
       {
-        heading: "A range that grows without a redesign",
-        body: "Most coffee and tea brands add products every season: a new origin, a limited roast, a new blend. When the packaging is built as a system, a new product needs a new colour and new details, not a new design. The name, the type and the order of the information stay fixed, so the whole range keeps looking like one brand as it grows.",
+        heading: "A coffee logo that works on a bag, a cup and a screen",
+        body: "A coffee or tea logo appears on a valve bag, a stamp on a kraft carton, a takeaway cup, a website and a wholesale invoice, often printed in one colour. We design a wordmark for the front of the pack and a simpler mark for stamps, stickers and the smallest spots, so the brand reads the same everywhere it is printed.",
       },
       {
-        heading: "From the bag to the online store",
-        body: "Customers meet a coffee or tea brand on the shelf, on the product page and in their kitchen. We design those moments together. The Kave website was designed alongside the packaging, with the four bags at the centre of the homepage. For Tairn and Co., the flavour colours run from the cartons through the photography to the product pages, which carry the same brewing details as the box.",
-      },
-      {
-        heading: "What we design for coffee and tea brands",
-        list: [
-          "Brand identity and wordmark",
-          "Packaging systems for bags, cartons, pouches and tins",
-          "Origin and flavour colour systems that let the range grow",
-          "Product photography planned around the product and the ritual",
-          "Ecommerce website design for desktop and mobile",
-          "Retail display and poster design",
-        ],
-        after: "Every piece follows the same rules, so the bag, the photograph and the product page read as one brand.",
+        heading: "Coffee packaging and tea packaging built as a range",
+        body: "Coffee and tea brands add products every season: a new origin, a limited roast, a new blend. We design the packaging as a system: the name, the type and the order of information stay fixed, and one element tells products apart. For Kave, a specialty coffee company, each origin owns a colour. For Tairn and Co., a Toronto tea company, each flavour does, so a customer finds Darjeeling or Sencha from across the shop, and a new product needs a new colour, not a new design.",
       },
       {
         heading: "Labels carry more than the brand",
         body: "Coffee and tea packaging carries required details such as ingredients, net weight and, for many products, information in English and French, and origin claims like Product of Canada have rules behind them. We build that information into the layout from the start, so a new product never means squeezing text onto a finished design. Read [Made in Canada or Product of Canada?](/insights/made-in-canada-vs-product-of-canada-branding) and [the 2027 packaging deadlines](/insights/2027-packaging-deadlines-canada).",
+      },
+      {
+        heading: "From the bag to the online store",
+        body: "Customers meet a coffee or tea brand on the shelf, on the product page and in their kitchen, and subscriptions and wholesale orders run through the website. We design those moments together. The Kave website was designed alongside the packaging, with the four bags at the centre of the homepage, and the Tairn and Co. product pages carry the same brewing details as the box.",
+      },
+      {
+        heading: "What we design for coffee and tea brands",
+        list: [
+          "Coffee and tea logos and wordmarks",
+          "Coffee bags, tea cartons, pouches and tins",
+          "Origin and flavour colour systems that let the range grow",
+          "Bilingual label layouts",
+          "Product photography planned around the product and the ritual",
+          "Ecommerce website design for desktop and mobile",
+          "Café cups, retail display and wholesale sheets",
+        ],
+        after: "One system, so the bag, the photograph and the product page read as one brand.",
+      },
+      {
+        heading: "Launching a roastery, or outgrowing your first bag",
+        body: "If you are launching, the brand needs to be finished before you order bags, labels and cartons, which printers often need weeks ahead, and minimums make a mistake expensive. If you already sell at markets or through a few cafés and want specialty and grocery buyers to take you seriously, tea and coffee branding is often the step that changes how buyers see you. Either way, you work with one senior contact from the first call to the final files.",
       },
     ],
     caseStudies: ["kave", "tairn-and-co"],
@@ -112,14 +121,14 @@ export const INDUSTRIES: Industries = {
     ],
     faqs: [
       {
-        question: "What makes coffee branding work on the shelf?",
+        question: "What does coffee branding include?",
         answer:
-          "A layout the customer learns once. Keep the name, the type and the order of information fixed across the range, and let one element, usually colour, tell origins or roasts apart. A customer who has read one bag then knows where to look on the next, which is how the Kave range works.",
+          "The point of view behind the brand, then the logo, colours and type, the packaging range, the product photography and the online store. We design them as one system, so a new origin or blend is added without starting over.",
       },
       {
-        question: "Can you design packaging for a range that will keep growing?",
+        question: "What makes coffee packaging work on the shelf?",
         answer:
-          "Yes, and that is the point of designing a system rather than single products. For Tairn and Co., a new flavour needs one new colour and its own details, not a new carton.",
+          "A layout the customer learns once. Keep the name, the type and the order of information fixed across the range, and let one element, usually colour, tell origins or roasts apart. A customer who has read one bag then knows where to look on the next, which is how the Kave range works.",
       },
       {
         question: "How much does coffee or tea packaging design cost?",
@@ -144,39 +153,43 @@ export const INDUSTRIES: Industries = {
     name: "Restaurants and cafés",
     title: "Restaurant and Café Branding | House of Singh Studios",
     description:
-      "Branding for restaurants, cafés and bakeries: identity, menus and storefront graphics, built as one system. Work for Bruno Bakehouse and The Floreans.",
-    h1: "Branding for restaurants, cafés and bakeries",
+      "Restaurant, café and bakery branding: logo, menus, storefront, signage and takeaway packaging, designed as one system. Toronto design studio.",
+    h1: "Restaurant, café and bakery branding, from the logo to the menu",
     opening:
-      "House of Singh Studios builds brands for restaurants, cafés and bakeries in Toronto and across the GTA: the identity, the menu, the storefront and the signs, designed as one system. Recent work includes the complete brand for Bruno Bakehouse, an artisan bakery in Oakville, from its positioning to its window graphics, and the identity and menu for The Floreans, an Italian café and kitchen.",
+      "You have the food, the space and a name, and opening day is closer than the sign maker's lead time. House of Singh Studios designs restaurant, café and bakery branding as one system, from the logo and the menu to the storefront and the takeaway bag, in Toronto, across the GTA and beyond.",
     sections: [
       {
-        heading: "The storefront is the first menu",
-        body: "People decide whether to walk in before they read a word of the menu. The sign, the window and the view inside do that work. For Bruno Bakehouse, we enlarged parts of the illustrated emblem, the sun, the wheat and the oven, across the glass, and placed them to frame the view into the bakery instead of covering it, so the bread and the people inside stay part of the sign.",
+        heading: "Why so many new cafés look the same",
+        body: "White tile, a line drawn logo and a neon sign: new restaurants and cafés borrow from the same handful of looks, so they blur together on the street and on Google Maps. Guests remember a place with one clear idea, a name and a mark that are its own, and details that feel considered from the door to the bill. That is what turns a first visit into a regular.",
       },
       {
-        heading: "One identity, from the street to the table",
-        body: "A restaurant brand is seen at every size: a sign across the street, a menu in the hand, a sticker on a box. The Floreans identity has two forms for that reason: a plaque shaped wordmark for the sign and the menu, and an F monogram for the smallest details. Bruno's emblem works the same way, with each of its parts drawn to stand on its own.",
+        heading: "A restaurant logo that works from the sign to the cup",
+        body: "A restaurant or café logo is seen across the street on a sign, in the hand on a menu, stamped on a cup and as a small square on delivery apps and Google Maps. We design a main mark and a simpler form for the smallest spots. The Floreans, an Italian café and kitchen, has a plaque shaped wordmark for the sign and the menu and an F monogram for the smallest details.",
+      },
+      {
+        heading: "A bakery logo built on one idea",
+        body: "Bruno Bakehouse, an artisan bakery in Oakville, began with positioning: a bakery between the traditional artisan baker and the modern café, built around one line, Good Bread. Brighter Days. Its illustrated emblem, the sun, the wheat and the oven, came from that idea, and each part was drawn to stand on its own, from a sticker on a box to the window graphics that frame the view into the bakery.",
       },
       {
         heading: "A menu people can read in seconds",
-        body: "Most guests scan a menu quickly. Clear groups, a fixed order and enough space let them find what they want, and the brand carries through in the type and the details rather than decoration. The Bruno menu sorts bread, pastries, viennoiserie, coffee and seasonal items into one clear order, with illustrations from the same landscape as the logo. See [menu design](/services/brand-identity/menu-design).",
-      },
-      {
-        heading: "A clear idea before the logo",
-        body: "Bruno Bakehouse began with positioning: a bakery between the traditional artisan baker and the modern café, built around one line, Good Bread. Brighter Days. Every later decision, from the colours to the window, came from that idea, which is why the bakery reads as one place rather than a set of separate designs.",
+        body: "Most guests scan a menu quickly. Clear groups, a fixed order and enough space let them find what they want, and the brand carries through in the type and the details rather than decoration. Plan for growth early: in Ontario, food service chains with 20 or more locations must show the calories for each item on menus and menu boards, in the same font and size as the item's name or price. See [menu design](/services/brand-identity/menu-design) and [Ontario's menu labelling rules](https://www.ontario.ca/page/calories-menus-information-businesses).",
       },
       {
         heading: "What we design for restaurants, cafés and bakeries",
         list: [
           "Brand strategy and positioning",
-          "Logo, wordmark and monogram",
+          "Restaurant, café and bakery logos, wordmarks and monograms",
           "Colour, typography and illustration systems",
           "Menus and menu boards",
           "Storefront, window and signage graphics",
-          "Large format and in store artwork",
-          "Takeaway packaging, cups and bags",
+          "Takeaway packaging, cups, boxes and bags",
+          "Food photography for menus and delivery apps",
         ],
-        after: "Every piece follows the same rules, so the sign, the menu and the takeaway bag read as one place.",
+        after: "One system, so the sign, the menu and the takeaway bag read as one place.",
+      },
+      {
+        heading: "Opening, or refreshing a busy place",
+        body: "If you are opening, the brand needs to be finished before you order the sign, the menus, the cups and the bags, and sign fabrication and permits can take weeks. If you already have a busy place and the look no longer matches the food, a rebrand can be rolled out in stages so the doors never close. Either way, you work with one senior contact from the first call to the final files.",
       },
     ],
     caseStudies: ["bruno-bakehouse", "the-floreans"],
@@ -205,6 +218,11 @@ export const INDUSTRIES: Industries = {
           "The positioning and name if they are not settled, then the logo, colours and type, and every place a guest meets them: the sign, the window, the menu, the menu board and the takeaway packaging. Designing them together is what makes a small place feel established from the first visit.",
       },
       {
+        question: "How do you design a restaurant or café logo?",
+        answer:
+          "We start with the idea behind the place, then design a main mark for the sign and a simpler form for cups, stickers and app icons, tested in one colour and at small sizes. The Floreans has a plaque shaped wordmark and an F monogram for exactly that reason.",
+      },
+      {
         question: "How much does restaurant branding cost?",
         answer:
           "In Toronto, as across Canada, most businesses pay $8,000 to $35,000 for a complete brand identity from an established studio, before HST. Freelancers typically charge $1,500 to $8,000, and larger agencies start around $25,000. Menus, signs and window graphics are often quoted on top of the identity. See [what brand identity design costs in Canada](/insights/how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown).",
@@ -227,38 +245,43 @@ export const INDUSTRIES: Industries = {
     name: "Ice cream and gelato",
     title: "Ice Cream and Gelato Branding | House of Singh Studios",
     description:
-      "Branding, packaging and signage for ice cream and gelato shops, built as one system. Work for Lenta Gelato. Toronto design studio.",
-    h1: "Branding and packaging for ice cream and gelato brands",
+      "Ice cream branding for shops and gelato brands: logo, pint and cup packaging, flavour boards and signage, designed as one system. Toronto design studio.",
+    h1: "Ice cream branding and packaging for shops and gelato brands",
     opening:
-      "House of Singh Studios builds brands for ice cream and gelato businesses in Toronto and across Canada: the mark, the cups and pints, the menu board and the shop, designed as one system. Our recent work includes the complete brand for Lenta Gelato, a new gelato brand, from its snail mascot to its packaging, signage and staff apparel.",
+      "You have the recipes, maybe a location, and a few weeks before the cups and signs have to be ordered. House of Singh Studios designs ice cream and gelato branding as one system, from the logo and the pints to the flavour board and the storefront, for shops and brands in Toronto, across Canada and in the United States.",
     sections: [
       {
-        heading: "Customers choose at the counter",
-        body: "In an ice cream or gelato shop, the decision happens at the counter, in a few seconds, between the flavours in front of the customer. The menu board, the flavour labels and the cups do most of the selling. For Lenta Gelato, the flavour board uses the brand's cream and terracotta on every plaque, so the shop reads as one brand from the door to the spoon.",
+        heading: "Why so many ice cream shops look the same",
+        body: "Pastel colours, a cartoon cone and a script logo: most ice cream branding starts from the same handful of ideas, so a new shop disappears among every other one on the street and on delivery apps. Customers remember one clear idea about your shop, such as how the ice cream is made, where it comes from or why it tastes different, turned into a mark and a voice that are yours. That is what gets the line out the door and the cup into the photo.",
       },
       {
-        heading: "Packaging that works in the freezer and the hand",
-        body: "A gelato brand rarely has one package. It has pints, cups in several sizes, takeaway tubs, cone jackets, lids, labels and bags. We design them as one system: the same marks and the same main colours on every piece, so a full freezer of pints reads as one brand, and a new flavour needs a new label, not a new design.",
+        heading: "An ice cream logo that works from the lid to the sign",
+        body: "An ice cream logo has to work on a cup lid a few centimetres wide, a cone jacket, a hanging sign and a profile picture, often in one colour. We design a main mark for the sign and a simpler version for the smallest spots. For Lenta Gelato, whose name is Italian for slow, the mark is a snail with a gelato swirl for a shell, holding a spoon: one idea customers can point at, from the sign to the staff apron.",
       },
       {
-        heading: "A name and a mark people remember",
-        body: "A shop brand needs something customers can point at and talk about. Lenta is Italian for slow, and its mark turns that into a picture: a snail with a gelato swirl for a shell, holding a spoon. One idea like that carries from the hanging sign to the cone jacket to the staff apron.",
+        heading: "Ice cream packaging that sells in the freezer",
+        body: "A shop rarely has one package. It has pints, cups in several sizes, takeaway tubs, cone jackets, lids, flavour labels and bags, and a pint in a grocery freezer gets a second or two of attention. We design them as one system: the same layout and main colours on every piece, with one element that tells flavours apart, so a new flavour needs a new label, not a new design.",
+      },
+      {
+        heading: "Ice cream or frozen dessert: the words on the pint",
+        body: "The words on the pint have rules behind them. In Canada, a product sold as ice cream has to meet a federal compositional standard that includes a minimum milk fat content, generally 10 percent, and a product that does not meet it is sold under another name, such as frozen dessert. Labels also carry the common name, the net quantity and the ingredient list in English and French. We plan that information into the layout from the start, so the front of the pint stays clean. The [CFIA's dairy labelling guide](https://inspection.canada.ca/en/food-labels/labelling/industry/dairy) has the details.",
       },
       {
         heading: "What we design for ice cream and gelato brands",
         list: [
-          "Logo and mascot",
-          "Brand guidelines",
+          "Ice cream logo, mascot and wordmark",
+          "Brand guidelines: colours, type and usage rules",
           "Packaging for pints, cups, tubs and cone jackets",
           "Flavour labels and menu boards",
           "Storefront signage and window lettering",
           "Takeaway bags and staff apparel",
+          "Product photography for menus and delivery apps",
         ],
-        after: "Every piece follows the same rules, so the sign, the cup and the apron look like they came from the same shop.",
+        after: "One system, so the sign, the pint and the apron look like they came from the same shop.",
       },
       {
-        heading: "Ready before opening day",
-        body: "The brand is best finished before the shop opens, because the cups, signs and aprons all have to be ordered from it. For Lenta Gelato, we built the brand while the owners developed their flavours and the first store was under construction, so everything could be produced from one set of rules. Read [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+        heading: "Opening a shop, or taking your pints to grocery",
+        body: "If you are opening, the brand needs to be finished before you order cups, signs and aprons, which suppliers often need weeks ahead. For Lenta Gelato, we built the brand while the owners developed their flavours and the first store was under construction. If you already have a shop and want your pints in grocery stores, the packaging has to hold its own in a freezer door next to national brands, and that is often when an ice cream brand needs its next step. Either way, you work with one senior contact from the first call to the final files. Read [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
       },
     ],
     caseStudies: ["lenta-gelato"],
@@ -274,14 +297,14 @@ export const INDUSTRIES: Industries = {
     linkedFrom: ["packaging-design-cost-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-trends-2027"],
     faqs: [
       {
-        question: "How do you brand an ice cream or gelato shop?",
+        question: "What does ice cream branding include?",
         answer:
-          "We start with what makes the shop different, such as how the ice cream is made or where it comes from, and turn it into one mark that works as small as a cup lid and as large as a sign. Then we set two or three colours and a system for flavour labels, so every new flavour fits. For Lenta Gelato, the idea was slowness: the name means slow in Italian, and the mascot is a snail.",
+          "The idea behind the shop, then the logo, colours and type, and every place a customer meets them: the sign, the flavour board, the cups and pints, the cone jackets and the bags. We design them as one system, so every new flavour and every new location fits.",
       },
       {
-        question: "Do you design ice cream packaging?",
+        question: "How do you design an ice cream logo?",
         answer:
-          "Yes: pints, cups, takeaway tubs, cone jackets, lids, flavour labels and bags, designed as one system rather than one item at a time. Lenta Gelato's packaging covers all of these from the same marks and colours.",
+          "We start with what makes the shop different and turn it into one mark that works as small as a cup lid and as large as a sign, often in one colour. For Lenta Gelato, the idea was slowness: the name means slow in Italian, and the mascot is a snail.",
       },
       {
         question: "How much does ice cream branding cost?",
@@ -289,9 +312,9 @@ export const INDUSTRIES: Industries = {
           "In Canada, a focused logo project with a design studio typically costs about $1,000 to $5,000, and complete identity systems cost more. Packaging design typically costs $300 to $2,500 per product with a freelancer and $2,500 to $15,000 with a boutique studio. See [what a logo costs in Canada](/insights/how-much-does-a-logo-cost-in-canada) and [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
       },
       {
-        question: "Should the brand be ready before the shop opens?",
+        question: "Can we call our product ice cream?",
         answer:
-          "Yes. Signs, cups, menu boards and aprons all have to be ordered from the brand, often weeks ahead. Lenta Gelato's brand was finished before opening day, so everything could be produced from one set of rules.",
+          "In Canada, only if it meets the federal standard for ice cream, which includes a minimum milk fat content, generally 10 percent. A product that does not meet it is sold under another name, such as frozen dessert. Confirm your recipe against the standard with your producer before the packaging is printed; the [CFIA's dairy labelling guide](https://inspection.canada.ca/en/food-labels/labelling/industry/dairy) is the place to start.",
       },
       {
         question: "Do you work with ice cream and gelato businesses outside Toronto?",
@@ -306,34 +329,43 @@ export const INDUSTRIES: Industries = {
     name: "Jewellery",
     title: "Jewellery Branding and Packaging | House of Singh Studios",
     description:
-      "Branding and packaging for jewellery brands: symbol, identity, boxes, pouches and gift wrap, designed as one system. Work for Trilokchand Jewellers.",
-    h1: "Branding and packaging for jewellery brands",
+      "Jewellery branding for jewellers and fine jewellery brands: logo, symbol, boxes, pouches and gift wrap, designed as one system. Toronto design studio.",
+    h1: "Jewellery branding, logos and packaging for jewellers",
     opening:
-      "House of Singh Studios builds brands for jewellers and fine jewellery houses: the symbol and wordmark, the colour and type, and the boxes, pouches and gift wrap that carry each piece home, designed as one system. Recent work includes the complete identity and packaging for Trilokchand Jewellers, a contemporary Indian fine jewellery brand.",
+      "You have the pieces, the craft and customers who already trust you, and the brand needs to look as considered as the work. House of Singh Studios designs jewellery branding as one system, from the logo and symbol to the boxes, pouches and gift wrap, for jewellers and fine jewellery brands in Toronto, across Canada and in the United States.",
     sections: [
       {
-        heading: "Heritage through meaning, not ornament",
-        body: "Many jewellers signal heritage with gold, red and dense pattern, which makes them look like every other store. Trilokchand Jewellers took a different route: its character comes from the name and what it means. The symbol joins three references from the name into one fluid mark, so the brand feels rooted without a single traditional motif.",
+        heading: "Why so many jewellers look the same",
+        body: "Gold foil, a serif wordmark and a crown or diamond icon: jewellery branding falls back on the same signals of luxury, so jewellers end up looking like every other store at the mall and on Instagram. Customers buy jewellery for meaning, for a wedding, a birthday or a family, and they remember the house whose brand carries one. Trilokchand Jewellers, a contemporary Indian fine jewellery brand, found its character in its name: the symbol joins three references from the name into one fluid mark, rooted without a single traditional motif.",
       },
       {
-        heading: "The box is part of the piece",
+        heading: "A jewellery logo that holds at a few millimetres",
+        body: "Jewellery brands live on small surfaces: a stamp inside a band, a tag, a box lid, a pouch. A symbol has to hold its shape at a few millimetres and still be recognized. The Trilokchand symbol is one continuous form with a single dot, so it reads in gold foil on a business card and as a quiet signature on a ribbon.",
+      },
+      {
+        heading: "Your trademark goes on the metal",
+        body: "Marking jewellery is optional in Canada, but if you stamp a quality mark such as 14K or 925 on a piece, it must also carry a Canadian trademark that is registered or applied for, and you should be able to show that to an inspector. That makes the mark you stamp part of your brand, and worth designing and filing early. The [Competition Bureau's precious metals guide](https://competition-bureau.canada.ca/labelling/guide-precious-metals-marking-act-and-regulations) has the full rules.",
+      },
+      {
+        heading: "Jewellery packaging: the box is part of the piece",
         body: "A customer opens the box before they wear the piece, and often gives it as a gift. For Trilokchand, the identity turns tactile on the packaging: deep plum boxes with warm ivory interiors, velvet pouches with gold cord, a rope handled shopping bag, a card, a hanging tag and a ribbon that repeats the symbol. Gold is used as a precise accent rather than covering every surface, which is what keeps it feeling premium.",
-      },
-      {
-        heading: "A mark that holds at the smallest size",
-        body: "Jewellery brands live on small surfaces: a tag, a box lid, a pouch. A symbol has to hold its shape at a few millimetres and still carry the meaning of the name. The Trilokchand symbol is one continuous form with a single dot, so it reads in gold foil on a business card and as a quiet signature on a ribbon.",
       },
       {
         heading: "What we design for jewellery brands",
         list: [
-          "Symbol, wordmark and monogram",
+          "Jewellery logo, symbol and monogram",
+          "Stamp versions of the mark for the metal",
           "Colour and typography systems",
           "Jewellery boxes, pouches and inserts",
           "Shopping bags, gift wrap, ribbons and tags",
-          "Business cards and care cards",
+          "Business cards, care cards and certificates",
           "Product photography for the online store",
         ],
         after: "Every piece follows the same rules, so the box, the bag and the product photograph read as one house.",
+      },
+      {
+        heading: "Opening a store, or modernizing a family name",
+        body: "If you are launching, the brand and packaging need to be finished before the first box order, which suppliers often need weeks ahead. If you carry a name built over years and a look that no longer matches the pieces, a new identity can keep what customers trust, the name and its meaning, and change everything around it. Either way, you work with one senior contact from the first call to the final files.",
       },
     ],
     caseStudies: ["trilokchand-jewellers"],
@@ -349,19 +381,24 @@ export const INDUSTRIES: Industries = {
     linkedFrom: ["packaging-design-cost-canada", "packaging-design-trends-2027", "brand-colour-meanings"],
     faqs: [
       {
+        question: "What does jewellery branding include?",
+        answer:
+          "The name and its meaning, then the logo or symbol, colours and type, the mark you stamp on the metal, and every place a customer meets the brand: the box, the pouch, the bag, the tag and the online store. We design them as one system, so every new collection belongs to the same house.",
+      },
+      {
         question: "How do you make a jewellery brand feel premium?",
         answer:
           "Restraint. A narrow palette, one accent used precisely, generous space and a mark that does the work patterns usually do. Premium comes from consistency across the box, the bag and the tag more than from any single finish.",
       },
       {
-        question: "Can you design packaging for our whole range?",
-        answer:
-          "Yes. A packaging system sets the colours, the materials and where the mark sits, then sizes it for rings, earrings, necklaces and gift sets, so every box belongs to the same house.",
-      },
-      {
         question: "How much does jewellery branding cost?",
         answer:
           "A complete brand identity from an established studio in Canada typically costs $8,000 to $35,000 before HST, and packaging is often quoted on top, by the number of pieces in the range. See [what brand identity design costs in Canada](/insights/how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown) and [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+      },
+      {
+        question: "Does a jewellery stamp need a trademark in Canada?",
+        answer:
+          "If you apply a quality mark such as 14K or sterling, yes: the piece must also carry a Canadian trademark that is registered or applied for, with exceptions for some pieces hallmarked or marked abroad. Marking is optional, but once you mark, the rules apply. See the [Competition Bureau's precious metals guide](https://competition-bureau.canada.ca/labelling/guide-precious-metals-marking-act-and-regulations).",
       },
       {
         question: "Do you work with jewellers outside Toronto?",
@@ -376,38 +413,43 @@ export const INDUSTRIES: Industries = {
     name: "Clothing and apparel",
     title: "Clothing and Streetwear Branding | House of Singh Studios",
     description:
-      "Branding, labels, packaging and online stores for clothing and streetwear brands, built as one system. Work for KERMOK. Toronto design studio.",
-    h1: "Branding, labels and packaging for clothing brands",
+      "Clothing branding for streetwear and apparel labels: logo, labels, hang tags, packaging and online store, built as one system. Toronto design studio.",
+    h1: "Clothing branding for streetwear and apparel labels",
     opening:
-      "House of Singh Studios builds brands for clothing and streetwear labels in Toronto, across Canada and in the United States: the wordmark, the labels and hang tags, the mailer box and the online store, designed as one system. Our recent work includes the complete identity for KERMOK, an independent streetwear label in Los Angeles, ahead of its first drop.",
+      "You have the product, the samples and a name. As your clothing brand designer, House of Singh Studios turns that into a brand people remember, with the logo, labels, hang tags, packaging and online store designed as one system for streetwear and apparel labels in Toronto, across Canada and in the United States.",
     sections: [
       {
-        heading: "The label carries the brand",
-        body: "In clothing, the brand lives on the garment itself: the neck label, the hang tag, the print on the chest. For KERMOK, the woven neck label carries the wordmark in light letters on black, with the size on a lime green tab, so the brand is in every piece before anyone reads a word about it.",
+        heading: "Why so many new clothing brands look the same",
+        body: "Most new labels start from the same blank tees, the same print on demand mockups and a logo from the same free maker, so the feed looks like everyone else's and the price has nothing to stand on. Clothing branding is the part nobody can copy: a clear point of view, a mark that is yours, and the small details that make a piece feel considered when it arrives. That is what earns the follow, the first order and the second one.",
       },
       {
-        heading: "A clothing brand logo built for fabric and screens",
-        body: "A clothing or streetwear logo has to hold up embroidered on a hoodie, printed on a tee, woven into a label and shown small on a phone. KERMOK's wordmark is custom lettering on a geometric structure, so it stays clear at every size and in every material.",
+        heading: "A clothing brand logo that works on the garment",
+        body: "A clothing or streetwear logo lives in hard places: embroidered on a cap, screen printed across a chest, woven into a small neck label and shown as a profile picture. Fine lines fill in and thin type breaks up in thread, so we design the logo for fabric first, with a wordmark for the big moments and a monogram for sleeves, tags and the smallest spots. For KERMOK, a Los Angeles streetwear label, that meant custom lettering on a geometric structure and a K monogram that holds up at any size.",
       },
       {
-        heading: "The box is the first store",
-        body: "For a brand that sells online, the box is the first thing a customer holds. KERMOK's mailer is black outside and lime green inside, with printed tissue, a hang tag and a card carrying the brand line, Outside of expectations.",
+        heading: "Clothing labels and hang tags, right the first time",
+        body: "Labels and tags are ordered in minimums, so a mistake is expensive. In Canada, the fibre content on a clothing label has to appear in English and French, the label must name your business with its mailing address or a CA identification number, and shirts and pants need a permanent label that stays readable through 10 cleanings. We design the brand label, size tab, hang tag and fibre content label together, so the rules sit inside the design instead of being sewn on as an afterthought.",
       },
       {
-        heading: "What we design for clothing brands",
+        heading: "Packaging and the online store",
+        body: "When you sell online, the box is your store and the unboxing is your advertising, because customers post it. We design mailers, tissue, stickers and insert cards from the same system, and the online store around how drops work: a home page that sells the current drop, product pages that explain fabric and fit, and a checkout that feels like the brand to the last click.",
+      },
+      {
+        heading: "What we design for clothing and streetwear brands",
         list: [
-          "Wordmark and monogram",
-          "Brand specifications: colours, type and usage rules",
+          "Logo, wordmark and monogram",
+          "Brand guidelines: colours, type and usage rules",
           "Woven labels, size tabs and hang tags",
-          "Mailer boxes, tissue and inserts",
-          "Online store: shop, product, bag and checkout pages",
-          "Pop up and display concepts",
+          "Bilingual fibre content labels",
+          "Mailer boxes, tissue, stickers and insert cards",
+          "Online store: home, shop, product, bag and checkout pages",
+          "Lookbook and product photography",
         ],
-        after: "Every piece follows the same specifications, so a drop looks like one brand from the product page to the box at the door.",
+        after: "One system, so every drop looks like the same brand from the first post to the box at the door.",
       },
       {
-        heading: "Ready before the first drop",
-        body: "Labels, tags and boxes are ordered from suppliers weeks before a release, and the online store has to work on launch day. For KERMOK, we built the full system before the first drop, so every piece could be produced from one set of rules. Read [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+        heading: "Launching your first drop, or growing past it",
+        body: "If you are launching, the brand needs to be finished before you order labels, tags and boxes, which suppliers often need weeks ahead of a release. If you already sell on Instagram or your own store and want stores and bigger customers to take you seriously, clothing line branding is often the step that changes how people see you. Either way, you work with one senior contact from the first call to the final files. Read [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
       },
     ],
     caseStudies: ["kermok"],
@@ -423,27 +465,27 @@ export const INDUSTRIES: Industries = {
     linkedFrom: ["how-to-name-a-business-in-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-cost-canada"],
     faqs: [
       {
-        question: "How do you brand a clothing or streetwear label?",
+        question: "What does clothing branding include?",
         answer:
-          "We start with what the label stands for and turn it into one wordmark that works woven into a label, printed on a tee, embroidered on a hoodie and small on a phone. Then we set the colours and type as written specifications, so every drop follows the same rules. For KERMOK, the idea was controlled rebellion: bold custom lettering on a geometric structure.",
+          "A complete clothing brand usually includes the logo, a wordmark and monogram, colours and type, brand guidelines, clothing labels and hang tags, packaging and the online store. We design them as one system, so a new drop or a new product is added without starting over.",
       },
       {
-        question: "Do you design clothing labels and hang tags?",
-        answer:
-          "Yes: woven neck labels, size tabs, hang tags, mailer boxes, tissue and inserts, designed as one system rather than one item at a time. KERMOK's labels and packaging all come from the same wordmark and colours.",
-      },
-      {
-        question: "How much does clothing brand design cost?",
+        question: "How much does clothing branding cost?",
         answer:
           "In Canada, a clothing brand logo from a design studio typically costs about $1,000 to $5,000, and complete identity systems cost more. Packaging design typically costs $300 to $2,500 per product with a freelancer and $2,500 to $15,000 with a boutique studio. See [what a logo costs in Canada](/insights/how-much-does-a-logo-cost-in-canada) and [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
       },
       {
-        question: "Can you design our online store as well?",
+        question: "What does a clothing label have to show in Canada?",
         answer:
-          "Yes. We design the store's pages, from the shop and product pages to the bag and checkout, with the same type and structure as the labels. KERMOK's online store was designed alongside its identity, so the brand reads the same on a screen as on a garment.",
+          "The fibre content, with the generic name and percentage of each fibre making up 5 percent or more, in English and French, and your business's name and mailing address or a CA identification number. Shirts, pants and similar garments need a permanent label that stays readable through 10 cleanings. The [Competition Bureau's textile labelling guide](https://competition-bureau.canada.ca/en/labelling/textile-labelling/labelling-textile-requirements-nutshell) has the full rules.",
       },
       {
-        question: "Do you work with clothing brands outside Toronto?",
+        question: "When does a clothing brand need to be ready before a launch?",
+        answer:
+          "Before you place your first label, tag and packaging orders, which suppliers often need weeks ahead of a release. The logo and guidelines come first, then labels and packaging, then the online store, so everything is produced from one set of rules. KERMOK's full system was designed before its first drop.",
+      },
+      {
+        question: "Do you work with streetwear and clothing brands outside Toronto?",
         answer:
           "Yes. KERMOK is in Los Angeles. We work with businesses across Canada and the United States, on calls and shared files, with one senior contact throughout.",
       },
@@ -453,40 +495,45 @@ export const INDUSTRIES: Industries = {
   },
   "beauty-cosmetics": {
     name: "Beauty and cosmetics",
-    title: "Beauty and Cosmetic Branding | House of Singh Studios",
+    title: "Cosmetic and Skincare Branding | House of Singh Studios",
     description:
-      "Branding and packaging for beauty, skincare and fragrance brands: identity, cartons, bottles and campaign imagery as one system. Work for THREE.",
-    h1: "Branding and packaging for beauty, skincare and fragrance brands",
+      "Cosmetic and skincare branding for beauty and fragrance brands: identity, cartons, bottles, labels and campaign imagery as one system. Toronto studio.",
+    h1: "Cosmetic and skincare branding for beauty and fragrance brands",
     opening:
-      "House of Singh Studios builds brands for beauty, skincare and fragrance companies: the idea, the identity, the cartons and bottles, and the campaign imagery, designed as one system. Recent work includes the complete brand for THREE, a fragrance house, from the idea behind its name to the bottle and the campaign.",
+      "You have the formula, the samples and a clear idea of who it is for, and now it has to stand out in a category where everyone looks clean, calm and minimal. House of Singh Studios designs cosmetic and skincare branding as one system, from the idea and the identity to the cartons, bottles, labels and campaign imagery, for beauty and fragrance brands in Toronto, across Canada and in the United States.",
     sections: [
       {
-        heading: "One idea carries the whole range",
-        body: "THREE began with one observation: a fragrance is never experienced all at once, it unfolds in three movements, top, heart and base. That idea named the brand, put three vertical gold elements inside the wordmark and divided every carton into three fields. When one idea drives every decision, a beauty brand reads as one house rather than a collection of separate products.",
+        heading: "Why so many skincare brands look the same",
+        body: "Soft neutrals, a thin sans serif and a white bottle: beauty branding has a uniform, and the more brands wear it, the harder it is for a customer to remember which serum they liked. What sets a cosmetic brand apart is one idea that drives every decision. THREE, a fragrance house, began with one: a fragrance unfolds in three movements, top, heart and base. That idea named the brand, put three vertical gold elements inside the wordmark and divided every carton into three fields.",
       },
       {
-        heading: "Different products, the same packaging",
-        body: "Beauty ranges grow by scent, shade or formula. The structure stays fixed and only colour and texture change, so THREE's Luminous, Ember and Mineral read as three distinct fragrances and clearly as one house. A skincare line works the same way: one layout for every product, with one element that tells a cleanser from a serum at a glance.",
+        heading: "Cosmetic packaging that grows with the range",
+        body: "Beauty ranges grow by scent, shade or formula. Keep the structure fixed and let only colour and texture change, and a cleanser, a serum and a cream read as different products and clearly as one brand. THREE's Luminous, Ember and Mineral work this way: three distinct fragrances, one house.",
       },
       {
         heading: "Premium without ornament",
         body: "Premium in beauty rarely comes from decoration. THREE uses black, warm ivory and a muted metallic gold, abstract textures instead of literal flowers, and one heavy glass bottle across the collection. Restraint is what lets the product and the campaign imagery carry the brand.",
       },
       {
-        heading: "Labels carry the rules",
-        body: "Cosmetics sold in Canada carry required details such as the ingredient list and net quantity, and most of that information in both English and French. We plan that space into the layout from the start, so a new product never means squeezing text onto a finished design. Read [what Bill 96 means for your packaging](/insights/bill-96-packaging-signage-design-guide).",
+        heading: "Labels carry the rules, and they changed this year",
+        body: "Cosmetics sold in Canada list their ingredients by their INCI names and carry the other required information in English and French. Since April 12, 2026, labels must also name certain fragrance allergens instead of grouping them under fragrance or parfum, when they are present above 0.001 percent in leave on products or 0.01 percent in rinse off products. The list grows from 24 allergens to 81 for new products from August 1, 2026, and for every product by August 1, 2028. We plan that space into the layout from the start. See [Health Canada's labelling guidance](https://www.canada.ca/en/health-canada/services/cosmetics/cosmetic-advertising-labelling-ingredients.html) and [what Bill 96 means for your packaging](/insights/bill-96-packaging-signage-design-guide).",
       },
       {
         heading: "What we design for beauty, skincare and fragrance brands",
         list: [
           "Brand concept and positioning",
-          "Logo, wordmark and colour system",
+          "Cosmetic and skincare logos, wordmarks and colour systems",
           "Packaging systems for cartons, jars, tubes and bottles",
           "Bottle and container design direction",
+          "Bilingual label layouts with room for ingredients and allergens",
           "Campaign and product imagery",
           "Brand guidelines",
         ],
         after: "Every piece follows the same rules, so the carton, the bottle and the campaign read as one brand.",
+      },
+      {
+        heading: "Launching a line, or taking it to retail",
+        body: "If you are launching, the brand and labels need to be final before the first print and filling run, and minimums make a mistake expensive. If you sell online and want retailers and spas to take you seriously, consistent packaging and photography across the range is often what changes how buyers see you. Either way, you work with one senior contact from the first call to the final files.",
       },
     ],
     caseStudies: ["three"],
@@ -502,18 +549,24 @@ export const INDUSTRIES: Industries = {
     linkedFrom: ["green-claims-packaging-canada-2026", "bill-96-packaging-signage-design-guide", "packaging-design-trends-2027"],
     faqs: [
       {
+        question: "What does cosmetic branding include?",
+        answer:
+          "The idea and positioning, then the logo, colours and type, the packaging system, the labels, the product photography and the campaign imagery. We design them as one system, so a new product or shade is added without starting over.",
+      },
+      {
         question: "What makes skincare and cosmetic packaging work?",
         answer:
           "A layout the customer learns once. Keep the name, the type and the order of information fixed across the range, and let one element, usually colour or texture, tell products apart, with room planned for the required details.",
       },
       {
-        question: "Can you design a beauty range that will keep growing?",
-        answer: "Yes, that is the point of a system. For THREE, a new fragrance needs a new palette and texture, not a new identity.",
-      },
-      {
         question: "How much does cosmetic or skincare branding cost?",
         answer:
           "A complete brand identity from an established studio in Canada typically costs $8,000 to $35,000 before HST. Packaging design typically costs $300 to $2,500 per product with a freelancer, $2,500 to $15,000 with a boutique studio and $15,000 or more with an agency. See [what brand identity design costs in Canada](/insights/how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown) and [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+      },
+      {
+        question: "Do cosmetic labels in Canada have to list fragrance allergens?",
+        answer:
+          "Yes, since April 12, 2026, above set concentrations: 0.001 percent in leave on products and 0.01 percent in rinse off products. The required list grows from 24 allergens to 81 for new products from August 1, 2026, and for every product by August 1, 2028. [Health Canada's labelling guidance](https://www.canada.ca/en/health-canada/services/cosmetics/cosmetic-advertising-labelling-ingredients.html) has the full rules.",
       },
       {
         question: "Do you work with beauty brands outside Toronto?",

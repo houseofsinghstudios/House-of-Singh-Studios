@@ -34,12 +34,12 @@ export const STATIC_LASTMOD: Record<string, string> = {
   "/services/brand-identity/brand-guidelines": "2026-12-08",
   "/services/visual-media/product-photography": "2026-12-08",
   "/industries": "2026-12-11",
-  "/industries/coffee-tea": "2026-12-08",
-  "/industries/restaurants-cafes": "2026-12-09",
-  "/industries/ice-cream-gelato": "2026-12-10",
-  "/industries/jewellery": "2026-12-09",
+  "/industries/coffee-tea": "2026-12-11",
+  "/industries/restaurants-cafes": "2026-12-11",
+  "/industries/ice-cream-gelato": "2026-12-11",
+  "/industries/jewellery": "2026-12-11",
   "/industries/clothing-apparel": "2026-12-11",
-  "/industries/beauty-cosmetics": "2026-12-09",
+  "/industries/beauty-cosmetics": "2026-12-11",
 };
 
 // A programme page added later takes the Initiatives date until it has its own.
