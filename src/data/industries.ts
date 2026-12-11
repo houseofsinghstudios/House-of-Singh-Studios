@@ -53,7 +53,7 @@ export const HUB = {
   title: "Industries | House of Singh Studios",
   description:
     "Branding and packaging for the industries we know: coffee and tea, restaurants and cafés, ice cream and gelato, clothing and apparel, jewellery, beauty and cosmetics, dental clinics, law firms, and construction and trades.",
-  h1: "Industries we know from the inside",
+  h1: "Branding by industry",
   intro:
     "Each page shows how customers choose in that market, the rules that shape its branding, the questions owners ask us most, and our work in that market where we have it.",
 };

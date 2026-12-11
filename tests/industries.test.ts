@@ -261,7 +261,7 @@ test("the page: related services resolve, labels unnumbered, Next to Work, Plan 
 test("the hub: its description names every live industry; one row per live industry", () => {
   for (const { page } of allIndustries()) assert.ok(HUB.description.toLowerCase().includes(page.name.toLowerCase()), page.name);
   assert.equal(HUB.title, "Industries | House of Singh Studios");
-  assert.equal(HUB.h1, "Industries we know from the inside");
+  assert.equal(HUB.h1, "Branding by industry");
   assert.match(read(HUB_ROUTE), /<IndustryRows groups=\{groups\} size="hub" \/>/);
 });
 

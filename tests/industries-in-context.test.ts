@@ -102,7 +102,7 @@ test("/services: the line is gone; the (Industries) section after the blocks, be
   const section = page.indexOf("<IndustriesSection");
   assert.ok(section > page.indexOf("<ServiceBlocks") && section < page.indexOf("<ServiceQuestions"));
   const comp = read("src/components/industries/IndustriesSection.tsx");
-  assert.match(comp, /INDUSTRIES_HEADING = "Industries we know from the inside\."/);
+  assert.match(comp, /INDUSTRIES_HEADING = "Branding by industry\."/);
   assert.match(comp, /INDUSTRIES_LINE =\s*"We write an industry page only where we have done real client work in it: the work, how customers choose in that market, and the questions owners ask us most\."/);
   assert.match(comp, /\(Industries\)/);
   assert.match(comp, /<IntentLink href="\/industries" className="ind-all-link">All industries<\/IntentLink>/);

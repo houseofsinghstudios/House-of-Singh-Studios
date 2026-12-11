@@ -6,7 +6,7 @@ import IndustryRows from "./IndustryRows";
 import { showIndustrySection } from "@/data/industry-index";
 import type { IndustryRow } from "@/lib/industry-rows";
 
-export const INDUSTRIES_HEADING = "Industries we know from the inside.";
+export const INDUSTRIES_HEADING = "Branding by industry.";
 export const INDUSTRIES_LINE =
   "We write an industry page only where we have done real client work in it: the work, how customers choose in that market, and the questions owners ask us most.";
 
