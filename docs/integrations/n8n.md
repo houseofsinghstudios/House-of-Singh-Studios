@@ -126,10 +126,8 @@ Shared field formats:
 
 - **Duplicates:** same as Lead Capture, the last 500 `submissionId`s; a repeat is skipped.
 - **Writes:** a row in **Applicants** (Status "New").
-- **Not yet stored:** the workflow does not map `keepOnFile` to Applicants yet, so the consent is only in the
-  run's input until a field is added in Airtable and mapped in Careers Applications (planned after the 9 Dec
-  2026 change; the website shows the applicant a confirmation when they tick it). The privacy policy keeps such
-  an application for up to two years.
+- **Stored:** the workflow maps `keepOnFile` to the Applicants field Keep on File (checkbox) and shows it in the
+  careers alert email.
 - **Emails:**
   - the careers inbox ("New application: …", replies go to the applicant);
   - a confirmation to the applicant.
@@ -209,7 +207,9 @@ The brief is always recomputed on the server; whatever the browser sends is igno
 
 No prices since 20 Nov 2026: the site never shows the studio's own prices and the planner ends in a
 call. Since 22 Nov 2026 the payload carries no price fields at all: `priceSource`, `brief.priceLines`
-and `brief.fitNote`, always empty until then, were removed; the workflow must not read them.
+and `brief.fitNote`, always empty until then, were removed; the workflow must not read them. In
+**Project Briefs**, the fields Price Lines, Fit Note and Price Source are renamed "(retired)" and are no
+longer written.
 `brief.action` is always
 `{ "primary": "book", "secondary": "send" }`, and `engineVersion` moved to 2.0.0 with this change.
 
@@ -256,6 +256,12 @@ and `brief.fitNote`, always empty until then, were removed; the workflow must no
   - Reads Partners with Status "Approved", a referral code, an email, and Welcome Sent not ticked.
   - Emails the welcome with the partner's referral link and terms, then ticks Welcome Sent and sets
     Approved On.
+- **HoS Studio Reminders** (`QNSC2y60q3ygctEk`), Toronto time:
+  - Daily at 09:00: reads Applicants where Reminder Due is set and emails maninder@houseofsingh.com from
+    careers@, for an associate renewal review, or for the two year delete date of a portfolio kept on file
+    (the privacy policy keeps such an application for up to two years).
+  - Every Sunday at 16:00: emails a digest of applicants by stage.
+  - It replaces the two Airtable automations that did this; they stay off.
 
 ## Known limits
 
