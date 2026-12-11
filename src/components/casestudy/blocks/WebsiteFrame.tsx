@@ -23,7 +23,8 @@ interface Props {
 }
 
 // The position line: its thumb is as long as the share of the page in view, and sits where the view is.
-function placeThumb(el: HTMLElement | null, bar: HTMLElement | null) {
+// Shared with the frame with several pages (WebsitePagesFrame).
+export function placeThumb(el: HTMLElement | null, bar: HTMLElement | null) {
   if (!el || !bar) return;
   const share = el.scrollHeight > 0 ? Math.min(1, el.clientHeight / el.scrollHeight) : 1;
   const max = el.scrollHeight - el.clientHeight;
@@ -33,7 +34,7 @@ function placeThumb(el: HTMLElement | null, bar: HTMLElement | null) {
 }
 
 // Keeps the thumb in step with scrolling (by hand or auto) and with the viewport's size.
-function useProgress(scroller: React.RefObject<HTMLDivElement | null>, thumb: React.RefObject<HTMLSpanElement | null>) {
+export function useProgress(scroller: React.RefObject<HTMLDivElement | null>, thumb: React.RefObject<HTMLSpanElement | null>) {
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;

@@ -6,6 +6,23 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { initialScroll, keyPixels, mayRun, pauseLabel, release, step, take, togglePause, wheelGoesTo, wheelPixels, WEBSITE_SCROLL, type ScrollState } from "@/lib/website-scroll";
 import { indexImages, WEBSITE_BLOCK, type IndexImageDoc } from "@/lib/work-index";
+import {
+  barText,
+  DEFAULT_PAGE_NAME,
+  hasTabs,
+  isSentenceCase,
+  MORE_PAGES_MAX,
+  nextPage,
+  PAGE_NAME_MAX,
+  pageNameProblem,
+  regionLabel,
+  tabKeyTarget,
+  tabNumber,
+  turnLength,
+  turnProgress,
+  WEBSITE_PAGES,
+  websitePages,
+} from "@/lib/website-pages";
 
 process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ||= "test";
 process.env.NEXT_PUBLIC_SANITY_DATASET ||= "test";
@@ -143,7 +160,8 @@ test("the island: the page comes first; hover, a click, focus, the view and visi
   assert.match(css, /html\[data-js\] \.cs-web-scroll \{\s*overflow-y: hidden;/);
   // Tops aligned; at 1080px and below only the phone frame when there is one.
   assert.match(css, /\.cs-web-frames \{[^}]*align-items: start;/);
-  assert.match(css, /@media \(max-width: 1080px\) \{\s*\.cs-web-frames\[data-phone\] \.cs-web-frame--desktop \{\s*display: none;/);
+  // (With tabs, the desktop frame's column, .cs-web-desktop, hides with it.)
+  assert.match(css, /@media \(max-width: 1080px\) \{\s*\.cs-web-frames\[data-phone\] \.cs-web-frame--desktop,\s*\.cs-web-frames\[data-phone\] \.cs-web-desktop \{\s*display: none;/);
   assert.match(css, /@media \(min-width: 1081px\) \{\s*\.cs-web-pause--phone \{\s*display: none;/);
 });
 
@@ -223,4 +241,142 @@ test("the wheel: the page's until the visitor engages; then the mockup's, passin
   assert.equal(keyPixels("End", false, 500, 2000, 100), 1900);
   assert.equal(keyPixels("Home", false, 500, 2000, 100), -100);
   assert.equal(keyPixels("Tab", false, 500, 2000, 100), null, "other keys stay the browser's");
+});
+
+// ── More pages: one frame, a tab per page (Dec 2026, the canvas "Website preview module", artboard A) ──
+
+test("pages: the main page first (Home unless named), then the more pages; tabs only from two pages", () => {
+  const more = [{ name: "Shop", image: "shop" }, { name: "Product page", image: "product" }];
+  assert.deepEqual(websitePages("home", undefined, more).map((p) => p.name), ["Home", "Shop", "Product page"]);
+  assert.deepEqual(websitePages("home", " Start ", more)[0], { name: "Start", image: "home" });
+  assert.equal(DEFAULT_PAGE_NAME, "Home");
+  assert.equal(hasTabs(websitePages("home", undefined)), false, "one page: no tabs, as before");
+  assert.equal(hasTabs(websitePages("home", undefined, more.slice(0, 1))), true);
+  assert.deepEqual([MORE_PAGES_MAX, PAGE_NAME_MAX, WEBSITE_PAGES.shortHold, WEBSITE_PAGES.crossfade], [7, 24, 5000, 600]);
+  assert.deepEqual([0, 1, 9].map(tabNumber), ["01", "02", "10"]);
+  // The top bar: the site, then the page in lower case; the page alone without a site; one page as before.
+  assert.equal(barText("kave.com", "Product page"), "kave.com / product page");
+  assert.equal(barText(undefined, "Shop"), "shop");
+  assert.equal(barText("kave.com", undefined), "kave.com");
+  assert.equal(regionLabel("desktop", "Shop"), "Website design, desktop, Shop");
+  assert.equal(regionLabel("desktop"), "Website design, desktop");
+  assert.equal(pageNameProblem("Shop"), null);
+  assert.match(pageNameProblem("") ?? "", /Name the page/);
+  assert.match(pageNameProblem("A very long page name indeed") ?? "", /At most 24/);
+  assert.equal(isSentenceCase("Product page"), true);
+  assert.equal(isSentenceCase("Product Page"), false);
+});
+
+test("tabs: arrows move and wrap, Home and End go to the ends, other keys stay the browser's", () => {
+  assert.equal(tabKeyTarget("ArrowRight", 0, 3), 1);
+  assert.equal(tabKeyTarget("ArrowRight", 2, 3), 0, "wraps to the first");
+  assert.equal(tabKeyTarget("ArrowLeft", 0, 3), 2, "wraps to the last");
+  assert.equal(tabKeyTarget("Home", 2, 3), 0);
+  assert.equal(tabKeyTarget("End", 0, 3), 2);
+  assert.equal(tabKeyTarget("Enter", 0, 3), null);
+  assert.equal(nextPage(2, 3), 0, "after the last page, the first");
+});
+
+const TURN = { pages: true, ready: true, shortHold: WEBSITE_PAGES.shortHold };
+function runTurn(s: ScrollState, ms: number, max: number, turn = TURN): ScrollState {
+  let state = s;
+  for (let t = 0; t < ms; t += 16) state = step(state, Math.min(16, ms - t), state.pos, max, turn);
+  return state;
+}
+
+test("a page's turn: the usual scroll, then the next page instead of gliding back; a short page holds 5s", () => {
+  const max = 400;
+  // 2s at the top, 10s down, 2s at the bottom: 14s, and the line fills over the same turn.
+  assert.equal(turnLength(max), 14000);
+  let s = runTurn(initialScroll(), 7000, max);
+  assert.equal(s.phase, "down");
+  assert.ok(Math.abs(turnProgress(s, max, true) - 0.5) < 0.02, "halfway through the turn, halfway along the line");
+  s = runTurn(s, 7100, max);
+  assert.equal(s.phase, "next", "after the hold at the bottom: the next page, never the glide back");
+  assert.equal(turnProgress(s, max, true), 1);
+  assert.equal(step(s, 500, max, max, TURN), s, "it waits for the frame to turn");
+  // Without the turn options the one page block glides back, exactly as before.
+  const one = run({ ...initialScroll(), phase: "bottom", pos: max }, WEBSITE_SCROLL.holdBottom + 50, max);
+  assert.equal(one.phase, "up");
+  // A loaded page shorter than the viewport holds 5s, then turns; a page still loading waits.
+  let short = runTurn(initialScroll(), WEBSITE_PAGES.shortHold - 100, 0);
+  assert.equal(short.phase, "short");
+  assert.ok(turnProgress(short, 0, true) > 0.95);
+  short = runTurn(short, 200, 0);
+  assert.equal(short.phase, "next");
+  const loading = runTurn(initialScroll(), 8000, 0, { ...TURN, ready: false });
+  assert.equal(loading.phase, "top", "not loaded yet: nothing turns");
+  assert.equal(turnProgress(loading, 0, false), 0);
+  // Held or paused, the turn and its line stand still.
+  const held = runTurn(take({ ...initialScroll(), phase: "down", pos: 100 }), 5000, max);
+  assert.equal(held.phase, "down");
+  assert.equal(turnProgress(held, max, true), turnProgress({ ...held, pos: 100 }, max, true));
+  const paused = runTurn({ ...initialScroll(), phase: "bottom", pos: max, phaseTime: 1900, paused: true }, 5000, max);
+  assert.equal(paused.phase, "bottom", "paused: no page change");
+});
+
+test("the frame with tabs: only from two pages; a tablist of real tabs controlling the viewport", () => {
+  const frames = code("src/components/casestudy/blocks/WebsiteFrames.tsx");
+  assert.match(frames, /const all = websitePages\(desktop, desktopName, pages\);\s*const tabs = hasTabs\(all\);/);
+  assert.match(frames, /\{tabs \? \(\s*<WebsitePagesFrame pages=\{all\}[\s\S]*?\) : \(\s*<WebsiteFrame kind="desktop" image=\{desktop\}/, "one page: the frame as before");
+  assert.match(read("src/components/casestudy/blocks/WebsiteBlock.tsx"), /desktopName=\{block\.desktopName\} pages=\{block\.pages\}/);
+  const tabs = read("src/components/casestudy/blocks/WebsiteTabs.tsx");
+  assert.match(tabs, /role="tablist" aria-label="Website pages" className="cs-web-tabs needs-js"/);
+  for (const attr of [/type="button"\s+role="tab"/, /aria-selected=\{i === active\}/, /aria-controls=\{controls\}/, /tabIndex=\{i === active \? 0 : -1\}/]) assert.match(tabs, attr);
+  assert.match(tabs, /tabKeyTarget\(e\.key, from, names\.length\)/);
+  assert.match(tabs, /\{tabNumber\(i\)\} \{name\}/);
+  const pagesFrame = read("src/components/casestudy/blocks/WebsitePagesFrame.tsx");
+  assert.match(pagesFrame, /id=\{viewId\} className="cs-web-scroll" tabIndex=\{0\} role="region" aria-label=\{regionLabel\("desktop", page\.name\)\}/);
+  assert.match(pagesFrame, /<span className="cs-web-site">\{barText\(site, page\.name\)\}<\/span>/);
+  // The crossfade only with motion allowed; the next page fetched before its turn; never priority.
+  assert.match(pagesFrame, /if \(enabled\) setLeaving\(/);
+  assert.match(pagesFrame, /prefetch\(pages\[nextPage\(active, pages\.length\)\]\.image, sizes\)/);
+  assert.doesNotMatch(pagesFrame, /priority|fetchPriority|loading="eager"/);
+  // The hook: the turn reports its share and asks for the next page; a new page starts at its top.
+  const hook = read("src/components/casestudy/blocks/use-website-scroll.ts");
+  assert.match(hook, /turn\.onProgress\(turnProgress\(next, max, turn\.ready\.current\)\)/);
+  assert.match(hook, /if \(next\.phase === "next"\) \{/);
+  assert.match(hook, /toTop\(scroller\.current\);\s*\}, \[page, scroller\]\);/);
+  const css = read("src/components/casestudy/blocks/website-block.css");
+  assert.match(css, /\.cs-web-tabs \{[^}]*gap: 28px;[^}]*border-bottom: 1px solid var\(--border\);[^}]*overflow-x: auto;/);
+  assert.match(css, /\.cs-web-tab \{[^}]*height: 32px;[^}]*font-size: 11px;[^}]*text-transform: uppercase;[^}]*color: var\(--text-label\);/);
+  assert.match(css, /\.cs-web-tab\[aria-selected="true"\] \{\s*color: var\(--text-primary\);/);
+  assert.match(css, /\.cs-web-tab-line \{[^}]*height: 2px;[^}]*transform: scaleX\(0\);\s*transform-origin: left;/);
+  assert.match(css, /animation: cs-web-leave 0\.6s/);
+  assert.match(css, /@media \(max-width: 1080px\) \{[\s\S]*?\.cs-web-tab \{\s*height: 44px;/, "44px to the finger");
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.cs-web-leaving \{\s*display: none;/);
+});
+
+test("Studio and the query: More pages (1 to 7, a name and a mockup each) and the main page's name", async () => {
+  const schema = read("sanity/schemas/blocks/blockWebsite.ts");
+  assert.match(schema, /name: "pages",\s*title: "More pages",/);
+  assert.match(schema, /Optional\. Other pages of the same website, shown as tabs in one browser frame after the main page\. Full length desktop pages from our own design files, never screenshots of the client's live site\./);
+  assert.match(schema, /validation: \(rule\) => rule\.min\(1\)\.max\(MORE_PAGES_MAX\)/);
+  assert.match(schema, /name: "name",[\s\S]*?rule\.required\(\)\.custom\(\(value: string \| undefined\) => pageNameProblem\(value\) \?\? true\)/);
+  assert.match(schema, /name: "image",\s*title: "Page mockup",\s*type: "blockImage",[\s\S]*?validation: \(rule\) => rule\.required\(\)/);
+  assert.match(schema, /name: "desktopName",\s*title: "Main page name",/);
+  assert.match(schema, /count > 1 \? \[`\$\{count\} pages`, about\]/);
+  const projects = read("src/lib/sanity/projects.ts");
+  assert.match(projects, /_type == "blockWebsite" => \{ site, caption, desktopName, desktop \$\{blockImageProjection\}, phone \$\{blockImageProjection\}, "pages": pages\[\] \{ name, "image": image \$\{blockImageProjection\} \} \}/);
+  const { mapBlocks } = await import("@/lib/sanity/projects");
+  const image = (n: number) => ({ alt: `page ${n}`, asset: { _id: `image-${String(n).repeat(40)}-2880x9000-jpg`, metadata: { dimensions: { width: 2880, height: 9000 } } } });
+  const [block] = mapBlocks(
+    [
+      {
+        _type: "blockWebsite",
+        _key: "w",
+        desktop: image(1),
+        desktopName: "Start",
+        pages: [{ name: "Shop", image: image(2) }, { name: "", image: image(3) }, { name: "No file", image: { alt: "x" } }, { name: "Product page", image: image(4) }],
+      },
+    ],
+    "kave",
+    "Kave",
+  );
+  if (block.type !== "website") throw new Error("not a website block");
+  assert.equal(block.desktopName, "Start");
+  assert.deepEqual(block.pages?.map((p) => p.name), ["Shop", "Product page"], "a page without a name or a file is left out");
+  assert.match(block.pages![0].image.src, /[?&]w=1800\b/, "capped as the desktop mockup");
+  const [plain] = mapBlocks([{ _type: "blockWebsite", _key: "p", desktop: image(5) }], "kave", "Kave");
+  assert.deepEqual(Object.keys(plain).sort(), ["caption", "desktop", "key", "phone", "site", "type"], "one page: the block as before");
 });

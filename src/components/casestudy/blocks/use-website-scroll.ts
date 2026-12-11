@@ -8,11 +8,22 @@
 
 import { useEffect, useRef } from "react";
 import { initialScroll, keyPixels, release, step, take, wheelGoesTo, wheelPixels, WEBSITE_SCROLL, type ScrollState } from "@/lib/website-scroll";
+import { turnProgress, WEBSITE_PAGES } from "@/lib/website-pages";
 
 type StateRef = { current: ScrollState };
 
+// A block with several pages (WebsitePagesFrame): the page on show, whether its mockup has loaded,
+// and what to do when its turn ends and as it goes. Absent for one page, which loops as before.
+export interface PageTurn {
+  index: number;
+  ready: { current: boolean };
+  onAdvance: () => void;
+  onProgress: (share: number) => void;
+}
+type TurnRef = { current: PageTurn | undefined };
+
 // Starts and stops the loop with the frame's visibility; returns the cleanup.
-function runWhileShown(el: HTMLElement, state: StateRef): () => void {
+function runWhileShown(el: HTMLElement, state: StateRef, turnRef: TurnRef): () => void {
   let raf = 0;
   let last = 0;
   let inView = false;
@@ -21,10 +32,21 @@ function runWhileShown(el: HTMLElement, state: StateRef): () => void {
     // A long gap (a background tab, a slow frame) never jumps the page: at most 100ms a step.
     const dt = last ? Math.min(100, now - last) : 0;
     last = now;
-    const next = step(state.current, dt, el.scrollTop, el.scrollHeight - el.clientHeight);
+    const max = el.scrollHeight - el.clientHeight;
+    const turn = turnRef.current;
+    const next = step(state.current, dt, el.scrollTop, max, turn && { pages: true, ready: turn.ready.current, shortHold: WEBSITE_PAGES.shortHold });
     const driving = !next.held && !next.paused && next.resumeIn === 0;
     if (driving && Math.abs(next.pos - el.scrollTop) >= 0.5) el.scrollTop = next.pos;
     state.current = next;
+    if (turn) {
+      turn.onProgress(turnProgress(next, max, turn.ready.current));
+      // The page's turn is over: the frame shows the next page, and the change of page resets this
+      // state to its top (below). Until then it holds where it is, so nothing jumps.
+      if (next.phase === "next") {
+        state.current = { ...next, phase: "top", phaseTime: 0 };
+        turn.onAdvance();
+      }
+    }
     raf = requestAnimationFrame(loop);
   };
   const start = () => {
@@ -49,6 +71,11 @@ function runWhileShown(el: HTMLElement, state: StateRef): () => void {
     observer.disconnect();
     document.removeEventListener("visibilitychange", onVisibility);
   };
+}
+
+// A new page starts at its top.
+function toTop(el: HTMLElement | null) {
+  if (el) el.scrollTop = 0;
 }
 
 type Listeners = [EventTarget, string, EventListener, AddEventListenerOptions?][];
@@ -130,13 +157,25 @@ function watchScrollInput(el: HTMLElement, engaged: () => boolean): () => void {
 export function useWebsiteScroll(
   hands: React.RefObject<HTMLElement | null>,
   scroller: React.RefObject<HTMLElement | null>,
-  { paused, enabled, onTap }: { paused: boolean; enabled: boolean; onTap?: () => void },
+  { paused, enabled, onTap, turn }: { paused: boolean; enabled: boolean; onTap?: () => void; turn?: PageTurn },
 ) {
   const state = useRef<ScrollState>(initialScroll());
   const tap = useRef(onTap);
+  const turnRef = useRef(turn);
   useEffect(() => {
     tap.current = onTap;
   }, [onTap]);
+  useEffect(() => {
+    turnRef.current = turn;
+  }, [turn]);
+  // A new page shows at its top and starts its turn; the visitor's hold and the pause carry over.
+  const page = turn?.index;
+  useEffect(() => {
+    if (page === undefined) return;
+    const { held, paused: stopped, resumeIn } = state.current;
+    state.current = { ...initialScroll(), held, paused: stopped, resumeIn };
+    toTop(scroller.current);
+  }, [page, scroller]);
   useEffect(() => {
     state.current = { ...state.current, paused };
   }, [paused]);
@@ -147,7 +186,7 @@ export function useWebsiteScroll(
     // Scrolling by hand works with or without motion; the auto scroll only with it.
     const watched = watchHands(frame, state, tap);
     const stopInput = watchScrollInput(el, watched.engaged);
-    const stopLoop = enabled ? runWhileShown(el, state) : () => {};
+    const stopLoop = enabled ? runWhileShown(el, state, turnRef) : () => {};
     return () => {
       stopLoop();
       stopInput();

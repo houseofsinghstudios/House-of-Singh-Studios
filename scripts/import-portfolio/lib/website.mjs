@@ -16,14 +16,37 @@ export const WEBSITE = {
   quality: 90,
   // A file over this is reported in the dry run: it still uploads, but the page will be slow to show it.
   bigBytes: 6 * 1024 * 1024,
+  // "pages": more pages of the same site, shown as tabs after the main page (src/lib/website-pages.ts).
+  maxMorePages: 7,
+  pageNameMax: 24,
 };
 
-// The roles a website block gives its files: "desktop" or "phone". Block numbers per file come from usage.
+// A page's name, shown in its tab and the frame's top bar: text, at most 24 characters, sentence case.
+export function checkPageName(value, where, errors) {
+  if (typeof value !== "string" || !value.trim()) {
+    errors.push(`${where}: name the page, like "Shop" or "Product page".`);
+    return undefined;
+  }
+  const name = value.trim();
+  if (name.length > WEBSITE.pageNameMax) {
+    errors.push(`${where}: "${name}" is ${name.length} characters. A page name can be at most ${WEBSITE.pageNameMax}.`);
+    return undefined;
+  }
+  if (/[A-Z]/.test(name.slice(1))) {
+    errors.push(`${where}: "${name}" should be in sentence case, like "Product page".`);
+    return undefined;
+  }
+  return name;
+}
+
+// The roles a website block gives its files: "desktop" or "phone"; more pages are desktop mockups.
+// Block numbers per file come from usage.
 export function mockupRoles(plan) {
   const roles = new Map();
   for (const b of plan) {
     if (b.type !== "website") continue;
     if (b.desktop) roles.set(b.desktop, "desktop");
+    for (const page of b.pages || []) roles.set(page.image, "desktop");
     if (b.phone) roles.set(b.phone, "phone");
   }
   return roles;

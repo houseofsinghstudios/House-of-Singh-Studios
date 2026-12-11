@@ -23,8 +23,18 @@ export type CaseStudyBlock =
   | { key: string; type: "statement"; quote: string; body?: PortableTextBlock[] }
   | { key: string; type: "feature"; image: BlockImage; detail: BlockImage; caption?: string }
   // Full length page mockups from our design files, scrolling in browser frames. The site address is
-  // shown in the frame's top bar, never linked.
-  | { key: string; type: "website"; desktop: BlockImage; phone?: BlockImage; site?: string; caption?: string };
+  // shown in the frame's top bar, never linked. More pages of the same site show as tabs after the
+  // main page (desktopName, or "Home"; src/lib/website-pages.ts).
+  | {
+      key: string;
+      type: "website";
+      desktop: BlockImage;
+      desktopName?: string;
+      pages?: { name: string; image: BlockImage }[];
+      phone?: BlockImage;
+      site?: string;
+      caption?: string;
+    };
 
 interface ProjectDetailStat {
   value: string;

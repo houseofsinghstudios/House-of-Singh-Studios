@@ -12,6 +12,7 @@ import { nextProjectFor } from "@/lib/associates";
 import { heroObjectPosition, sortHeroProjects, type HeroFit, type HeroImage, type HeroProject } from "@/lib/homepage-hero";
 import { sortIndexProjects, toIndexProject, type IndexProject, type IndexProjectDoc } from "@/lib/work-index";
 import { pickWork, type WwdProjectDoc, type WwdWork } from "@/lib/what-we-do";
+import { MORE_PAGES_MAX } from "@/lib/website-pages";
 import { services } from "@/data/services";
 
 // ── GROQ Queries ──
@@ -32,7 +33,7 @@ const blocksProjection = `blocks[] {
   _type == "blockPair" => { "images": images[] ${blockImageProjection} },
   _type == "blockStatement" => { quote, body },
   _type == "blockFeature" => { caption, image ${blockImageProjection}, detail ${blockImageProjection} },
-  _type == "blockWebsite" => { site, caption, desktop ${blockImageProjection}, phone ${blockImageProjection} }
+  _type == "blockWebsite" => { site, caption, desktopName, desktop ${blockImageProjection}, phone ${blockImageProjection}, "pages": pages[] { name, "image": image ${blockImageProjection} } }
 }`;
 
 // Published documents only, the same filter in every query (and the client reads the published
@@ -270,6 +271,8 @@ interface RawBlock {
   site?: string;
   desktop?: RawBlockImage | null;
   phone?: RawBlockImage | null;
+  desktopName?: string;
+  pages?: ({ name?: string; image?: RawBlockImage | null } | null)[] | null;
 }
 
 // Block images keep their natural aspect ratio: no crop, never enlarged past the original, a clean
@@ -337,7 +340,17 @@ function mapBlock(raw: RawBlock, index: number, title: string): CaseStudyBlock |
       // A phone mockup without its asset is left out; the desktop frame still shows.
       const phone = toBlockImage(raw.phone, title, WEBSITE_IMAGE_WIDTH.phone) || undefined;
       const site = (raw.site || "").trim().replace(/^https?:\/\//i, "") || undefined;
-      return { key, type: "website", desktop, phone, site, caption: raw.caption || undefined };
+      // More pages of the same site, shown as tabs after the main page (src/lib/website-pages.ts): a
+      // page without a name or a file is left out; at most MORE_PAGES_MAX.
+      const pages = (raw.pages || [])
+        .flatMap((p) => {
+          const name = (p?.name || "").trim();
+          const image = toBlockImage(p?.image, title, WEBSITE_IMAGE_WIDTH.desktop);
+          return name && image ? [{ name, image }] : [];
+        })
+        .slice(0, MORE_PAGES_MAX);
+      const desktopName = (raw.desktopName || "").trim() || undefined;
+      return { key, type: "website", desktop, phone, site, caption: raw.caption || undefined, ...(desktopName && { desktopName }), ...(pages.length && { pages }) };
     }
     default:
       return `unknown block type "${raw._type}"`;

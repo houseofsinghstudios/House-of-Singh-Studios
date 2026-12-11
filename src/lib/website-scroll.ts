@@ -25,7 +25,18 @@ export const WEBSITE_SCROLL = {
   engageAfter: 600,
 } as const;
 
-export type ScrollPhase = "down" | "bottom" | "up" | "top";
+// "short" and "next" only for a block with several pages (src/lib/website-pages.ts): "short" holds a
+// page shorter than the viewport, "next" asks the frame to turn to the next page.
+export type ScrollPhase = "down" | "bottom" | "up" | "top" | "short" | "next";
+
+// A block with several pages: after the hold at the bottom the frame turns to the next page instead of
+// gliding back; a loaded page shorter than the viewport holds shortHold, then turns.
+export interface TurnOptions {
+  pages: boolean;
+  // The page's mockup has loaded, so a page with nothing to scroll is short, not still loading.
+  ready: boolean;
+  shortHold: number;
+}
 
 export interface ScrollState {
   phase: ScrollPhase;
@@ -76,7 +87,7 @@ export function siteEase(t: number): number {
 
 // One frame. `top` is the frame's scrollTop as the browser has it now, `max` how far it can scroll,
 // `dt` the ms since the last frame. Returns the new state; its `pos` is where scrollTop goes.
-export function step(s: ScrollState, dt: number, top: number, max: number): ScrollState {
+export function step(s: ScrollState, dt: number, top: number, max: number, turn?: TurnOptions): ScrollState {
   // The visitor's own scrolling is the truth while they hold it, and while paused.
   if (s.held || s.paused) return { ...s, pos: top };
   if (s.resumeIn > 0) {
@@ -86,8 +97,17 @@ export function step(s: ScrollState, dt: number, top: number, max: number): Scro
     const atEnd = max > 0 && top >= max - 1;
     return { ...s, resumeIn: 0, pos: top, phase: atEnd ? "bottom" : "down", phaseTime: 0 };
   }
-  // Nothing to scroll yet (the mockup still loading): wait at the top.
-  if (max <= 0) return { ...s, pos: 0 };
+  // A page waiting for the frame to turn stays put.
+  if (s.phase === "next") return s;
+  if (max <= 0) {
+    // A loaded page shorter than the viewport, in a block with several pages: hold, then turn.
+    if (turn?.pages && turn.ready) {
+      const phaseTime = (s.phase === "short" ? s.phaseTime : 0) + dt;
+      return phaseTime >= turn.shortHold ? { ...s, pos: 0, phase: "next", phaseTime: 0 } : { ...s, pos: 0, phase: "short", phaseTime };
+    }
+    // Nothing to scroll yet (the mockup still loading): wait at the top.
+    return { ...s, pos: 0 };
+  }
   const T = WEBSITE_SCROLL;
   switch (s.phase) {
     case "down": {
@@ -96,7 +116,9 @@ export function step(s: ScrollState, dt: number, top: number, max: number): Scro
     }
     case "bottom": {
       const phaseTime = s.phaseTime + dt;
-      return phaseTime >= T.holdBottom ? { ...s, phase: "up", phaseTime: 0, glideFrom: s.pos } : { ...s, phaseTime };
+      if (phaseTime < T.holdBottom) return { ...s, phaseTime };
+      // Several pages: on to the next page; one page: glide back to the top.
+      return turn?.pages ? { ...s, phase: "next", phaseTime: 0 } : { ...s, phase: "up", phaseTime: 0, glideFrom: s.pos };
     }
     case "up": {
       const phaseTime = s.phaseTime + dt;
@@ -108,6 +130,9 @@ export function step(s: ScrollState, dt: number, top: number, max: number): Scro
       const phaseTime = s.phaseTime + dt;
       return phaseTime >= T.holdTop ? { ...s, phase: "down", phaseTime: 0 } : { ...s, phaseTime };
     }
+    // The viewport grew taller than a short page's: read it as a page from its top.
+    case "short":
+      return { ...s, phase: "top", phaseTime: 0 };
   }
 }
 

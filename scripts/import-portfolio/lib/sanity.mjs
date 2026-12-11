@@ -90,7 +90,13 @@ export function buildDocument(project, refs, associateId) {
       case "feature":
         return withOptional({ ...base, image: blockImage(b.image), detail: blockImage(b.detail) }, "caption", b.caption);
       case "website": {
-        const block = { ...base, desktop: blockImage(b.desktop), ...(b.phone && { phone: blockImage(b.phone) }) };
+        const block = {
+          ...base,
+          desktop: blockImage(b.desktop),
+          ...(b.desktopName && { desktopName: b.desktopName }),
+          ...(b.pages && { pages: b.pages.map((page) => ({ _key: key(), _type: "websitePage", name: page.name, image: blockImage(page.image) })) }),
+          ...(b.phone && { phone: blockImage(b.phone) }),
+        };
         return withOptional(withOptional(block, "site", b.site), "caption", b.caption);
       }
       default:
