@@ -3,8 +3,9 @@
 // (src/data/service-subpages.ts) never goes into its bundle. It must list exactly the entries of
 // that file (tests/service-subpages.test.ts).
 export const SUBPAGE_INDEX: Record<string, readonly string[]> = {
-  "brand-identity": ["logo-design", "packaging-design", "menu-design", "brand-guidelines"],
+  "brand-identity": ["logo-design", "packaging-design", "menu-design", "brand-guidelines", "graphic-design"],
   "visual-media": ["product-photography"],
+  "digital-design": ["ecommerce-website-design"],
 };
 
 export const subpagePlacement = (sub: string) => `sub_${sub}`;

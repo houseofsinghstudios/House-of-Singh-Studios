@@ -38,15 +38,18 @@ function checkEntries(data: Industries, index: readonly string[]) {
     assert.equal(page.opening.split(/(?<=\.)\s+/).length, 2, `${path}: a two sentence opening`);
     // Every related service is a live service page; the work link is a real /work choice.
     for (const s of page.services) assert.ok(relatedService(s), `${path}: ${s} is a live service page`);
-    // A valid business type and a link phrase; the work link is derived from the type.
-    assert.ok(BUSINESS_TYPES.some((t) => t.id === page.businessType), `${path}: businessType ${page.businessType}`);
+    // A valid business type, or (a market without client work, 11 Dec 2026) a hub group instead, never
+    // both; and a link phrase. The work link is derived from the type, and there is none without one.
+    assert.ok(Boolean(page.businessType) !== Boolean(page.hubGroup), `${path}: a business type or a hub group, not both`);
+    if (page.businessType) assert.ok(BUSINESS_TYPES.some((t) => t.id === page.businessType), `${path}: businessType ${page.businessType}`);
+    else assert.match(page.hubGroup ?? "", /^\p{Lu}[\p{Ll} ]+$/u, `${path}: the hub group in sentence case`);
     assert.ok(page.linkPhrase && page.linkPhrase === page.linkPhrase.toLowerCase() && !/[.]$/.test(page.linkPhrase), `${path}: linkPhrase`);
     const work = industryWorkLink(page);
-    assert.equal(work.href, `/work?for=${page.businessType}`, path);
+    assert.equal(work?.href, page.businessType ? `/work?for=${page.businessType}` : undefined, path);
     // House style: no dashes, no banned words, Canadian spelling, no price of the studio's own, and
     // dollar figures only in an answer to a cost question (market ranges from our Insights guides).
     const sectionText = page.sections.flatMap((s) => [s.heading, s.body ?? "", ...(s.list ?? []), s.after ?? ""]).map(plainText);
-    const prose = [page.name, page.title, page.description, page.h1, page.opening, work.label, page.linkPhrase, ...sectionText];
+    const prose = [page.name, page.title, page.description, page.h1, page.opening, work?.label ?? "", page.linkPhrase, ...sectionText];
     for (const text of [...prose, ...page.faqs.flatMap((f) => [f.question, plainText(f.answer)])]) {
       assert.doesNotMatch(text, /[‐‑‒–—―]| - /, `${path}: no dashes: ${text}`);
       assert.doesNotMatch(text, /projects start from|our prices|we charge|starting at \$/i, `${path}: no studio prices`);
@@ -63,7 +66,7 @@ function checkEntries(data: Industries, index: readonly string[]) {
 }
 
 test("the shipped pages and the fixture follow the rules", () => {
-  assert.deepEqual([...INDUSTRY_INDEX], ["coffee-tea", "restaurants-cafes", "ice-cream-gelato", "jewellery", "clothing-apparel", "beauty-cosmetics"]);
+  assert.deepEqual([...INDUSTRY_INDEX], ["coffee-tea", "restaurants-cafes", "ice-cream-gelato", "jewellery", "clothing-apparel", "beauty-cosmetics", "dental-clinics", "law-firms", "construction-trades"]);
   const coffee = INDUSTRIES["coffee-tea"];
   assert.equal(coffee.title, "Coffee and Tea Branding | House of Singh Studios");
   assert.deepEqual([coffee.plannerService, coffee.placement], ["packaging", "industry_coffee-tea"]);
@@ -101,7 +104,8 @@ test("the shipped pages and the fixture follow the rules", () => {
   const LASTMOD = "2026-12-11"; // copy v2 moved every industry page to 11 Dec 2026
   for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], LASTMOD, `${path}: lastmod`);
   assert.equal(STATIC_LASTMOD["/industries"], "2026-12-11");
-  assert.equal(HUB.description, "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, ice cream and gelato, clothing and apparel, jewellery, and beauty and cosmetics.");
+  assert.equal(HUB.description, "Branding and packaging for the industries we know: coffee and tea, restaurants and cafés, ice cream and gelato, clothing and apparel, jewellery, beauty and cosmetics, dental clinics, law firms, and construction and trades.");
+  assert.equal(HUB.intro, "Each page shows how customers choose in that market, the rules that shape its branding, the questions owners ask us most, and our work in that market where we have it.");
 });
 
 // Copy v2 (owner approved, 11 Dec 2026, word for word): titles, H1s, descriptions, section headings
@@ -145,7 +149,7 @@ test("copy v2: titles, H1s, descriptions, section headings and questions", () =>
       headings: ["Why so many skincare brands look the same", "Cosmetic packaging that grows with the range", "Premium without ornament", "Labels carry the rules, and they changed this year", "What we design for beauty, skincare and fragrance brands", "Launching a line, or taking it to retail"],
     },
   };
-  assert.deepEqual(Object.keys(V2).sort(), [...INDUSTRY_INDEX].sort());
+  assert.deepEqual(Object.keys(V2).sort(), INDUSTRY_INDEX.slice(0, 6).sort(), "the six pages of copy v2");
   for (const [slug, want] of Object.entries(V2)) {
     const page = INDUSTRIES[slug];
     assert.deepEqual([page.title, page.h1, page.description], [want.title, want.h1, want.description], slug);
@@ -172,6 +176,10 @@ test("copy v2: outside links open in a new tab, and the FAQPage text keeps the w
       ["jewellery", ["https://competition-bureau.canada.ca/labelling/guide-precious-metals-marking-act-and-regulations"]],
       ["clothing-apparel", ["https://competition-bureau.canada.ca/en/labelling/textile-labelling/labelling-textile-requirements-nutshell"]],
       ["beauty-cosmetics", ["https://www.canada.ca/en/health-canada/services/cosmetics/cosmetic-advertising-labelling-ingredients.html"]],
+      ["dental-clinics", ["https://rcdso.org/standards-guidelines-resources/standards-guidelines-advisories/advertising-guidelines"]],
+      // The Law Society link waits until lso.ca can be checked (unreachable from the build session, 11 Dec 2026).
+      ["law-firms", []],
+      ["construction-trades", ["https://www.toronto.ca/services-payments/permits-licences-bylaws/building-renovators/"]],
     ]
   );
   // Sections and answers both go through InlineLinks, whose outside links open in a new tab.
@@ -185,11 +193,31 @@ test("copy v2: outside links open in a new tab, and the FAQPage text keeps the w
   }
 });
 
+// Batch 5 (owner approved copy, 11 Dec 2026, word for word): the first markets without client work.
+test("batch 5: dental clinics, law firms, construction and trades", () => {
+  const pin = (slug: string) => {
+    const p = INDUSTRIES[slug];
+    return [p.name, p.title, p.h1, p.hubGroup, p.linkPhrase, p.plannerService, p.placement, p.caseStudies, p.linkedFrom, p.sections.length, p.faqs.length];
+  };
+  assert.deepEqual(["dental-clinics", "law-firms", "construction-trades"].map(pin), [
+    ["Dental clinics", "Dental Branding and Logo Design | House of Singh Studios", "Dental branding, logos and websites for dental clinics", "Professional services", "dental clinics", "identity", "industry_dental-clinics", [], [], 6, 5],
+    ["Law firms", "Law Firm Branding and Logo Design | House of Singh Studios", "Law firm branding, logos and websites", "Professional services", "law firms", "identity", "industry_law-firms", [], [], 6, 5],
+    ["Construction and trades", "Construction and Trades Branding | House of Singh Studios", "Branding and logos for construction companies and trades", "Construction and trades", "construction companies and trades", "identity", "industry_construction-trades", [], [], 6, 5],
+  ]);
+  assert.deepEqual(INDUSTRIES["dental-clinics"].services, ["/services/brand-identity", "/services/brand-identity/logo-design", "/services/digital-design", "/services/visual-media"]);
+  assert.deepEqual(INDUSTRIES["law-firms"].services, ["/services/brand-identity", "/services/brand-identity/logo-design", "/services/digital-design", "/services/creative-strategy"]);
+  assert.deepEqual(INDUSTRIES["construction-trades"].services, ["/services/brand-identity/logo-design", "/services/brand-identity", "/services/digital-design", "/services/brand-identity/brand-guidelines"]);
+  assert.deepEqual(INDUSTRIES["construction-trades"].insights, ["how-much-does-a-logo-cost-in-canada", "how-much-does-a-website-cost-in-canada", "brand-guidelines-what-to-include"]);
+  for (const slug of ["dental-clinics", "law-firms"]) assert.deepEqual(INDUSTRIES[slug].insights, ["how-much-does-a-logo-cost-in-canada", "how-much-does-a-website-cost-in-canada", "rebrand-or-refresh-how-established-businesses-should-decide"]);
+  // The law page's chapter 4 sentence stays plain until the Law Society page is checked.
+  assert.match(INDUSTRIES["law-firms"].faqs[2].answer, /Check the rules in chapter 4 of the Rules of Professional Conduct before you approve any wording\.$/);
+});
+
 test("an industry page exists only from its entry; anything else is the 404", () => {
   assert.equal(industry("bakeries", FIXTURE)?.h1, "Branding for bakeries");
   assert.equal(industry("bakeries"), undefined, "the fixture never ships");
   assert.equal(industry("constructor"), undefined, "no inherited keys");
-  assert.deepEqual(allIndustries().map((i) => i.path), ["/industries/coffee-tea", "/industries/restaurants-cafes", "/industries/ice-cream-gelato", "/industries/jewellery", "/industries/clothing-apparel", "/industries/beauty-cosmetics"]);
+  assert.deepEqual(allIndustries().map((i) => i.path), ["/industries/coffee-tea", "/industries/restaurants-cafes", "/industries/ice-cream-gelato", "/industries/jewellery", "/industries/clothing-apparel", "/industries/beauty-cosmetics", "/industries/dental-clinics", "/industries/law-firms", "/industries/construction-trades"]);
   const route = read(ROUTE);
   assert.match(route, /export const revalidate = 60;/);
   assert.match(route, /return allIndustries\(\)\.map\(\(\{ slug \}\) => \(\{ slug \}\)\);/);
@@ -225,6 +253,7 @@ test("the page: related services resolve, labels unnumbered, Next to Work, Plan 
   assert.match(page, /<NextPageLink current=\{`\/industries\/\$\{slug\}`\} \/>/);
   assert.match(read("src/components/layout/NextPageLink.tsx"), /if \(pathname === "\/industries" \|\| pathname\.startsWith\("\/industries\/"\)\) return \{ name: "Work", href: "\/work" \};/);
   assert.equal(parsePlacement("industry_coffee-tea"), "industry_coffee-tea");
+  for (const slug of ["dental-clinics", "law-firms", "construction-trades"]) assert.equal(parsePlacement(`industry_${slug}`), `industry_${slug}`);
   assert.equal(parsePlacement("industry_bakeries"), "direct", "accepted only while the page exists");
   assert.deepEqual(industryPlacements(FIXTURE_INDEX), ["industry_bakeries", "industry_coffee-roasters", "industry_jewellers"]);
 });
@@ -232,7 +261,7 @@ test("the page: related services resolve, labels unnumbered, Next to Work, Plan 
 test("the hub: its description names every live industry; one row per live industry", () => {
   for (const { page } of allIndustries()) assert.ok(HUB.description.toLowerCase().includes(page.name.toLowerCase()), page.name);
   assert.equal(HUB.title, "Industries | House of Singh Studios");
-  assert.equal(HUB.h1, "Industries we know from the inside");
+  assert.equal(HUB.h1, "Branding by industry");
   assert.match(read(HUB_ROUTE), /<IndustryRows groups=\{groups\} size="hub" \/>/);
 });
 
@@ -248,7 +277,7 @@ test("sitemap and llms.txt list only the industries that exist", () => {
 });
 
 test("links in: By industry on the sub pages that fit each industry, no longer on /services", () => {
-  assert.deepEqual(liveIndustries().map((i) => i.name), ["Coffee and tea", "Restaurants and cafés", "Ice cream and gelato", "Jewellery", "Clothing and apparel", "Beauty and cosmetics"]);
+  assert.deepEqual(liveIndustries().map((i) => i.name), ["Coffee and tea", "Restaurants and cafés", "Ice cream and gelato", "Jewellery", "Clothing and apparel", "Beauty and cosmetics", "Dental clinics", "Law firms", "Construction and trades"]);
   assert.deepEqual(liveIndustries(["bakeries"]), [], "only industries that exist");
   // Owner approved, 9 Dec 2026: every industry named here is live, so no link points at a missing page.
   assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["logo-design"].industries, ["restaurants-cafes", "jewellery", "beauty-cosmetics", "ice-cream-gelato", "clothing-apparel"]);

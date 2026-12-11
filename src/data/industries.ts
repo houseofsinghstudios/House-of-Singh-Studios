@@ -1,7 +1,9 @@
 // Industry pages (/industries/<slug>, Search Growth Plan PR 4): one entry per page, keyed by slug, in
 // the pattern of the service sub pages (src/data/service-subpages.ts). An industry exists only when its
-// entry exists: no entry means a 404, and it is in no sitemap, llms.txt or link list. We write one only
-// where we have done real client work in that market. Owner approved copy, used word for word. Add a
+// entry exists: no entry means a 404, and it is in no sitemap, llms.txt or link list. Since 11 Dec 2026
+// (owner decision) a page may exist before we have client work in that market: it then has no case
+// studies, no /work business type and a hub group of its own, and nothing on it claims or shows a
+// client in that market. Owner approved copy, used word for word. Add a
 // page's slug to src/data/industry-index.ts and its date to src/lib/sitemap-dates.ts in the same commit
 // (tests/industries.test.ts fails otherwise), and keep HUB.description naming every live industry.
 // House style: sentence case, no dashes, no studio prices, real work only.
@@ -28,8 +30,11 @@ export type Industry = {
   insights: string[];
   // The /work business type this market belongs to (BUSINESS_TYPES, src/lib/work-index.ts): it gives
   // the link at the foot of Related work, the invitation row links on /work and the homepage, and the
-  // hub's groups.
-  businessType: BusinessTypeId;
+  // hub's groups. A market without client work has none, and a hubGroup instead.
+  businessType?: BusinessTypeId;
+  // Only without a business type: the hub heading it is listed under, after the business type groups
+  // ("Professional services"). It never reaches /work or the homepage.
+  hubGroup?: string;
   // The words after "How we work with" in the invitation row ("coffee and tea brands").
   linkPhrase: string;
   // Insights article slugs whose Related work module lists this industry (owner approved, per page).
@@ -47,10 +52,10 @@ export type Industries = Record<string, Industry>;
 export const HUB = {
   title: "Industries | House of Singh Studios",
   description:
-    "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, ice cream and gelato, clothing and apparel, jewellery, and beauty and cosmetics.",
-  h1: "Industries we know from the inside",
+    "Branding and packaging for the industries we know: coffee and tea, restaurants and cafés, ice cream and gelato, clothing and apparel, jewellery, beauty and cosmetics, dental clinics, law firms, and construction and trades.",
+  h1: "Branding by industry",
   intro:
-    "We write an industry page only where we have done real client work in it. Each one shows that work, what we have learned about how customers choose in that market, and the questions owners ask us most.",
+    "Each page shows how customers choose in that market, the rules that shape its branding, the questions owners ask us most, and our work in that market where we have it.",
 };
 
 export const INDUSTRIES: Industries = {
@@ -577,6 +582,271 @@ export const INDUSTRIES: Industries = {
     plannerService: "packaging",
     placement: "industry_beauty-cosmetics",
   },
+  "dental-clinics": {
+    name: "Dental clinics",
+    title: "Dental Branding and Logo Design | House of Singh Studios",
+    description:
+      "Dental branding for clinics and practices: logo, signage, website and patient materials, designed as one system and within the RCDSO advertising rules.",
+    h1: "Dental branding, logos and websites for dental clinics",
+    opening:
+      "Patients choose a dentist in seconds, from a sign, a search result or a website, and most clinics look the same at that moment. House of Singh Studios designs dental branding as one system, from the logo and the signage to the website and the patient materials, for clinics in Toronto, across the GTA and beyond.",
+    sections: [
+      {
+        heading: "Why so many dental clinics look the same",
+        body: "A tooth icon, a blue and white palette and a stock smile: most dental branding starts from the same handful of ideas, so clinics blur together on Google Maps and on the street. Patients remember a practice that feels like a place, with a name, a mark and a tone that belong to it. That is what turns a search result into a booked appointment and a first visit into a family that stays.",
+      },
+      {
+        heading: "A dental logo that works from the sign to the appointment card",
+        body: "A dental logo appears on a street sign, a glass door, scrubs, an appointment card, a website and a small square on Google Maps. We design a main mark for the sign and a simpler version for the smallest spots, tested in one colour, so the practice reads the same everywhere a patient meets it.",
+      },
+      {
+        heading: "Branding inside the RCDSO advertising rules",
+        body: "Dentists in Ontario advertise under rules set by the Royal College of Dental Surgeons of Ontario. They exclude testimonials, superlatives such as state of the art, claims of superiority and statements that create an expectation of favourable results, and they require a clear statement of whether you are a general dentist or a specialist when an ad names a treatment area. A brand that cannot lean on reviews or big claims has to earn trust through clarity: a calm identity, plain language and a website that answers questions. The [RCDSO advertising guidelines](https://rcdso.org/standards-guidelines-resources/standards-guidelines-advisories/advertising-guidelines) have the full rules.",
+      },
+      {
+        heading: "Dental clinic website design that books appointments",
+        body: "Most new patients meet a clinic on its website before they call. We design dental clinic websites around the questions patients actually ask: where you are, which insurance you accept, what a first visit involves and how to book. Clear pages, real photographs of your clinic and team, and a booking path that works on a phone do more than any slogan.",
+      },
+      {
+        heading: "What we design for dental clinics",
+        list: [
+          "Dental logo, wordmark and icon",
+          "Brand guidelines: colours, type and usage rules",
+          "Exterior signage, door and window graphics",
+          "Dental clinic website design",
+          "Appointment cards, forms and patient information",
+          "Photography of the clinic and the team",
+          "Uniform and reception details",
+        ],
+        after: "One system, so the sign, the website and the appointment card read as one practice.",
+      },
+      {
+        heading: "Opening a clinic, or refreshing a practice you bought",
+        body: "If you are opening, the brand needs to be finished before you order the sign, the forms and the website, which suppliers often need weeks ahead. If you bought an existing practice and the name or look no longer fits, a rebrand can keep the patients who trust the clinic while the brand changes around them. Either way, you work with one senior contact from the first call to the final files.",
+      },
+    ],
+    caseStudies: [],
+    services: [
+      "/services/brand-identity",
+      "/services/brand-identity/logo-design",
+      "/services/digital-design",
+      "/services/visual-media",
+    ],
+    insights: [
+      "how-much-does-a-logo-cost-in-canada",
+      "how-much-does-a-website-cost-in-canada",
+      "rebrand-or-refresh-how-established-businesses-should-decide",
+    ],
+    hubGroup: "Professional services",
+    linkPhrase: "dental clinics",
+    linkedFrom: [],
+    faqs: [
+      {
+        question: "What does dental branding include?",
+        answer:
+          "The name and positioning if they are not settled, then the logo, colours and type, and every place a patient meets them: the sign, the website, the appointment card, the forms and the reception. We design them as one system, so a second location or a new service fits without starting over.",
+      },
+      {
+        question: "How much does a dental logo cost?",
+        answer:
+          "In Canada, a focused logo project with a design studio typically costs about $1,000 to $5,000, and complete identity systems cost more. See [what a logo costs in Canada](/insights/how-much-does-a-logo-cost-in-canada).",
+      },
+      {
+        question: "Can a dental clinic use patient reviews in its branding?",
+        answer:
+          "Not in its advertising in Ontario. The RCDSO advertising guidelines exclude testimonials and any statement that can only be verified by a person's feelings, along with superlatives and claims of superiority. Your brand, website and photography have to build trust on their own. Read the [RCDSO advertising guidelines](https://rcdso.org/standards-guidelines-resources/standards-guidelines-advisories/advertising-guidelines).",
+      },
+      {
+        question: "Do you design dental clinic websites?",
+        answer:
+          "Yes. We design the website with the identity, around the questions patients ask before they book, with real photographs of the clinic and team.",
+      },
+      {
+        question: "Do you work with dental clinics outside Toronto?",
+        answer:
+          "Yes. We work with businesses across Canada and the United States, on calls and shared files, with one senior contact throughout.",
+      },
+    ],
+    plannerService: "identity",
+    placement: "industry_dental-clinics",
+  },
+  "law-firms": {
+    name: "Law firms",
+    title: "Law Firm Branding and Logo Design | House of Singh Studios",
+    description:
+      "Law firm branding for Ontario practices: logo, letterhead, website and signage, designed as one system and within the Law Society's marketing rules.",
+    h1: "Law firm branding, logos and websites",
+    opening:
+      "Clients often choose a lawyer under stress, and they judge the firm by how clear and steady it looks before they read a word. House of Singh Studios designs law firm branding as one system, from the logo and the letterhead to the website and the office signage, for firms in Toronto, across Ontario and beyond.",
+    sections: [
+      {
+        heading: "Why so many law firms look the same",
+        body: "Scales of justice, a column, navy and gold: most law firm branding reaches for the same symbols, so firms look interchangeable on a search page and in a referral email. Clients remember a firm with a clear idea of who it serves and how it works, shown in a name, a mark and a tone that are its own.",
+      },
+      {
+        heading: "A law firm logo built for letterhead and screens",
+        body: "A law firm logo lives on letterhead, business cards, court documents, a website, an email signature and a sign in the lobby. It has to look steady in black on a printed page and stay clear at small sizes on a phone. We design a main mark and a wordmark that hold up in every one of those places.",
+      },
+      {
+        heading: "Branding inside the Law Society's marketing rules",
+        body: "In Ontario, the Law Society's Rules of Professional Conduct treat firm names, letterhead, business cards and logos as marketing. Marketing must be demonstrably true, accurate and verifiable, and must not mislead, and a lawyer may not advertise as a specialist without certification by the Law Society. We write and design within those rules from the start, so every claim on the website and every line under the logo can be backed up.",
+      },
+      {
+        heading: "Law firm website design that earns the call",
+        body: "Most clients check a firm's website before they call, even after a referral. We design law firm websites around what a worried client needs: the areas you practise, who they will work with, what happens at the first meeting and how to reach you. Plain language and real photographs of your team build more confidence than stock images of handshakes.",
+      },
+      {
+        heading: "What we design for law firms",
+        list: [
+          "Law firm logo and wordmark",
+          "Brand guidelines: colours, type and usage rules",
+          "Letterhead, business cards and document templates",
+          "Law firm website design",
+          "Office and lobby signage",
+          "Lawyer portraits and team photography",
+          "Email signatures and presentation templates",
+        ],
+        after: "One system, so the letterhead, the website and the lobby read as one firm.",
+      },
+      {
+        heading: "Starting a firm, or rebranding after a change",
+        body: "If you are opening a firm, the brand needs to be ready before the letterhead, the website and the sign are ordered. If partners have joined or left, or the firm has outgrown its name, a rebrand can carry the reputation forward while the identity changes. Either way, you work with one senior contact from the first call to the final files.",
+      },
+    ],
+    caseStudies: [],
+    services: [
+      "/services/brand-identity",
+      "/services/brand-identity/logo-design",
+      "/services/digital-design",
+      "/services/creative-strategy",
+    ],
+    insights: [
+      "how-much-does-a-logo-cost-in-canada",
+      "how-much-does-a-website-cost-in-canada",
+      "rebrand-or-refresh-how-established-businesses-should-decide",
+    ],
+    hubGroup: "Professional services",
+    linkPhrase: "law firms",
+    linkedFrom: [],
+    faqs: [
+      {
+        question: "What does law firm branding include?",
+        answer:
+          "The name and positioning if they need work, then the logo, colours and type, and every place a client meets the firm: the letterhead, the website, the email signature, the documents and the office. We design them as one system, so a new partner or a new practice area fits without starting over.",
+      },
+      {
+        question: "How much does a law firm logo cost?",
+        answer:
+          "In Canada, a focused logo project with a design studio typically costs about $1,000 to $5,000, and complete identity systems cost more. See [what a logo costs in Canada](/insights/how-much-does-a-logo-cost-in-canada).",
+      },
+      {
+        question: "Does the Law Society regulate a law firm's logo?",
+        answer:
+          "In Ontario, the Rules of Professional Conduct define marketing to include firm names, letterhead, business cards and logos, so they must be demonstrably true, accurate and verifiable and must not mislead. A lawyer may advertise as a specialist only when certified by the Law Society. Check the rules in chapter 4 of the Rules of Professional Conduct before you approve any wording.",
+      },
+      {
+        question: "Do you design law firm websites?",
+        answer:
+          "Yes. We design the website with the identity, around the questions clients ask before they call, with real photographs of the team.",
+      },
+      {
+        question: "Do you work with law firms outside Toronto?",
+        answer:
+          "Yes. We work with businesses across Canada and the United States, on calls and shared files, with one senior contact throughout.",
+      },
+    ],
+    plannerService: "identity",
+    placement: "industry_law-firms",
+  },
+  "construction-trades": {
+    name: "Construction and trades",
+    title: "Construction and Trades Branding | House of Singh Studios",
+    description:
+      "Branding for construction companies and trades: logo, truck graphics, signage, website and quotes, designed as one system. Toronto design studio.",
+    h1: "Branding and logos for construction companies and trades",
+    opening:
+      "Your trucks, site signs and quotes are seen by more people than any ad you run, and they decide whether a homeowner or a general contractor calls you back. House of Singh Studios designs branding for construction companies and trades as one system, from the logo and the truck graphics to the website and the quote template, in Toronto, across the GTA and beyond.",
+    sections: [
+      {
+        heading: "Why so many contractors look the same",
+        body: "A house outline, a hammer or a wrench, and a bold red or orange: most construction company logos come from the same template, so a truck on the highway is forgotten before the next exit. Clients hire the company that looks organized and reliable before the first call, and the brand is the first proof of that.",
+      },
+      {
+        heading: "A construction logo that works on a truck, a sign and a hard hat",
+        body: "A construction company logo has to work on the side of a truck at highway speed, on a site sign, on a hard hat sticker, on a quote and as a small icon online. Fine detail disappears at those distances and sizes, so we design a strong main mark and a simpler version that holds up in one colour and from across the street.",
+      },
+      {
+        heading: "Truck graphics and the Toronto licence rule",
+        body: "In Toronto, a licensed building renovator's vehicles must carry the words Toronto Licence No. and the licence number on both sides, in letters at least 10 centimetres high and legible from six metres, and the same inscription has to appear on invoices, stationery and advertising. We plan that line into the truck graphics, the quotes and the invoices from the start, so it looks designed rather than added. The [City of Toronto building renovator page](https://www.toronto.ca/services-payments/permits-licences-bylaws/building-renovators/) explains the licence.",
+      },
+      {
+        heading: "Construction company website design that wins bids",
+        body: "Homeowners and general contractors check your website before they invite you to quote. We design construction company websites around what they look for: the work you do, the areas you serve, photographs of finished projects, your licences and insurance, and a simple way to request a quote on a phone.",
+      },
+      {
+        heading: "What we design for construction companies and trades",
+        list: [
+          "Construction company logo and wordmark",
+          "Brand guidelines: colours, type and usage rules",
+          "Truck and van graphics",
+          "Site signs and hoardings",
+          "Construction company website design",
+          "Quote, invoice and proposal templates",
+          "Uniforms, hard hat decals and safety gear details",
+          "Project photography",
+        ],
+        after: "One system, so the truck, the site sign and the quote read as one company.",
+      },
+      {
+        heading: "Starting out, or growing past word of mouth",
+        body: "If you are starting a company, the brand needs to be ready before the trucks are wrapped and the signs are printed. If you have grown on referrals and now bid on larger contracts, a brand that looks as organized as your work is often what gets you onto the shortlist. Either way, you work with one senior contact from the first call to the final files.",
+      },
+    ],
+    caseStudies: [],
+    services: [
+      "/services/brand-identity/logo-design",
+      "/services/brand-identity",
+      "/services/digital-design",
+      "/services/brand-identity/brand-guidelines",
+    ],
+    insights: [
+      "how-much-does-a-logo-cost-in-canada",
+      "how-much-does-a-website-cost-in-canada",
+      "brand-guidelines-what-to-include",
+    ],
+    hubGroup: "Construction and trades",
+    linkPhrase: "construction companies and trades",
+    linkedFrom: [],
+    faqs: [
+      {
+        question: "What does construction branding include?",
+        answer:
+          "The name and positioning if they need work, then the logo, colours and type, and every place a client meets the company: the trucks, the site signs, the website, the quotes and the uniforms. We design them as one system, so a new truck or a new service is added without starting over.",
+      },
+      {
+        question: "How much does a construction company logo cost?",
+        answer:
+          "In Canada, a focused logo project with a design studio typically costs about $1,000 to $5,000, and complete identity systems cost more. See [what a logo costs in Canada](/insights/how-much-does-a-logo-cost-in-canada).",
+      },
+      {
+        question: "Do I need my licence number on my truck in Toronto?",
+        answer:
+          "If you hold a Toronto building renovator licence, yes. The licensing rules in chapter 545 of the Toronto Municipal Code require Toronto Licence No. and the licence number on both sides of every vehicle used in the business, in letters at least 10 centimetres high, and on invoices, stationery and advertising. Other trades and municipalities have their own rules, so check your licence.",
+      },
+      {
+        question: "Do you design websites for contractors and trades?",
+        answer:
+          "Yes. We design the website with the identity, around what homeowners and general contractors look for before they ask for a quote, with photographs of finished work.",
+      },
+      {
+        question: "Do you work with contractors outside Toronto?",
+        answer:
+          "Yes. We work with businesses across Canada and the United States, on calls and shared files, with one senior contact throughout.",
+      },
+    ],
+    plannerService: "identity",
+    placement: "industry_construction-trades",
+  },
 };
 
 const own = <T>(record: Record<string, T>, key: string): T | undefined =>
@@ -600,16 +870,18 @@ export function liveIndustries(slugs: readonly string[] = Object.keys(INDUSTRIES
   return slugs.map((s) => ({ slug: s, page: industry(s, data) })).filter((x): x is { slug: string; page: Industry } => Boolean(x.page)).map(({ slug, page }) => ({ name: page.name, path: industryPath(slug) }));
 }
 
-// "All food and drink work" to /work?for=food-and-drink: from the business type, never stored.
-export function industryWorkLink(page: Industry): { label: string; href: string } {
+// "All food and drink work" to /work?for=food-and-drink: from the business type, never stored. None
+// for a market without a business type.
+export function industryWorkLink(page: Industry): { label: string; href: string } | null {
   const type = BUSINESS_TYPES.find((t) => t.id === page.businessType);
-  return { label: `All ${(type?.label ?? "").toLowerCase()} work`, href: `/work?for=${page.businessType}` };
+  return type ? { label: `All ${type.label.toLowerCase()} work`, href: `/work?for=${type.id}` } : null;
 }
 
 // What the /work and homepage islands receive: no copy, only the slug, the link words and the type.
+// Only markets with a business type: the others never reach the "(Your market)" links.
 export type IndustryLink = { slug: string; linkPhrase: string; businessType: BusinessTypeId };
 export function industryLinks(data: Industries = INDUSTRIES): IndustryLink[] {
-  return allIndustries(data).map(({ slug, page }) => ({ slug, linkPhrase: page.linkPhrase, businessType: page.businessType }));
+  return allIndustries(data).flatMap(({ slug, page }) => (page.businessType ? [{ slug, linkPhrase: page.linkPhrase, businessType: page.businessType }] : []));
 }
 
 // The industries whose page lists this case study (the case study's Industry row), and the ones that
@@ -630,10 +902,17 @@ export function industryProjects<T extends { slug: string; projectType?: string 
     .filter((p): p is T => Boolean(p) && isStudioWork(p!.projectType) && (p!.projectType === "client" || p!.projectType === "commons"));
 }
 
-// The hub's groups: by business type, in BUSINESS_TYPES order, when any type holds INDUSTRY_GROUP_MIN
-// or more live pages; otherwise one flat group without a heading.
+// The hub's groups: by business type, in BUSINESS_TYPES order, then the hub only groups of the markets
+// without one (hubGroup, in the order written), when any group holds INDUSTRY_GROUP_MIN or more live
+// pages; otherwise one flat group without a heading.
 export function industryGroups(groupMin: number, data: Industries = INDUSTRIES) {
   const all = allIndustries(data);
-  const byType = BUSINESS_TYPES.map((t) => ({ id: t.id, label: t.label as string, items: all.filter((i) => i.page.businessType === t.id) })).filter((g) => g.items.length > 0);
-  return byType.some((g) => g.items.length >= groupMin) ? byType : [{ id: null, label: null, items: all }];
+  const byType = BUSINESS_TYPES.map((t) => ({ id: t.id as string, label: t.label as string, items: all.filter((i) => i.page.businessType === t.id) }));
+  const hub = [...new Set(all.flatMap((i) => (!i.page.businessType && i.page.hubGroup ? [i.page.hubGroup] : [])))].map((label) => ({
+    id: label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    label,
+    items: all.filter((i) => !i.page.businessType && i.page.hubGroup === label),
+  }));
+  const groups = [...byType, ...hub].filter((g) => g.items.length > 0);
+  return groups.some((g) => g.items.length >= groupMin) ? groups : [{ id: null, label: null, items: all }];
 }

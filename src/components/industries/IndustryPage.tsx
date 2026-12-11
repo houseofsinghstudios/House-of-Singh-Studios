@@ -34,6 +34,7 @@ const CTA_HEADING = "Ready to start a conversation?";
 
 export default function IndustryPage({ slug, page, projects, services, articles }: Props) {
   const planHref = startHref(page.placement as EntryPlacement, page.plannerService);
+  const workLink = industryWorkLink(page);
   return (
     <>
       <section className="svcd-hero" style={{ padding: "var(--hero-pt) var(--page-px) clamp(48px, 6vh, 80px)" }}>
@@ -54,9 +55,11 @@ export default function IndustryPage({ slug, page, projects, services, articles 
             (Related work)
           </p>
           <ProjectCardRow projects={projects} />
-          <p className="ind-work css-reveal">
-            <IntentLink href={industryWorkLink(page).href} className="svcd-more-link">{industryWorkLink(page).label}</IntentLink>
-          </p>
+          {workLink && (
+            <p className="ind-work css-reveal">
+              <IntentLink href={workLink.href} className="svcd-more-link">{workLink.label}</IntentLink>
+            </p>
+          )}
         </section>
       )}
 
