@@ -47,7 +47,7 @@ export type Industries = Record<string, Industry>;
 export const HUB = {
   title: "Industries | House of Singh Studios",
   description:
-    "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, ice cream and gelato, jewellery, and beauty and cosmetics.",
+    "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, ice cream and gelato, clothing and apparel, jewellery, and beauty and cosmetics.",
   h1: "Industries we know from the inside",
   intro:
     "We write an industry page only where we have done real client work in it. Each one shows that work, what we have learned about how customers choose in that market, and the questions owners ask us most.",
@@ -371,6 +371,85 @@ export const INDUSTRIES: Industries = {
     ],
     plannerService: "identity",
     placement: "industry_jewellery",
+  },
+  "clothing-apparel": {
+    name: "Clothing and apparel",
+    title: "Clothing and Streetwear Branding | House of Singh Studios",
+    description:
+      "Branding, labels, packaging and online stores for clothing and streetwear brands, built as one system. Work for KERMOK. Toronto design studio.",
+    h1: "Branding, labels and packaging for clothing brands",
+    opening:
+      "House of Singh Studios builds brands for clothing and streetwear labels in Toronto, across Canada and in the United States: the wordmark, the labels and hang tags, the mailer box and the online store, designed as one system. Our recent work includes the complete identity for KERMOK, an independent streetwear label in Los Angeles, ahead of its first drop.",
+    sections: [
+      {
+        heading: "The label carries the brand",
+        body: "In clothing, the brand lives on the garment itself: the neck label, the hang tag, the print on the chest. For KERMOK, the woven neck label carries the wordmark in light letters on black, with the size on a lime green tab, so the brand is in every piece before anyone reads a word about it.",
+      },
+      {
+        heading: "A clothing brand logo built for fabric and screens",
+        body: "A clothing or streetwear logo has to hold up embroidered on a hoodie, printed on a tee, woven into a label and shown small on a phone. KERMOK's wordmark is custom lettering on a geometric structure, so it stays clear at every size and in every material.",
+      },
+      {
+        heading: "The box is the first store",
+        body: "For a brand that sells online, the box is the first thing a customer holds. KERMOK's mailer is black outside and lime green inside, with printed tissue, a hang tag and a card carrying the brand line, Outside of expectations.",
+      },
+      {
+        heading: "What we design for clothing brands",
+        list: [
+          "Wordmark and monogram",
+          "Brand specifications: colours, type and usage rules",
+          "Woven labels, size tabs and hang tags",
+          "Mailer boxes, tissue and inserts",
+          "Online store: shop, product, bag and checkout pages",
+          "Pop up and display concepts",
+        ],
+        after: "Every piece follows the same specifications, so a drop looks like one brand from the product page to the box at the door.",
+      },
+      {
+        heading: "Ready before the first drop",
+        body: "Labels, tags and boxes are ordered from suppliers weeks before a release, and the online store has to work on launch day. For KERMOK, we built the full system before the first drop, so every piece could be produced from one set of rules. Read [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+      },
+    ],
+    caseStudies: ["kermok"],
+    services: [
+      "/services/brand-identity/logo-design",
+      "/services/brand-identity/packaging-design",
+      "/services/digital-design",
+      "/services/brand-identity",
+    ],
+    insights: ["how-to-name-a-business-in-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-cost-canada"],
+    businessType: "fashion-and-jewellery",
+    linkPhrase: "clothing and streetwear brands",
+    linkedFrom: ["how-to-name-a-business-in-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-cost-canada"],
+    faqs: [
+      {
+        question: "How do you brand a clothing or streetwear label?",
+        answer:
+          "We start with what the label stands for and turn it into one wordmark that works woven into a label, printed on a tee, embroidered on a hoodie and small on a phone. Then we set the colours and type as written specifications, so every drop follows the same rules. For KERMOK, the idea was controlled rebellion: bold custom lettering on a geometric structure.",
+      },
+      {
+        question: "Do you design clothing labels and hang tags?",
+        answer:
+          "Yes: woven neck labels, size tabs, hang tags, mailer boxes, tissue and inserts, designed as one system rather than one item at a time. KERMOK's labels and packaging all come from the same wordmark and colours.",
+      },
+      {
+        question: "How much does clothing brand design cost?",
+        answer:
+          "In Canada, a clothing brand logo from a design studio typically costs about $1,000 to $5,000, and complete identity systems cost more. Packaging design typically costs $300 to $2,500 per product with a freelancer and $2,500 to $15,000 with a boutique studio. See [what a logo costs in Canada](/insights/how-much-does-a-logo-cost-in-canada) and [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+      },
+      {
+        question: "Can you design our online store as well?",
+        answer:
+          "Yes. We design the store's pages, from the shop and product pages to the bag and checkout, with the same type and structure as the labels. KERMOK's online store was designed alongside its identity, so the brand reads the same on a screen as on a garment.",
+      },
+      {
+        question: "Do you work with clothing brands outside Toronto?",
+        answer:
+          "Yes. KERMOK is in Los Angeles. We work with businesses across Canada and the United States, on calls and shared files, with one senior contact throughout.",
+      },
+    ],
+    plannerService: "identity",
+    placement: "industry_clothing-apparel",
   },
   "beauty-cosmetics": {
     name: "Beauty and cosmetics",

@@ -106,7 +106,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       ],
       plannerService: "identity",
       placement: "sub_logo-design",
-      industries: ["restaurants-cafes", "jewellery", "beauty-cosmetics", "ice-cream-gelato"],
+      industries: ["restaurants-cafes", "jewellery", "beauty-cosmetics", "ice-cream-gelato", "clothing-apparel"],
     },
     "packaging-design": {
       name: "Packaging design",
@@ -161,7 +161,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       ],
       plannerService: "packaging",
       placement: "sub_packaging-design",
-      industries: ["coffee-tea", "jewellery", "beauty-cosmetics", "ice-cream-gelato"],
+      industries: ["coffee-tea", "jewellery", "beauty-cosmetics", "ice-cream-gelato", "clothing-apparel"],
     },
     "menu-design": {
       name: "Menu design",

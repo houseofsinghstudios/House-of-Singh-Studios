@@ -63,7 +63,7 @@ function checkEntries(data: Industries, index: readonly string[]) {
 }
 
 test("the shipped pages and the fixture follow the rules", () => {
-  assert.deepEqual([...INDUSTRY_INDEX], ["coffee-tea", "restaurants-cafes", "ice-cream-gelato", "jewellery", "beauty-cosmetics"]);
+  assert.deepEqual([...INDUSTRY_INDEX], ["coffee-tea", "restaurants-cafes", "ice-cream-gelato", "jewellery", "clothing-apparel", "beauty-cosmetics"]);
   const coffee = INDUSTRIES["coffee-tea"];
   assert.equal(coffee.title, "Coffee and Tea Branding | House of Singh Studios");
   assert.deepEqual([coffee.plannerService, coffee.placement], ["packaging", "industry_coffee-tea"]);
@@ -108,17 +108,35 @@ test("the shipped pages and the fixture follow the rules", () => {
     "Ready before opening day",
   ]);
   assert.equal(gelato.faqs.length, 5);
-  const LASTMOD: Record<string, string> = { "/industries/coffee-tea": "2026-12-08", "/industries/ice-cream-gelato": "2026-12-10" };
+  // Batch 4 (owner approved copy, 11 Dec 2026, word for word).
+  const clothing = batch("clothing-apparel");
+  assert.deepEqual(
+    [clothing.name, clothing.title, clothing.h1, clothing.plannerService, clothing.placement, clothing.businessType, clothing.linkPhrase],
+    ["Clothing and apparel", "Clothing and Streetwear Branding | House of Singh Studios", "Branding, labels and packaging for clothing brands", "identity", "industry_clothing-apparel", "fashion-and-jewellery", "clothing and streetwear brands"],
+  );
+  assert.equal(clothing.description, "Branding, labels, packaging and online stores for clothing and streetwear brands, built as one system. Work for KERMOK. Toronto design studio.");
+  assert.deepEqual(clothing.caseStudies, ["kermok"]);
+  assert.deepEqual(clothing.services, ["/services/brand-identity/logo-design", "/services/brand-identity/packaging-design", "/services/digital-design", "/services/brand-identity"]);
+  assert.deepEqual(clothing.insights, ["how-to-name-a-business-in-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-cost-canada"]);
+  assert.deepEqual(clothing.sections.map((s) => s.heading), [
+    "The label carries the brand",
+    "A clothing brand logo built for fabric and screens",
+    "The box is the first store",
+    "What we design for clothing brands",
+    "Ready before the first drop",
+  ]);
+  assert.equal(clothing.faqs.length, 5);
+  const LASTMOD: Record<string, string> = { "/industries/coffee-tea": "2026-12-08", "/industries/ice-cream-gelato": "2026-12-10", "/industries/clothing-apparel": "2026-12-11" };
   for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], LASTMOD[path] ?? "2026-12-09", `${path}: lastmod`);
-  assert.equal(STATIC_LASTMOD["/industries"], "2026-12-10");
-  assert.equal(HUB.description, "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, ice cream and gelato, jewellery, and beauty and cosmetics.");
+  assert.equal(STATIC_LASTMOD["/industries"], "2026-12-11");
+  assert.equal(HUB.description, "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, ice cream and gelato, clothing and apparel, jewellery, and beauty and cosmetics.");
 });
 
 test("an industry page exists only from its entry; anything else is the 404", () => {
   assert.equal(industry("bakeries", FIXTURE)?.h1, "Branding for bakeries");
   assert.equal(industry("bakeries"), undefined, "the fixture never ships");
   assert.equal(industry("constructor"), undefined, "no inherited keys");
-  assert.deepEqual(allIndustries().map((i) => i.path), ["/industries/coffee-tea", "/industries/restaurants-cafes", "/industries/ice-cream-gelato", "/industries/jewellery", "/industries/beauty-cosmetics"]);
+  assert.deepEqual(allIndustries().map((i) => i.path), ["/industries/coffee-tea", "/industries/restaurants-cafes", "/industries/ice-cream-gelato", "/industries/jewellery", "/industries/clothing-apparel", "/industries/beauty-cosmetics"]);
   const route = read(ROUTE);
   assert.match(route, /export const revalidate = 60;/);
   assert.match(route, /return allIndustries\(\)\.map\(\(\{ slug \}\) => \(\{ slug \}\)\);/);
@@ -177,11 +195,11 @@ test("sitemap and llms.txt list only the industries that exist", () => {
 });
 
 test("links in: By industry on the sub pages that fit each industry, no longer on /services", () => {
-  assert.deepEqual(liveIndustries().map((i) => i.name), ["Coffee and tea", "Restaurants and cafés", "Ice cream and gelato", "Jewellery", "Beauty and cosmetics"]);
+  assert.deepEqual(liveIndustries().map((i) => i.name), ["Coffee and tea", "Restaurants and cafés", "Ice cream and gelato", "Jewellery", "Clothing and apparel", "Beauty and cosmetics"]);
   assert.deepEqual(liveIndustries(["bakeries"]), [], "only industries that exist");
   // Owner approved, 9 Dec 2026: every industry named here is live, so no link points at a missing page.
-  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["logo-design"].industries, ["restaurants-cafes", "jewellery", "beauty-cosmetics", "ice-cream-gelato"]);
-  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["packaging-design"].industries, ["coffee-tea", "jewellery", "beauty-cosmetics", "ice-cream-gelato"]);
+  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["logo-design"].industries, ["restaurants-cafes", "jewellery", "beauty-cosmetics", "ice-cream-gelato", "clothing-apparel"]);
+  assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["packaging-design"].industries, ["coffee-tea", "jewellery", "beauty-cosmetics", "ice-cream-gelato", "clothing-apparel"]);
   assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["menu-design"].industries, ["restaurants-cafes"]);
   assert.deepEqual(SERVICE_SUBPAGES["brand-identity"]["brand-guidelines"].industries, ["restaurants-cafes", "beauty-cosmetics"]);
   for (const pillar of Object.values(SERVICE_SUBPAGES)) for (const sub of Object.values(pillar)) for (const slug of sub.industries ?? []) assert.ok(INDUSTRIES[slug], `${slug} is live`);
