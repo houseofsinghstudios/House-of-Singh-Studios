@@ -33,6 +33,8 @@ const COLUMNS = [
   { heading: "Start", links: START_LINKS },
 ];
 
+// Instagram and LinkedIn. The studio's X account stays in the structured data (STUDIO_PROFILES.x) but is
+// no longer linked from the site (owner decision, 11 Dec 2026).
 const SOCIAL = [
   {
     name: "Instagram",
@@ -55,11 +57,6 @@ const SOCIAL = [
         <circle cx="4" cy="4" r="2"/>
       </>
     ),
-  },
-  {
-    name: "X",
-    href: "https://x.com/hosdesignstudio",
-    icon: <path d="M4 4l6.5 8L4 20h2l5.5-6.8L16 20h4l-6.8-8.3L20 4h-2l-5.2 6.3L8 4H4z"/>,
   },
 ];
 
