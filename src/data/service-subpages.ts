@@ -86,7 +86,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
         {
           question: "How much does a logo cost in Canada?",
           answer:
-            "Most small businesses in Canada pay about $300 to $2,500 for an original professional logo, and agencies start around $2,500. The difference is what comes with the mark: versions for every size, colour rules, final files and written ownership. See [how much a logo costs in Canada](/insights/how-much-does-a-logo-cost-in-canada).",
+            "Most small businesses in Canada pay about $300 to $2,500 for an original professional logo, and agencies start around $2,500. The difference is what comes with the mark: versions for every size, colour rules, final files and written ownership. See our guide to [logo design cost in Canada](/insights/how-much-does-a-logo-cost-in-canada).",
         },
         {
           question: "How long does logo design take?",
@@ -147,7 +147,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
         {
           question: "How much does packaging design cost in Canada?",
           answer:
-            "Packaging design in Canada typically costs $300 to $2,500 per product with a freelancer, $2,500 to $15,000 with a boutique studio and $15,000 or more with an agency. The first SKU costs the most because it sets the system, and each one after it costs a fraction. See [what packaging design costs in Canada](/insights/packaging-design-cost-canada).",
+            "Packaging design in Canada typically costs $300 to $2,500 per product with a freelancer, $2,500 to $15,000 with a boutique studio and $15,000 or more with an agency. The first SKU costs the most because it sets the system, and each one after it costs a fraction. See our guide to [packaging design cost in Canada](/insights/packaging-design-cost-canada).",
         },
         {
           question: "Should the brand identity come before the packaging?",
