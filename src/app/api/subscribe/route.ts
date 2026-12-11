@@ -1,4 +1,4 @@
-import { n8nTarget, postToN8n } from "@/lib/n8n";
+import { N8N_TIMEOUT_MS, n8nTarget, postToN8n } from "@/lib/n8n";
 import { refuseRequest } from "@/lib/request-guards";
 import { noScriptPost } from "@/lib/no-script-page";
 import { clientAddresses, createRateLimiter } from "@/lib/rate-limit";
@@ -7,6 +7,9 @@ import { checkSubscribeEmail, SUBSCRIBE_EMAIL_MAX } from "@/lib/subscribe";
 import { bodyTooLarge, parseJson, readBodyText } from "@/lib/request-body";
 import { cleanSubmissionId } from "@/lib/form-input";
 import { errorName, json, N8N_FAILED, routeLog } from "@/lib/api-response";
+
+// Long enough to outlive the wait for n8n (N8N_TIMEOUT_MS, 25 seconds) on any Vercel plan setting.
+export const maxDuration = 30;
 
 const log = routeLog("subscribe");
 
@@ -66,7 +69,7 @@ export async function POST(request: Request) {
         ...(submissionId && { submissionId }),
         subscribedAt: new Date().toISOString(),
       },
-      10000,
+      N8N_TIMEOUT_MS,
     );
 
     // n8n answers only after storing and alerting, so a non 2xx status is a real failure.
@@ -78,7 +81,7 @@ export async function POST(request: Request) {
     return json({ success: true });
   } catch (err) {
     if (err instanceof Error && err.name === "TimeoutError") {
-      log.error("n8n webhook timed out after 10 seconds");
+      log.error(`n8n webhook timed out after ${N8N_TIMEOUT_MS / 1000} seconds`);
       return json({ success: false }, 504);
     }
     // Name only: error messages can quote the request body.

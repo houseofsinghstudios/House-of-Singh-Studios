@@ -1,4 +1,4 @@
-import { n8nTarget, postToN8n } from "@/lib/n8n";
+import { N8N_TIMEOUT_MS, n8nTarget, postToN8n } from "@/lib/n8n";
 import { refuseRequest } from "@/lib/request-guards";
 import { clientAddresses, createRateLimiter } from "@/lib/rate-limit";
 import { referralCode } from "@/lib/campaign";
@@ -13,6 +13,9 @@ import { originAndPath } from "@/lib/referrer";
 import { capRaw, isEmail, sitePath, stripTags } from "@/lib/form-input";
 import { bodyTooLarge, parseJson, readBodyText } from "@/lib/request-body";
 import { errorName, json, N8N_FAILED, routeLog } from "@/lib/api-response";
+
+// Long enough to outlive the wait for n8n (N8N_TIMEOUT_MS, 25 seconds) on any Vercel plan setting.
+export const maxDuration = 30;
 
 const log = routeLog("brand-pulse");
 
@@ -168,7 +171,7 @@ export async function POST(request: Request) {
       return json({ success: false, error: "Server configuration error" }, 500);
     }
 
-    const response = await postToN8n(target, buildPayload(event, b, b.answers, fields), 10000);
+    const response = await postToN8n(target, buildPayload(event, b, b.answers, fields), N8N_TIMEOUT_MS);
 
     if (!response.ok) {
       log.error(`${event}: n8n webhook failed with status ${response.status}`);
@@ -179,7 +182,7 @@ export async function POST(request: Request) {
     return json({ success: true });
   } catch (err) {
     if (err instanceof Error && err.name === "TimeoutError") {
-      log.error("n8n webhook timed out after 10 seconds");
+      log.error(`n8n webhook timed out after ${N8N_TIMEOUT_MS / 1000} seconds`);
       return json({ success: false }, 504);
     }
     // Name only: error messages can quote the request body or the webhook host.

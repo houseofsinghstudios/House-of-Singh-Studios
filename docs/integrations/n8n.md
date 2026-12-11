@@ -10,7 +10,7 @@ Never put a secret value, a webhook URL or a webhook path in this file, in code 
 
 ## Shared by every route
 
-- **Delivery:** every call goes through `postToN8n` in src/lib/n8n.ts: a JSON POST with a 10 second timeout.
+- **Delivery:** every call goes through `postToN8n` in src/lib/n8n.ts: a JSON POST with a 25 second timeout (`N8N_TIMEOUT_MS`; see Response timing).
 - **Authentication:** every request carries the shared secret in the `x-hos-webhook-secret` header. On the
   website the value comes from the `N8N_WEBHOOK_SECRET` environment variable. In n8n, each of the five
   webhooks checks the header with n8n's built in Header Auth, using one credential, "HoS Website Secret";
@@ -48,7 +48,7 @@ Never put a secret value, a webhook URL or a webhook path in this file, in code 
 | 429 | over the rate limit |
 | 500 | webhook variable or secret missing, or an unexpected error |
 | 502 | n8n answered with a non 2xx status |
-| 504 | n8n did not answer within 10 seconds |
+| 504 | n8n did not answer within 25 seconds (`N8N_TIMEOUT_MS`) |
 
 Shared field formats:
 
@@ -63,6 +63,23 @@ Shared field formats:
   with "@" is dropped). Empty fields are left out.
 - `referrer` inside a tool's `attribution`: origin and path only, no query string or fragment, up to 300
   characters (src/lib/referrer.ts).
+
+## Response timing
+
+Each website workflow answers through a Respond to Webhook node right after its Airtable save (since 11 Dec 2026),
+and its emails run after the answer, so the site hears back in about 1 to 7 seconds:
+
+- **Careers:** Respond Saved and Respond Repeat.
+- **Lead Capture:** Respond Lead, Respond Partner and Respond Repeat.
+- **Project Planner:** Respond OK and Respond Sent, plus a fallback output on Route by Event.
+- **Brand Pulse:** Respond OK, Respond Lead and Respond Studio View, plus a fallback output.
+- **Newsletter Subscribe:** still answers after its single save.
+
+A failed save makes n8n answer with an error status, so the site never says "sent" without a saved record. The site
+waits up to 25 seconds (`N8N_TIMEOUT_MS` in src/lib/n8n.ts), and each form route sets `maxDuration = 30` so the
+function always outlives that wait. Any new branch added to these workflows must end in, or pass through, a Respond to
+Webhook node; otherwise the website waits until it times out, and the visitor sees the "could not confirm" message
+although the record may be saved.
 
 ## /api/lead: contact form, introductions, partner applications, nominations
 
@@ -281,7 +298,7 @@ in n8n on 31 Oct 2026; the sections above describe the behaviour since.
 3. **Protect against repeats.**
    - A form that saves a visitor's details sends `submissionId`, and its workflow skips repeats.
    - A tool event carries its `resultId` or `briefId` and the workflow upserts on it.
-4. **Keep the protections.** The honeypot, the rate limiter, the 64 KB cap, the 10 second timeout,
+4. **Keep the protections.** The honeypot, the rate limiter, the 64 KB cap, the 25 second timeout (`N8N_TIMEOUT_MS`),
    the secret header and the partner permission checkbox are protected (CLAUDE.md).
 5. **Log only the outcome.** Logs never carry personal details, the webhook URL or n8n's response.
 6. **Test with a stand in.** Add route tests with a stubbed n8n (as in tests/careers-subscribe-routes.test.ts).

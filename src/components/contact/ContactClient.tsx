@@ -164,7 +164,8 @@ export default function ContactClient({ initialService = "" }: { initialService?
             <>
               {error && (
                 <p role="alert" className="form-error form-error--lead">
-                  Something went wrong. Please try again or email us directly at{" "}
+                  We could not confirm your message arrived. Please try again; it will not reach us twice. Or
+                  email us directly at{" "}
                   <a href={`mailto:${STUDIO_EMAIL}`} className="underline">
                     {STUDIO_EMAIL}
                   </a>
