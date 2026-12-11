@@ -68,7 +68,7 @@ test("project links: the first mention of each project links to its case study, 
     // The FAQPage text keeps the words only.
     for (const f of page.faqs) assert.doesNotMatch(plainText(f.answer), /\]\(|\/work\//, `${path}: ${f.question}`);
   }
-  assert.equal(total, 21, "every project named on a page has its one link");
+  assert.equal(total, 28, "every project named on a page has its one link");
 });
 
 test("project links: the agreed links, page by page", () => {
@@ -80,10 +80,16 @@ test("project links: the agreed links, page by page", () => {
     "/industries/jewellery": ["/work/trilokchand-jewellers"],
     "/industries/clothing-apparel": ["/work/kermok"],
     "/industries/beauty-cosmetics": ["/work/three"],
+    // Markets without client work (11 Dec 2026) name no client, so they link to none.
+    "/industries/dental-clinics": [],
+    "/industries/law-firms": [],
+    "/industries/construction-trades": [],
     "/services/brand-identity/logo-design": ["/work/trilokchand-jewellers", "/work/bruno-bakehouse", "/work/the-floreans", "/work/three"],
     "/services/brand-identity/packaging-design": ["/work/kave", "/work/tairn-and-co", "/work/three", "/work/trilokchand-jewellers"],
     "/services/brand-identity/menu-design": ["/work/bruno-bakehouse", "/work/the-floreans"],
     "/services/brand-identity/brand-guidelines": ["/work/the-floreans", "/work/three"],
+    "/services/brand-identity/graphic-design": ["/work/trilokchand-jewellers", "/work/bruno-bakehouse", "/work/the-floreans", "/work/three"],
     "/services/visual-media/product-photography": ["/work/tairn-and-co"],
+    "/services/digital-design/ecommerce-website-design": ["/work/kave", "/work/tairn-and-co", "/work/kermok"],
   });
 });

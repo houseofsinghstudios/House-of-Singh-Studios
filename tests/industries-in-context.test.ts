@@ -28,7 +28,8 @@ const pick = (keys: string[]): Industries => Object.fromEntries(keys.map((k) => 
 test("taxonomy: every entry has a valid business type and a link phrase; the work link is derived", () => {
   for (const data of [INDUSTRIES, FIXTURE]) {
     for (const { slug, page } of allIndustries(data)) {
-      assert.ok(BUSINESS_TYPES.some((t) => t.id === page.businessType), `${slug}: ${page.businessType}`);
+      // A market without client work has a hub group instead (11 Dec 2026).
+      assert.ok(BUSINESS_TYPES.some((t) => t.id === page.businessType) || (!page.businessType && Boolean(page.hubGroup)), `${slug}: ${page.businessType}`);
       assert.ok(page.linkPhrase.length > 0 && page.linkPhrase === page.linkPhrase.toLowerCase(), `${slug}: linkPhrase`);
       assert.ok(Array.isArray(page.linkedFrom), slug);
       assert.ok(!("work" in page), `${slug}: the work link is derived, never stored`);
@@ -54,11 +55,13 @@ test("thresholds: the section and the footer link from three live pages, hub gro
 
 test("hub groups: flat with one or two types of one page each, by business type once one type holds two", () => {
   // Live (11 Dec 2026): Food and drink holds three pages and Fashion and jewellery two, so the hub
-  // groups, in BUSINESS_TYPES order.
-  assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN).map((g) => [g.label, g.items.map((i) => i.slug)]), [
-    ["Food and drink", ["coffee-tea", "restaurants-cafes", "ice-cream-gelato"]],
-    ["Beauty and fragrance", ["beauty-cosmetics"]],
-    ["Fashion and jewellery", ["jewellery", "clothing-apparel"]],
+  // groups, in BUSINESS_TYPES order, then the hub only groups of the markets without client work.
+  assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN).map((g) => [g.id, g.label, g.items.map((i) => i.slug)]), [
+    ["food-and-drink", "Food and drink", ["coffee-tea", "restaurants-cafes", "ice-cream-gelato"]],
+    ["beauty-and-fragrance", "Beauty and fragrance", ["beauty-cosmetics"]],
+    ["fashion-and-jewellery", "Fashion and jewellery", ["jewellery", "clothing-apparel"]],
+    ["professional-services", "Professional services", ["dental-clinics", "law-firms"]],
+    ["construction-and-trades", "Construction and trades", ["construction-trades"]],
   ], "live: grouped");
   assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN, pick(["bakeries"])).map((g) => g.label), [null], "one page");
   assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN, pick(["bakeries", "jewellers"])).map((g) => g.label), [null], "two pages, two types");
@@ -186,4 +189,33 @@ test("articles: Related industries under Related services, for the owner approve
   const mod = read("src/components/insights/RelatedWork.tsx");
   assert.ok(mod.indexOf(">Related services<") > 0 && mod.indexOf(">Related services<") < mod.indexOf(">Related industries<"));
   assert.match(read("src/app/(site)/insights/[slug]/page.tsx"), /industries=\{industriesForArticle\(post\.slug\.current\)\.map/);
+});
+
+// Markets without client work (owner decision, 11 Dec 2026): dental clinics, law firms, construction
+// and trades. No case studies, no Related work or work link, no thumbnails or count in their rows, no
+// /work business type and no "(Your market)" link, and nothing on the page names a client.
+test("markets without client work: no case studies, no work link, no /work type, no client named", () => {
+  const WITHOUT = ["dental-clinics", "law-firms", "construction-trades"];
+  assert.deepEqual(allIndustries().filter(({ page }) => page.caseStudies.length === 0).map((i) => i.slug), WITHOUT);
+  for (const slug of WITHOUT) {
+    const page = INDUSTRIES[slug];
+    assert.equal(page.businessType, undefined, slug);
+    assert.deepEqual(page.linkedFrom, [], slug);
+    assert.equal(industryWorkLink(page), null, `${slug}: no "All <type> work" link`);
+    const text = [page.title, page.description, page.h1, page.opening, ...page.sections.flatMap((s) => [s.heading, s.body ?? "", ...(s.list ?? []), s.after ?? ""]), ...page.faqs.flatMap((f) => [f.question, f.answer])].join(" ");
+    assert.doesNotMatch(text, /Kave|Tairn|Bruno Bakehouse|Floreans|Lenta|Trilokchand|KERMOK|THREE|Christmas Carnival|TEDx|\/work\//, `${slug}: names no client`);
+    for (const cs of ["kave", "three", "kermok"]) assert.ok(!industriesForCaseStudy(cs).some((i) => i.slug === slug), `${slug}: in no case study's Industry row`);
+  }
+  // The rows: no thumbnails and no count, even when projects exist.
+  const projects = [{ slug: "kave", projectType: "client", image: "/a.jpg" }, { slug: "three", projectType: "client", image: "/b.jpg" }];
+  for (const row of industryRows(projects).filter((r) => WITHOUT.includes(r.slug))) assert.deepEqual([row.thumbs, row.count], [[], 0], row.slug);
+  assert.match(read("src/components/industries/IndustryRows.tsx"), /\{row\.count > 0 && <span className="ind-row-count">\{caseStudyCount\(row\.count\)\}<\/span>\}/);
+  // The page: Related work only with projects, the work link only with a business type.
+  const pageSrc = read("src/components/industries/IndustryPage.tsx");
+  assert.match(pageSrc, /\{projects\.length > 0 && \(/);
+  assert.match(pageSrc, /\{workLink && \(/);
+  // /work and the homepage: no "(Your market)" link, and no new business type.
+  assert.deepEqual(industryLinks().map((l) => l.slug), ["coffee-tea", "restaurants-cafes", "ice-cream-gelato", "jewellery", "clothing-apparel", "beauty-cosmetics"]);
+  for (const t of BUSINESS_TYPES) assert.ok(marketFor(industryLinks(), t.id).every((l) => !WITHOUT.includes(l.slug)), t.id);
+  assert.deepEqual(BUSINESS_TYPES.map((t) => t.id), ["food-and-drink", "events", "beauty-and-fragrance", "fashion-and-jewellery", "home-and-lifestyle"]);
 });

@@ -1,8 +1,9 @@
 // The industry rows, shared by the (Industries) section on /services and the /industries hub: one row
 // per live industry, a hairline above, the name (an h3 whose link stretches over the whole row, so a
 // click anywhere opens the page while the link's name stays the industry's), its meta description,
-// and on the right up to two thumbnails (decorative) and the case study count. Server rendered; the
-// hover is CSS only (industry-rows.css). On the hub, rows may sit under business type headings.
+// and on the right up to two thumbnails (decorative) and the case study count, both only when the
+// market has case studies. Server rendered; the hover is CSS only (industry-rows.css). On the hub,
+// rows may sit under group headings.
 import Image from "next/image";
 import IntentLink from "@/components/IntentLink";
 import { caseStudyCount, type IndustryRowGroup } from "@/lib/industry-rows";
@@ -33,7 +34,7 @@ export default function IndustryRows({ groups, size = "section" }: { groups: Ind
                       ))}
                     </span>
                   )}
-                  <span className="ind-row-count">{caseStudyCount(row.count)}</span>
+                  {row.count > 0 && <span className="ind-row-count">{caseStudyCount(row.count)}</span>}
                 </div>
               </li>
             ))}

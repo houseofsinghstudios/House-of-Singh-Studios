@@ -1,7 +1,7 @@
 // Service sub pages (/services/<pillar>/<sub>, Search Growth Plan): one entry per page, keyed by the
 // pillar's slug and then the sub page's slug. A sub page exists only when its entry exists: no entry
 // means a 404, and it is in no sitemap, llms.txt or link list. The copy is owner approved and used
-// word for word (PR 2, Dec 2026: logo design and packaging design; PR 3: menu design, brand guidelines and product photography). Add a page's slug to src/data/service-subpage-index.ts and its date to
+// word for word (PR 2, Dec 2026: logo design and packaging design; PR 3: menu design, brand guidelines and product photography; 11 Dec 2026: graphic design and ecommerce website design). Add a page's slug to src/data/service-subpage-index.ts and its date to
 // src/lib/sitemap-dates.ts in the same commit (tests/service-subpages.test.ts fails otherwise).
 // House style as on the pillars: sentence case, no dashes, no studio prices, real work only.
 import type { ServiceId } from "@/lib/project-planner/types";
@@ -292,6 +292,72 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       placement: "sub_brand-guidelines",
       industries: ["restaurants-cafes", "beauty-cosmetics"],
     },
+    "graphic-design": {
+      name: "Graphic design",
+      title: "Graphic Designer Toronto | House of Singh Studios",
+      description:
+        "Graphic design in Toronto from an RGD led studio: print, packaging, signage, presentations and social templates that follow your brand. 110+ brand projects.",
+      h1: "Graphic design in Toronto, led by an RGD designer",
+      opening:
+        "House of Singh Studios is a Toronto graphic design studio led by Maninder Singh, a member of RGD (Registered Graphic Designers of Canada), with over 110 brand projects across 15 industries. We design the print, packaging, signage, presentations and digital pieces a business needs, all from one set of brand rules.",
+      sections: [
+        {
+          heading: "One designer who knows your brand",
+          body: "Most businesses hire a different freelancer for each job, so the brochure, the sign and the social posts drift apart. Working with one graphic design studio that holds your brand rules keeps every piece consistent, and saves the time of briefing someone new each time.",
+        },
+        {
+          heading: "What we design",
+          list: [
+            "Brochures, catalogues and sales sheets",
+            "Packaging and labels",
+            "Signage, window graphics and displays",
+            "Presentation and proposal templates",
+            "Social media templates",
+            "Menus, posters and event materials",
+            "Business cards, stationery and email signatures",
+          ],
+          after: "Every piece follows your brand guidelines, or we write them first.",
+        },
+        {
+          heading: "Work you can see",
+          body: "Our graphic design runs through every case study: the packaging and gift wrap for [Trilokchand Jewellers](/work/trilokchand-jewellers), the menus and window graphics for [Bruno Bakehouse](/work/bruno-bakehouse), the menu and details for [The Floreans](/work/the-floreans) and the cartons and campaign for [THREE](/work/three).",
+        },
+        {
+          heading: "Why RGD matters",
+          body: "RGD is the professional association for graphic designers in Canada, and its members agree to its Code of Ethics. In practice that means honest proposals, work that is ours to sell you, and final files you own, with every font and image properly licensed.",
+        },
+      ],
+      caseStudies: ["trilokchand-jewellers", "bruno-bakehouse", "the-floreans", "three"],
+      insights: [
+        "logo-vs-brand-kit-vs-brand-identity",
+        "brand-guidelines-what-to-include",
+        "how-much-does-a-logo-cost-in-canada",
+      ],
+      faqs: [
+        {
+          question: "Do you take on single graphic design projects?",
+          answer:
+            "Yes, when the brand rules already exist or we write them first. A single brochure or sign designed without rules is the start of an inconsistent brand.",
+        },
+        {
+          question: "How much does graphic design cost in Toronto?",
+          answer:
+            "It depends on the piece and the volume. See [what a logo costs in Canada](/insights/how-much-does-a-logo-cost-in-canada) and [what brand identity design costs in Canada](/insights/how-much-does-brand-identity-design-cost-in-canada-a-studio-s-honest-breakdown) for market ranges.",
+        },
+        {
+          question: "Do I own the files?",
+          answer:
+            "Yes. You own every final file, with the font names and their licence details.",
+        },
+        {
+          question: "Do you work with businesses outside Toronto?",
+          answer:
+            "Yes. We work with businesses across Canada and the United States, on calls and shared files, with one senior contact throughout.",
+        },
+      ],
+      plannerService: "identity",
+      placement: "sub_graphic-design",
+    },
   },
   "visual-media": {
     "product-photography": {
@@ -350,6 +416,72 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       plannerService: "photo",
       placement: "sub_product-photography",
       industries: ["coffee-tea"],
+    },
+  },
+  "digital-design": {
+    "ecommerce-website-design": {
+      name: "Ecommerce website design",
+      title: "Ecommerce Website Design Toronto | House of Singh Studios",
+      description:
+        "Ecommerce website design in Toronto: online stores designed with your brand and packaging, from the home page to checkout. Work for Kave and KERMOK.",
+      h1: "Ecommerce website design in Toronto, built with your brand",
+      opening:
+        "House of Singh Studios designs online stores for product brands in Toronto, across Canada and in the United States: the home page, the shop, the product pages, the bag and the checkout. Each store is designed with the brand and the packaging, so the product page looks like the box that arrives at the door.",
+      sections: [
+        {
+          heading: "Why a store designed with the brand sells better",
+          body: "Most online stores start from a theme, so the shop looks like every other one on the platform and the product photographs do all the work. A store designed with the brand gives customers the same feeling on the product page as on the shelf or in the unboxing, and that consistency is what earns the second order.",
+        },
+        {
+          heading: "Pages built around how people buy",
+          list: [
+            "A home page that sells the current range or the latest drop",
+            "Shop pages that let customers filter by what they care about",
+            "Product pages that answer fabric, size, origin or ingredients before the question is asked",
+            "A bag and checkout that feel like the brand to the last click",
+            "Mobile first layouts, because most shoppers buy on a phone",
+          ],
+        },
+        {
+          heading: "Stores we have designed",
+          body: "For [Kave](/work/kave), a specialty coffee company, the website was designed alongside the packaging, with the bags at the centre of the home page. For [Tairn and Co.](/work/tairn-and-co), a Toronto tea company, the flavour colours run from the cartons to the product pages, which carry the same brewing details as the box. For [KERMOK](/work/kermok), a streetwear label in Los Angeles, we designed the shop, product, bag and checkout pages for its first drop.",
+        },
+        {
+          heading: "Photography that matches the store",
+          body: "Product pages live on their photographs. We plan product photography with the store design, so every image has the same light, angle and crop, and the range reads as one collection. See [product photography](/services/visual-media/product-photography).",
+        },
+      ],
+      caseStudies: ["kave", "tairn-and-co", "kermok"],
+      insights: [
+        "how-much-does-a-website-cost-in-canada",
+        "website-or-brand-first",
+        "packaging-design-cost-canada",
+      ],
+      faqs: [
+        {
+          question: "What does ecommerce website design include?",
+          answer:
+            "The structure of the store and the design of every page type: home, shop, product, bag and checkout, on desktop and mobile, along with the rules for product photographs. We design them with the brand, so the store and the packaging read as one.",
+        },
+        {
+          question: "How much does an ecommerce website cost in Canada?",
+          answer:
+            "It depends on the number of page types, products and integrations. See [what a website costs in Canada](/insights/how-much-does-a-website-cost-in-canada) for market ranges.",
+        },
+        {
+          question: "Can you design the store at the same time as the packaging?",
+          answer:
+            "Yes, and it is the best time to do it. Kave and Tairn and Co. both had their packaging and website designed together.",
+        },
+        {
+          question: "Do you work with brands outside Toronto?",
+          answer:
+            "Yes. KERMOK is in Los Angeles. We work with brands across Canada and the United States, on calls and shared files, with one senior contact throughout.",
+        },
+      ],
+      plannerService: "website",
+      placement: "sub_ecommerce-website-design",
+      industries: ["coffee-tea", "clothing-apparel"],
     },
   },
 };
