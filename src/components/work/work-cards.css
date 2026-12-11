@@ -76,7 +76,8 @@
   transition: opacity 0.35s ease;
 }
 
-@media (hover: hover) {
+/* The swap is the desktop card's only (1024px and wider); below it the description shows under the name. */
+@media (hover: hover) and (min-width: 1024px) {
   .wp-grid-card:hover .wp-grid-name {
     opacity: 0;
   }
@@ -117,33 +118,12 @@
   transition: opacity 0.35s ease;
 }
 
-/* Mobile description (visible, no hover needed) */
-.wp-grid-desc-mobile {
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  margin: 4px 0 0;
-}
-
-/* ── Mobile grid ── */
-.wp-mobile-grid {
-  display: none;
-}
-
+/* ── Phone and tablet (below 1024px): the same single card, in the layout the separate phone card had:
+   one column 32px apart, a 4:3 image, and the description shown 4px under the name. ── */
 @media (max-width: 1023px) {
-  .wp-content {
-    display: none !important;
-  }
-  .wp-mobile-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
   .wp-grid {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 32px;
   }
   .wp-grid-img-wrap {
     aspect-ratio: 4 / 3;
@@ -151,22 +131,16 @@
   .wp-grid-desc {
     position: static;
     opacity: 1;
+    margin-top: 4px;
   }
   .wp-grid-text-swap {
     min-height: auto;
   }
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-  .wp-grid {
-    gap: 24px;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   /* ── Work page: dynamically toggled views bypass the shared reveal ── */
-  html[data-reveal] .wp-grid .reveal-clip,
-  html[data-reveal] .wp-mobile-grid .reveal-clip {
+  html[data-reveal] .wp-grid .reveal-clip {
     clip-path: none;
   }
 }

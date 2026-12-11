@@ -12,7 +12,7 @@ import ImageGallery from "./ImageGallery";
 import NextProject from "./NextProject";
 import BlockRenderer from "./blocks/BlockRenderer";
 import NextPageLink from "@/components/layout/NextPageLink";
-import ProjectTypeLabel from "@/components/work/ProjectTypeLabel";
+import CaseTypeLabel from "./CaseTypeLabel";
 import { projectTypeLabel } from "@/lib/initiatives/types";
 import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
 import { PLACEMENTS } from "@/lib/project-planner/content";
@@ -90,7 +90,7 @@ export default function CaseStudyTemplate({
             className="cs-hero-meta css-reveal"
             style={{ transitionDelay: "80ms" }}
           >
-            <ProjectTypeLabel type={project.projectType} />
+            <CaseTypeLabel type={project.projectType} />
             {projectTypeLabel(project.projectType) && metaLine ? " · " : ""}
             {metaLine}
           </p>

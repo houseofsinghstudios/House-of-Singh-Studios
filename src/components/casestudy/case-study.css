@@ -176,6 +176,50 @@
   }
 }
 
+/* The hero's type label as a link to its programme (CaseTypeLabel: Parallel and Commons editions). The
+   label style, Obsidian on hover, and the site's text link underline wipe (scaleX 0 to 1, origin right at
+   rest and left on hover). Tap area (S-10): vertical padding only, an inline link, so no line moves;
+   24px at every width, 44px at 1080px and below, the underline kept under the words. */
+.cs-type-link {
+  position: relative;
+  padding: 5px 0;
+  text-decoration: none;
+  transition: color 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cs-type-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) {
+  .cs-type-link:hover {
+    color: var(--text-primary);
+  }
+  .cs-type-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+.cs-type-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 1080px) {
+  .cs-type-link {
+    padding: 15px 0;
+  }
+  .cs-type-link::after {
+    bottom: 13px;
+  }
+}
+
 /* ── Challenge + Approach (two-column with divider) ── */
 .cs-challenge-grid {
   display: grid;
