@@ -45,6 +45,19 @@ async function makeProject(slug: string, block: Record<string, unknown>, sizes: 
   return dir;
 }
 
+// The same, with more pages of the site: their mockups, alt text and sizes.
+async function makePagesProject(slug: string, block: Record<string, unknown>, pages: Record<string, [number, number]>) {
+  const dir = await makeProject(slug, block);
+  const metaFile = path.join(dir, "project.json");
+  const meta = JSON.parse(fs.readFileSync(metaFile, "utf8"));
+  for (const [file, [w, h]] of Object.entries(pages)) {
+    meta.images[file] = `The Harbour and Pine ${file.replace(/^website-|\.png$/g, "")} page design on desktop`;
+    await plain(w, h).png().toFile(path.join(dir, file));
+  }
+  fs.writeFileSync(metaFile, JSON.stringify(meta));
+  return dir;
+}
+
 const WEBSITE_BLOCK = { type: "website", desktop: "website-desktop.png", phone: "website-phone.png", site: "harbourandpine.com", caption: "Homepage design" };
 
 test("a website block validates and is written as blockWebsite with both mockups, the site and the caption", async () => {
@@ -129,4 +142,68 @@ test("the dry run lists the mockups like any other image", async () => {
   assert.match(text, / 8 +website +site: harbourandpine\.com {2}caption: "Homepage design"/);
   assert.match(text, /website-desktop\.png \(desktop\)\s+2880 x 4000/);
   assert.match(text, /website-phone\.png \(phone\)\s+1170 x 4000/);
+});
+
+// ── More pages in one frame (Dec 2026) ──
+
+const PAGES_BLOCK = {
+  type: "website",
+  desktop: "website-desktop.png",
+  desktopName: "Home",
+  pages: [{ name: "Shop", image: "website-shop.png" }, { name: "Product page", image: "website-product.png" }],
+  site: "harbourandpine.com",
+};
+const PAGE_FILES: Record<string, [number, number]> = { "website-shop.png": [2880, 6000], "website-product.png": [2880, 3000] };
+
+test("more pages: validated as desktop mockups and written as named pages after the main page", async () => {
+  const project = await validateProject("pages-ok", await makePagesProject("pages-ok", PAGES_BLOCK, PAGE_FILES));
+  assert.deepEqual(project.errors, []);
+  const entry = project.plan.at(-1);
+  assert.equal(entry.desktopName, "Home");
+  assert.deepEqual(entry.pages, [{ name: "Shop", image: "website-shop.png" }, { name: "Product page", image: "website-product.png" }]);
+  assert.equal(project.mockups.get("website-shop.png"), "desktop", "the same width cap, height limit and quality as the main page");
+  assert.equal(project.mockups.get("website-product.png"), "desktop");
+  const refs = new Map(project.uploadFiles.map((f: string) => [f, `image-${f}`]));
+  const block = buildDocument(project, refs).blocks.at(-1);
+  assert.equal(block.desktopName, "Home");
+  assert.deepEqual(
+    block.pages.map((p: { _type: string; name: string; image: { asset: { _ref: string }; alt: string } }) => [p._type, p.name, p.image.asset._ref]),
+    [["websitePage", "Shop", "image-website-shop.png"], ["websitePage", "Product page", "image-website-product.png"]],
+  );
+  assert.ok(block.pages.every((p: { _key: string; image: { alt: string } }) => p._key && p.image.alt));
+});
+
+test("more pages: messages for too many, a missing or long name, Title Case, the same file twice, a page too tall", async () => {
+  const eight = Array.from({ length: 8 }, (_, i) => ({ name: `Page ${i + 1}`.toLowerCase().replace(/^p/, "P"), image: "website-shop.png" }));
+  const many = await validateProject("pages-many", await makePagesProject("pages-many", { ...PAGES_BLOCK, pages: eight }, PAGE_FILES));
+  assert.ok(many.errors.some((e: string) => /"pages": a list of 1 to 7 pages/.test(e)), many.errors.join("\n"));
+  const named = await validateProject(
+    "pages-names",
+    await makePagesProject("pages-names", { ...PAGES_BLOCK, pages: [{ name: "", image: "website-shop.png" }, { name: "Product Page", image: "website-product.png" }] }, PAGE_FILES),
+  );
+  assert.ok(named.errors.some((e: string) => /"pages\[1\]"\.name: name the page/.test(e)), named.errors.join("\n"));
+  assert.ok(named.errors.some((e: string) => /"Product Page" should be in sentence case/.test(e)), named.errors.join("\n"));
+  const long = await validateProject("pages-long", await makePagesProject("pages-long", { ...PAGES_BLOCK, pages: [{ name: "A very long page name indeed", image: "website-shop.png" }] }, PAGE_FILES));
+  assert.ok(long.errors.some((e: string) => /is 28 characters\. A page name can be at most 24/.test(e)), long.errors.join("\n"));
+  const twice = await validateProject("pages-twice", await makePagesProject("pages-twice", { ...PAGES_BLOCK, pages: [{ name: "Shop", image: "website-desktop.png" }] }, PAGE_FILES));
+  assert.ok(twice.errors.some((e: string) => /"website-desktop\.png" is used for two pages of this block/.test(e)), twice.errors.join("\n"));
+  const tall = await validateProject("pages-tall", await makePagesProject("pages-tall", PAGES_BLOCK, { ...PAGE_FILES, "website-shop.png": [2880, 16100] }));
+  assert.ok(tall.errors.some((e: string) => /website-shop\.png is 16100px tall at 2880 wide\. A desktop mockup can be at most 16000px tall/.test(e)), tall.errors.join("\n"));
+  assert.deepEqual([WEBSITE.maxMorePages, WEBSITE.pageNameMax], [7, 24]);
+});
+
+test("more pages: the dry run lists each page's mockup with its name", async () => {
+  await makePagesProject("dry-pages", PAGES_BLOCK, PAGE_FILES);
+  const lines: string[] = [];
+  const log = console.log;
+  console.log = (...a: unknown[]) => void lines.push(a.map(String).join(" "));
+  try {
+    await runProject("dry-pages", { dryRun: true, client: null, overwrite: false, importDir: root });
+  } finally {
+    console.log = log;
+  }
+  const text = lines.join("\n");
+  assert.match(text, /website-desktop\.png \(desktop, home\)/);
+  assert.match(text, /website-shop\.png \(desktop, shop\)\s+2880 x 6000/);
+  assert.match(text, /website-product\.png \(desktop, product page\)/);
 });

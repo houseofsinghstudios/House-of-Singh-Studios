@@ -139,13 +139,104 @@ html[data-js] .cs-web-scroll::-webkit-scrollbar {
   margin-top: 16px;
 }
 
+/* ── More pages: one frame, a tab per page (WebsitePagesFrame, WebsiteTabs) ──
+   The tab row sits above the desktop frame, as wide as it: "01 Home", "02 Shop" in the 11px label
+   style, 28px apart, a Cloudy White hairline under the row. The active tab is Obsidian with a 2px
+   Obsidian line under it, filled from the left over the page's turn (by the frame, linear); the others
+   Accessible Ash, Obsidian on hover. The row scrolls sideways when it does not fit. */
+.cs-web-frames {
+  --cs-web-tabs-h: 49px;
+}
+.cs-web-desktop {
+  min-width: 0;
+}
+.cs-web-tabs {
+  display: flex;
+  gap: 28px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.cs-web-tabs::-webkit-scrollbar {
+  display: none;
+}
+.cs-web-tab {
+  position: relative;
+  flex: none;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-label);
+  cursor: pointer;
+  transition: color 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cs-web-tab[aria-selected="true"] {
+  color: var(--text-primary);
+}
+@media (hover: hover) {
+  .cs-web-tab:hover {
+    color: var(--text-primary);
+  }
+}
+/* Inside the tab: the row clips what falls outside it. */
+.cs-web-tab:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+.cs-web-tab-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--text-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+/* Nothing moves on its own (reduced motion, or before the page runs): the line shows the tab whole. */
+.cs-web-tab-line[data-static] {
+  transform: scaleX(1);
+}
+
+/* The page fading out over the next one, held where it was left; the next starts at its top. */
+.cs-web-leaving {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg-shift);
+  animation: cs-web-leave 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+@keyframes cs-web-leave {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.cs-web-leaving + .cs-web-track {
+  z-index: 1;
+}
+
 @media (min-width: 1081px) {
   .cs-web-frames {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 24px;
   }
-  .cs-web-frame--desktop {
+  .cs-web-frame--desktop,
+  .cs-web-desktop {
     grid-column: 1 / span 8;
+  }
+  /* With tabs, the phone frame's top lines up with the desktop frame's, under the tab row. */
+  html[data-js] .cs-web-frames[data-tabs] .cs-web-frame--phone {
+    margin-top: var(--cs-web-tabs-h);
   }
   .cs-web-frame--phone {
     grid-column: 10 / span 3;
@@ -163,8 +254,12 @@ html[data-js] .cs-web-scroll::-webkit-scrollbar {
 /* Phones: with a phone mockup, only the phone frame shows; the desktop frame only without one. The
    pause button keeps its 32px square with an invisible 46px tap layer, as the hero's. */
 @media (max-width: 1080px) {
-  .cs-web-frames[data-phone] .cs-web-frame--desktop {
+  .cs-web-frames[data-phone] .cs-web-frame--desktop,
+  .cs-web-frames[data-phone] .cs-web-desktop {
     display: none;
+  }
+  .cs-web-tab {
+    height: 44px;
   }
   .cs-web-pause::before {
     content: "";
@@ -177,5 +272,11 @@ html[data-js] .cs-web-scroll::-webkit-scrollbar {
   .cs-web-pause {
     display: none;
     transition: none;
+  }
+  .cs-web-tab {
+    transition: none;
+  }
+  .cs-web-leaving {
+    display: none;
   }
 }

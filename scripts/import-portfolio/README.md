@@ -134,6 +134,30 @@ The tool treats mockups differently from photos, so the text stays readable:
 - A mockup can only be used in a `website` block. Anywhere else it would show as one very tall image.
 - On the site, mockups never become the work list's thumbnails, the homepage images or any card image. Those always come from your other images.
 
+#### More pages in one frame
+
+One website block can show several pages of the same site in one browser frame, with a tab for each page. Add `pages`: a list of 1 to 7 more pages, each a `name` and an `image`, shown as tabs after the main page:
+
+```json
+{
+  "type": "website",
+  "desktop": "website-home.png",
+  "desktopName": "Home",
+  "pages": [
+    { "name": "Shop", "image": "website-shop.png" },
+    { "name": "Product page", "image": "website-product.png" }
+  ],
+  "phone": "website-phone.png",
+  "site": "kave.com"
+}
+```
+
+- Each page is a full length **desktop** mockup, exported exactly like `desktop` (1440 wide at 2x) and following the same rules: kept at 2880 wide, at most 16,000 pixels tall, saved at the higher quality. Give each its alt text in `images`.
+- `name` is shown in the tab and in the frame's top bar: at most 24 characters, in sentence case, like `"Shop"` or `"Product page"`.
+- `desktopName` names the main page's tab. Leave it out and the tab reads Home.
+- Use each file once in the block: no page can repeat the main page, the phone mockup or another page.
+- The phone mockup shows its one page beside the desktop frame, as before. With one page, nothing changes: no tabs.
+
 ---
 
 ## copy.md: the words
@@ -280,7 +304,7 @@ Do not add an SEO title. The site adds the studio name to every page title autom
 | `pair` | `images`: exactly two file names | |
 | `statement` | `section` | |
 | `feature` | `image` (the main one), `detail` (the small one) | `caption`, shown under the detail image |
-| `website` | `desktop`: the full page desktop mockup | `phone`: the phone mockup, shown beside it. `site`: the address shown in the frame's top bar, like `"kave.com"` (plain text, no `https://`, not a link). `caption`, shown under the frames. Never describe the mockup as the live site. |
+| `website` | `desktop`: the full page desktop mockup | `phone`: the phone mockup, shown beside it. `site`: the address shown in the frame's top bar, like `"kave.com"` (plain text, no `https://`, not a link). `caption`, shown under the frames. `pages`: 1 to 7 more pages of the same site, each `{ "name": "Shop", "image": "website-shop.png" }`, shown as tabs (see "More pages in one frame"). `desktopName`: the main page's tab name, Home if left out. Never describe the mockup as the live site. |
 
 How text is used:
 
@@ -391,6 +415,9 @@ The project is skipped and nothing is uploaded. Fix it and run again.
 | `A desktop mockup can be at most 16000px tall` | Export a shorter page from Figma, or split it into two website blocks. |
 | `write the address without http:// or https://` | Write `"kave.com"`, not `"https://kave.com"`. |
 | `is also the desktop mockup` | Export one page for desktop and one for phone. |
+| `a list of 1 to 7 pages` | Give `pages` between one and seven `{ "name", "image" }` entries, or leave it out. |
+| `name the page` or `should be in sentence case` | Give each page a short name, like `"Shop"` or `"Product page"`, at most 24 characters. |
+| `is used for two pages of this block` | Export one mockup for each page. |
 | `both become the section key` | Two headings clash. Rename one of them. |
 | `text before the first ## heading` | Move the text under a heading, or delete it. |
 | `the link "..." must start with https://` | Write the full address, starting `https://`. |

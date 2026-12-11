@@ -6,7 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { DISCIPLINES, PROJECT_TYPES, SERVICE_CATEGORIES } from "./config.mjs";
 import { OVERVIEW_KEY, readCopy, sectionKey } from "./copy.mjs";
-import { checkMockupShapes, checkMockupUse, checkSite, mockupRoles } from "./website.mjs";
+import { checkMockupShapes, checkMockupUse, checkPageName, checkSite, mockupRoles, WEBSITE } from "./website.mjs";
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -40,7 +40,7 @@ const BLOCK_FIELDS = {
   statement: { required: ["section"], optional: [] },
   feature: { required: ["image", "detail"], optional: ["caption"] },
   // Full length page mockups from our design files (scripts/import-portfolio/lib/website.mjs).
-  website: { required: ["desktop"], optional: ["phone", "site", "caption"] },
+  website: { required: ["desktop"], optional: ["desktopName", "pages", "phone", "site", "caption"] },
 };
 const TEXT_BLOCKS = new Set(["split", "offset", "statement"]);
 const LONG_QUOTE = 280;
@@ -358,6 +358,32 @@ function validateBlocks(meta, copy, files, altMap, errors, warnings) {
     const phone = raw.phone !== undefined && raw.phone !== "" && allowed.has("phone") ? useImage(raw.phone, "phone") : null;
     if (desktop && desktop === phone) errors.push(`${at("phone")}: "${phone}" is also the desktop mockup. Export one page for each.`);
     const site = allowed.has("site") ? checkSite(raw.site, at("site"), errors) : undefined;
+    // More pages of the same site, shown as tabs after the main page: 1 to 7, each a name and a
+    // full length desktop mockup (website.mjs), every file once.
+    let pages = null;
+    let desktopName;
+    if (type === "website") {
+      if (raw.desktopName !== undefined && raw.desktopName !== "") desktopName = checkPageName(raw.desktopName, at("desktopName"), errors);
+      if (raw.pages !== undefined) {
+        if (!Array.isArray(raw.pages) || raw.pages.length < 1 || raw.pages.length > WEBSITE.maxMorePages) {
+          errors.push(`${at("pages")}: a list of 1 to ${WEBSITE.maxMorePages} pages, like [{ "name": "Shop", "image": "website-shop.png" }].`);
+        } else {
+          pages = raw.pages.map((page, i) => {
+            const where = at(`pages[${i + 1}]`);
+            if (!page || typeof page !== "object" || Array.isArray(page)) {
+              errors.push(`${where}: each page is { "name": "Shop", "image": "website-shop.png" }.`);
+              return null;
+            }
+            const name = checkPageName(page.name, `${where}.name`, errors);
+            const file = useImage(page.image, `pages[${i + 1}].image`);
+            return name && file ? { name, image: file } : null;
+          });
+          const files = [desktop, phone, ...pages.map((p) => p?.image)].filter(Boolean);
+          const twice = files.filter((f, i) => files.indexOf(f) !== i);
+          if (twice.length) errors.push(`${at("pages")}: "${twice[0]}" is used for two pages of this block. Export one mockup for each page.`);
+        }
+      }
+    }
 
     let images = null;
     if (type === "pair" && raw.images !== undefined) {
@@ -379,7 +405,7 @@ function validateBlocks(meta, copy, files, altMap, errors, warnings) {
     if (errors.length > errorsBefore) return;
 
     const entry = { n, type, section, image, detail, images };
-    if (type === "website") Object.assign(entry, { desktop, phone, ...(site && { site }) });
+    if (type === "website") Object.assign(entry, { desktop, phone, ...(site && { site }), ...(desktopName && { desktopName }), ...(pages && { pages }) });
     if (type === "split") entry.side = raw.side || "left";
     if (typeof raw.caption === "string" && raw.caption.trim()) entry.caption = raw.caption.trim();
 

@@ -141,7 +141,8 @@ function printPage(project, processed) {
       imageLine(b.image, "main");
       imageLine(b.detail, "detail");
     } else if (b.type === "website") {
-      imageLine(b.desktop, "desktop");
+      imageLine(b.desktop, b.pages ? `desktop, ${(b.desktopName || "Home").toLowerCase()}` : "desktop");
+      for (const page of b.pages || []) imageLine(page.image, `desktop, ${page.name.toLowerCase()}`);
       if (b.phone) imageLine(b.phone, "phone");
     } else if (b.image) imageLine(b.image);
   }

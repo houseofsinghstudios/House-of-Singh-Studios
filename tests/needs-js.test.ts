@@ -30,6 +30,7 @@ test("needs-js: every control that only works with JavaScript carries it", () =>
     ["src/components/partners/IntroductionBox.tsx", /className="pt-intro-actions needs-js"/],
     ["src/components/careers/RoleCard.tsx", /className="apply-role-btn needs-js"/],
     ["src/components/approach/StackDemo.tsx", /className="ap-stack-btn needs-js"/],
+    ["src/components/casestudy/blocks/WebsiteTabs.tsx", /className="cs-web-tabs needs-js"/],
     ["src/components/ShareButtons.tsx", /className="share-btn needs-js"\s+onClick=\{handleCopy\}/],
   ];
   for (const [file, pattern] of marked) assert.match(read(file), pattern, file);

@@ -36,6 +36,8 @@ on:
       - "src/lib/proof.ts"
       - "src/lib/sanity/project.ts"
       - "src/lib/site-paths.ts"
+      - "src/lib/website-pages.ts"
+      - "src/lib/website-scroll.ts"
       - "src/lib/what-we-do.ts"
       - "src/lib/work-index.ts"
   # Run it by hand once the secret is added.
