@@ -444,6 +444,7 @@ As built (src/components/insights/InsightsClient.tsx):
 - Compact hero: the label, the h1 "Thinking, frameworks, and perspective.", a line.
 - The filter bar: sticky under the header at --header-edge, moving with --header-slide, on Silver Mist (since 23 Nov 2026); the filters are .needs-js (hidden without JavaScript), 44px tall on phones.
 - The featured post (the hero card, its title turning Gunmetal on hover), then the two column grid of cards, and "Load more", a real link to /insights/page/2 (the archive pages).
+- Cover frames (the hero, the cards and the article hero) are 16:9 at every width, because each cover carries its title in the artwork; a 4:3 frame on phones cut it (Dec 2026; guard tests/insights-cover-ratio.test.ts).
 - Empty states in Accessible Ash ("No posts in this category yet.").
 - The Next link, then the dark call to action (InsightsCta).
 - Insights article titles are written in Title Case, the editorial headline style, in Sanity; every label, button and link on the site stays in sentence case (see Layer 1).
@@ -451,7 +452,7 @@ As built (src/components/insights/InsightsClient.tsx):
 ### Insight Article (/insights/[slug])
 As built (src/components/insights/InsightArticle.tsx, rendered on the server):
 - Compact hero: the back link to /insights, the category, date (en-CA) and reading time, the h1.
-- The full width featured image (the LCP, high priority, at the Studio hotspot).
+- The full width featured image (the LCP, high priority, at the Studio hotspot). 16:9 at every width.
 - "(Key takeaways)", then the body at max 740px (images in the text at the hotspot; RGD auto links, protected).
 - The end of article call to action (the Brand Pulse CTA, its button "Take the Brand Pulse" since Dec 2026, ARTICLE_CTA), related work (protected). Inside it, under "Related services" and in the same meta label style, "Related industries" lists the industry pages whose linkedFrom names the article (industriesForArticle; nothing when none). coffee-tea lists six (owner approved, 9 Dec 2026): packaging-design-cost-canada, packaging-design-trends-2027, 2027-packaging-deadlines-canada, made-in-canada-vs-product-of-canada-branding, green-claims-packaging-canada-2026, bill-96-packaging-signage-design-guide. Batch 2 (9 Dec 2026): restaurants-cafes from how-much-does-a-logo-cost-in-canada, logo-vs-brand-kit-vs-brand-identity and what-a-brand-identity-system-actually-includes-and-why-a-logo-is-not-enough; jewellery from packaging-design-cost-canada, packaging-design-trends-2027 and brand-colour-meanings; beauty-cosmetics from green-claims-packaging-canada-2026, bill-96-packaging-signage-design-guide and packaging-design-trends-2027. Batch 3 (10 Dec 2026): ice-cream-gelato from packaging-design-cost-canada, how-much-does-a-logo-cost-in-canada and packaging-design-trends-2027. Batch 4 (11 Dec 2026): clothing-apparel from how-to-name-a-business-in-canada, how-much-does-a-logo-cost-in-canada and packaging-design-cost-canada. An article several pages name lists them in page order.
 - The foot: a second back link, the share buttons (Copy link with a polite "Link copied."), and the newsletter field.
@@ -678,6 +679,7 @@ SANITY_REVALIDATE_SECRET (set on Vercel and on the webhook). Without it, changes
 Insights order (src/lib/insights-listing.ts): one hero, the newest post marked Featured, then every other
 post newest first. Featured never pushes a newer post below an older one. A future publishedAt is fixed in
 Studio, not in code.
+Since 11 Dec 2026 no post is marked Featured, so the newest post is always the hero; tick Featured only to hold an older post in front on purpose.
 
 Homepage hero fieldset (Project documents, collapsed): "Show in the homepage hero" puts a project in the
 rotating homepage hero; "Hero order" sorts it (client work always first, then explorations, then by order and

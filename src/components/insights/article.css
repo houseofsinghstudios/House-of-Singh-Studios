@@ -430,9 +430,6 @@ form:not([data-pointer-focus]) .art-newsletter-input:focus-visible {
 }
 
 @media (max-width: 767px) {
-  .art-hero-img {
-    aspect-ratio: 4/3;
-  }
   .art-nav {
     grid-template-columns: 1fr;
     gap: 32px;

@@ -220,9 +220,6 @@
     grid-template-columns: 1fr;
     row-gap: 40px;
   }
-  .ins-featured-img {
-    aspect-ratio: 4/3;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
