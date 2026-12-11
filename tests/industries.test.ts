@@ -16,7 +16,7 @@ import { STATIC_LASTMOD } from "@/lib/sitemap-dates";
 import { parsePlacement } from "@/lib/project-planner/start-links";
 import { SERVICE_IDS } from "@/lib/project-planner/types";
 import { BUSINESS_TYPES } from "@/lib/work-index";
-import { plainText } from "@/lib/inline-links";
+import { isExternal, parseInlineLinks, plainText } from "@/lib/inline-links";
 import { FIXTURE, FIXTURE_INDEX } from "./fixtures/industries";
 
 const read = (f: string) => readFileSync(f, "utf8");
@@ -74,62 +74,115 @@ test("the shipped pages and the fixture follow the rules", () => {
   assert.deepEqual([coffee.businessType, coffee.linkPhrase], ["food-and-drink", "coffee and tea brands"]);
   checkEntries(INDUSTRIES, INDUSTRY_INDEX);
   checkEntries(FIXTURE, FIXTURE_INDEX);
-  // Batch 2 (owner approved copy, 9 Dec 2026, word for word).
+  // Batch 2 to 4: what each page links to and how it is filed (unchanged by copy v2).
   const batch = (slug: string) => INDUSTRIES[slug];
   assert.deepEqual(
-    ["restaurants-cafes", "jewellery", "beauty-cosmetics"].map((s) => [batch(s).title, batch(s).h1, batch(s).plannerService, batch(s).placement, batch(s).businessType, batch(s).linkPhrase]),
+    ["restaurants-cafes", "jewellery", "beauty-cosmetics", "ice-cream-gelato", "clothing-apparel"].map((s) => [batch(s).name, batch(s).plannerService, batch(s).placement, batch(s).businessType, batch(s).linkPhrase]),
     [
-      ["Restaurant and Café Branding | House of Singh Studios", "Branding for restaurants, cafés and bakeries", "identity", "industry_restaurants-cafes", "food-and-drink", "restaurants, cafés and bakeries"],
-      ["Jewellery Branding and Packaging | House of Singh Studios", "Branding and packaging for jewellery brands", "identity", "industry_jewellery", "fashion-and-jewellery", "jewellery brands"],
-      ["Beauty and Cosmetic Branding | House of Singh Studios", "Branding and packaging for beauty, skincare and fragrance brands", "packaging", "industry_beauty-cosmetics", "beauty-and-fragrance", "beauty, skincare and fragrance brands"],
+      ["Restaurants and cafés", "identity", "industry_restaurants-cafes", "food-and-drink", "restaurants, cafés and bakeries"],
+      ["Jewellery", "identity", "industry_jewellery", "fashion-and-jewellery", "jewellery brands"],
+      ["Beauty and cosmetics", "packaging", "industry_beauty-cosmetics", "beauty-and-fragrance", "beauty, skincare and fragrance brands"],
+      ["Ice cream and gelato", "identity", "industry_ice-cream-gelato", "food-and-drink", "ice cream and gelato brands"],
+      ["Clothing and apparel", "identity", "industry_clothing-apparel", "fashion-and-jewellery", "clothing and streetwear brands"],
     ]
   );
   assert.deepEqual(batch("restaurants-cafes").caseStudies, ["bruno-bakehouse", "the-floreans"]);
   assert.deepEqual(batch("jewellery").caseStudies, ["trilokchand-jewellers"]);
   assert.deepEqual(batch("beauty-cosmetics").caseStudies, ["three"]);
+  assert.deepEqual(batch("ice-cream-gelato").caseStudies, ["lenta-gelato"]);
+  assert.deepEqual(batch("clothing-apparel").caseStudies, ["kermok"]);
   assert.deepEqual(batch("restaurants-cafes").services, ["/services/brand-identity/menu-design", "/services/brand-identity/logo-design", "/services/brand-identity", "/services/creative-strategy"]);
   assert.deepEqual(batch("jewellery").services, ["/services/brand-identity/logo-design", "/services/brand-identity/packaging-design", "/services/brand-identity", "/services/visual-media/product-photography"]);
   assert.deepEqual(batch("beauty-cosmetics").services, ["/services/brand-identity/packaging-design", "/services/brand-identity", "/services/brand-identity/brand-guidelines", "/services/visual-media/product-photography"]);
-  // Batch 3 (owner approved copy, 10 Dec 2026, word for word).
-  const gelato = batch("ice-cream-gelato");
-  assert.deepEqual(
-    [gelato.name, gelato.title, gelato.h1, gelato.plannerService, gelato.placement, gelato.businessType, gelato.linkPhrase],
-    ["Ice cream and gelato", "Ice Cream and Gelato Branding | House of Singh Studios", "Branding and packaging for ice cream and gelato brands", "identity", "industry_ice-cream-gelato", "food-and-drink", "ice cream and gelato brands"],
-  );
-  assert.equal(gelato.description, "Branding, packaging and signage for ice cream and gelato shops, built as one system. Work for Lenta Gelato. Toronto design studio.");
-  assert.deepEqual(gelato.caseStudies, ["lenta-gelato"]);
-  assert.deepEqual(gelato.services, ["/services/brand-identity/packaging-design", "/services/brand-identity/logo-design", "/services/brand-identity/brand-guidelines", "/services/brand-identity"]);
-  assert.deepEqual(gelato.insights, ["packaging-design-cost-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-trends-2027"]);
-  assert.deepEqual(gelato.sections.map((s) => s.heading), [
-    "Customers choose at the counter",
-    "Packaging that works in the freezer and the hand",
-    "A name and a mark people remember",
-    "What we design for ice cream and gelato brands",
-    "Ready before opening day",
-  ]);
-  assert.equal(gelato.faqs.length, 5);
-  // Batch 4 (owner approved copy, 11 Dec 2026, word for word).
-  const clothing = batch("clothing-apparel");
-  assert.deepEqual(
-    [clothing.name, clothing.title, clothing.h1, clothing.plannerService, clothing.placement, clothing.businessType, clothing.linkPhrase],
-    ["Clothing and apparel", "Clothing and Streetwear Branding | House of Singh Studios", "Branding, labels and packaging for clothing brands", "identity", "industry_clothing-apparel", "fashion-and-jewellery", "clothing and streetwear brands"],
-  );
-  assert.equal(clothing.description, "Branding, labels, packaging and online stores for clothing and streetwear brands, built as one system. Work for KERMOK. Toronto design studio.");
-  assert.deepEqual(clothing.caseStudies, ["kermok"]);
-  assert.deepEqual(clothing.services, ["/services/brand-identity/logo-design", "/services/brand-identity/packaging-design", "/services/digital-design", "/services/brand-identity"]);
-  assert.deepEqual(clothing.insights, ["how-to-name-a-business-in-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-cost-canada"]);
-  assert.deepEqual(clothing.sections.map((s) => s.heading), [
-    "The label carries the brand",
-    "A clothing brand logo built for fabric and screens",
-    "The box is the first store",
-    "What we design for clothing brands",
-    "Ready before the first drop",
-  ]);
-  assert.equal(clothing.faqs.length, 5);
-  const LASTMOD: Record<string, string> = { "/industries/coffee-tea": "2026-12-08", "/industries/ice-cream-gelato": "2026-12-10", "/industries/clothing-apparel": "2026-12-11" };
-  for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], LASTMOD[path] ?? "2026-12-09", `${path}: lastmod`);
+  assert.deepEqual(batch("ice-cream-gelato").services, ["/services/brand-identity/packaging-design", "/services/brand-identity/logo-design", "/services/brand-identity/brand-guidelines", "/services/brand-identity"]);
+  assert.deepEqual(batch("ice-cream-gelato").insights, ["packaging-design-cost-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-trends-2027"]);
+  assert.deepEqual(batch("clothing-apparel").services, ["/services/brand-identity/logo-design", "/services/brand-identity/packaging-design", "/services/digital-design", "/services/brand-identity"]);
+  assert.deepEqual(batch("clothing-apparel").insights, ["how-to-name-a-business-in-canada", "how-much-does-a-logo-cost-in-canada", "packaging-design-cost-canada"]);
+  const LASTMOD = "2026-12-11"; // copy v2 moved every industry page to 11 Dec 2026
+  for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], LASTMOD, `${path}: lastmod`);
   assert.equal(STATIC_LASTMOD["/industries"], "2026-12-11");
   assert.equal(HUB.description, "Branding and packaging for the industries we know from client work: coffee and tea, restaurants and cafés, ice cream and gelato, clothing and apparel, jewellery, and beauty and cosmetics.");
+});
+
+// Copy v2 (owner approved, 11 Dec 2026, word for word): titles, H1s, descriptions, section headings
+// and question counts of the six live pages.
+test("copy v2: titles, H1s, descriptions, section headings and questions", () => {
+  const V2: Record<string, { title: string; h1: string; description: string; headings: string[] }> = {
+    "coffee-tea": {
+      title: "Coffee and Tea Branding | House of Singh Studios",
+      h1: "Coffee and tea branding for roasters and tea companies",
+      description: "Coffee branding and tea branding for roasters and tea companies: logo, bags, cartons and online store, designed as one system. Toronto design studio.",
+      headings: ["Why so many coffee bags look the same", "A coffee logo that works on a bag, a cup and a screen", "Coffee packaging and tea packaging built as a range", "Labels carry more than the brand", "From the bag to the online store", "What we design for coffee and tea brands", "Launching a roastery, or outgrowing your first bag"],
+    },
+    "restaurants-cafes": {
+      title: "Restaurant and Café Branding | House of Singh Studios",
+      h1: "Restaurant, café and bakery branding, from the logo to the menu",
+      description: "Restaurant, café and bakery branding: logo, menus, storefront, signage and takeaway packaging, designed as one system. Toronto design studio.",
+      headings: ["Why so many new cafés look the same", "A restaurant logo that works from the sign to the cup", "A bakery logo built on one idea", "A menu people can read in seconds", "What we design for restaurants, cafés and bakeries", "Opening, or refreshing a busy place"],
+    },
+    "ice-cream-gelato": {
+      title: "Ice Cream and Gelato Branding | House of Singh Studios",
+      h1: "Ice cream branding and packaging for shops and gelato brands",
+      description: "Ice cream branding for shops and gelato brands: logo, pint and cup packaging, flavour boards and signage, designed as one system. Toronto design studio.",
+      headings: ["Why so many ice cream shops look the same", "An ice cream logo that works from the lid to the sign", "Ice cream packaging that sells in the freezer", "Ice cream or frozen dessert: the words on the pint", "What we design for ice cream and gelato brands", "Opening a shop, or taking your pints to grocery"],
+    },
+    jewellery: {
+      title: "Jewellery Branding and Packaging | House of Singh Studios",
+      h1: "Jewellery branding, logos and packaging for jewellers",
+      description: "Jewellery branding for jewellers and fine jewellery brands: logo, symbol, boxes, pouches and gift wrap, designed as one system. Toronto design studio.",
+      headings: ["Why so many jewellers look the same", "A jewellery logo that holds at a few millimetres", "Your trademark goes on the metal", "Jewellery packaging: the box is part of the piece", "What we design for jewellery brands", "Opening a store, or modernizing a family name"],
+    },
+    "clothing-apparel": {
+      title: "Clothing and Streetwear Branding | House of Singh Studios",
+      h1: "Clothing branding for streetwear and apparel labels",
+      description: "Clothing branding for streetwear and apparel labels: logo, labels, hang tags, packaging and online store, built as one system. Toronto design studio.",
+      headings: ["Why so many new clothing brands look the same", "A clothing brand logo that works on the garment", "Clothing labels and hang tags, right the first time", "Packaging and the online store", "What we design for clothing and streetwear brands", "Launching your first drop, or growing past it"],
+    },
+    "beauty-cosmetics": {
+      title: "Cosmetic and Skincare Branding | House of Singh Studios",
+      h1: "Cosmetic and skincare branding for beauty and fragrance brands",
+      description: "Cosmetic and skincare branding for beauty and fragrance brands: identity, cartons, bottles, labels and campaign imagery as one system. Toronto studio.",
+      headings: ["Why so many skincare brands look the same", "Cosmetic packaging that grows with the range", "Premium without ornament", "Labels carry the rules, and they changed this year", "What we design for beauty, skincare and fragrance brands", "Launching a line, or taking it to retail"],
+    },
+  };
+  assert.deepEqual(Object.keys(V2).sort(), [...INDUSTRY_INDEX].sort());
+  for (const [slug, want] of Object.entries(V2)) {
+    const page = INDUSTRIES[slug];
+    assert.deepEqual([page.title, page.h1, page.description], [want.title, want.h1, want.description], slug);
+    assert.deepEqual(page.sections.map((s) => s.heading), want.headings, slug);
+    assert.equal(page.faqs.length, 5, slug);
+    assert.ok(page.title.length <= 60, `${slug}: title length`);
+  }
+});
+
+// Outside links (copy v2): written as [text](https://...) in a section or an answer, they render through
+// InlineLinks, which opens them in a new tab with rel noopener noreferrer; the FAQPage text stays plain.
+test("copy v2: outside links open in a new tab, and the FAQPage text keeps the words only", () => {
+  const outside = (slug: string) => {
+    const page = INDUSTRIES[slug];
+    const texts = [...page.sections.flatMap((s) => [s.body ?? "", s.after ?? ""]), ...page.faqs.map((f) => f.answer)];
+    return [...new Set(texts.flatMap((t) => parseInlineLinks(t)).filter((p) => p.href && isExternal(p.href)).map((p) => p.href))];
+  };
+  assert.deepEqual(
+    INDUSTRY_INDEX.map((slug) => [slug, outside(slug)]),
+    [
+      ["coffee-tea", []],
+      ["restaurants-cafes", ["https://www.ontario.ca/page/calories-menus-information-businesses"]],
+      ["ice-cream-gelato", ["https://inspection.canada.ca/en/food-labels/labelling/industry/dairy"]],
+      ["jewellery", ["https://competition-bureau.canada.ca/labelling/guide-precious-metals-marking-act-and-regulations"]],
+      ["clothing-apparel", ["https://competition-bureau.canada.ca/en/labelling/textile-labelling/labelling-textile-requirements-nutshell"]],
+      ["beauty-cosmetics", ["https://www.canada.ca/en/health-canada/services/cosmetics/cosmetic-advertising-labelling-ingredients.html"]],
+    ]
+  );
+  // Sections and answers both go through InlineLinks, whose outside links open in a new tab.
+  assert.match(read("src/components/services/ServicePageSections.tsx"), /<InlineLinks text=\{s\.body\} \/>/);
+  assert.match(read("src/components/services/ServiceQuestions.tsx"), /description: <InlineLinks text=\{f\.answer\} \/>/);
+  assert.match(read("src/components/InlineLinks.tsx"), /if \(isExternal\(part\.href\)\) \{\s*return \(\s*<a key=\{i\} href=\{part\.href\} target="_blank" rel="noopener noreferrer"/);
+  // FAQPage carries the visible words, never the markup or the address.
+  assert.match(read("src/components/services/ServiceQuestions.tsx"), /a: plainText\(f\.answer\)/);
+  for (const { page } of allIndustries()) {
+    for (const f of page.faqs) assert.doesNotMatch(plainText(f.answer), /\]\(|https?:\/\//, f.question);
+  }
 });
 
 test("an industry page exists only from its entry; anything else is the 404", () => {
@@ -190,7 +243,7 @@ test("sitemap and llms.txt list only the industries that exist", () => {
   const lines = buildLlmsTxt([]).split("\n");
   const group = lines.indexOf("## Industries");
   assert.ok(group > lines.indexOf("## Services") && group < lines.indexOf("## Tools"));
-  assert.equal(lines[group + 2], "- [Branding and packaging for coffee and tea brands](https://studios.houseofsingh.com/industries/coffee-tea): Branding, packaging and websites for coffee roasters and tea companies, built as one system. Work for Kave and Tairn and Co. Toronto design studio.");
+  assert.equal(lines[group + 2], "- [Coffee and tea branding for roasters and tea companies](https://studios.houseofsingh.com/industries/coffee-tea): Coffee branding and tea branding for roasters and tea companies: logo, bags, cartons and online store, designed as one system. Toronto design studio.");
   assert.doesNotMatch(buildLlmsTxt([], SERVICE_SUBPAGES, {}), /## Industries/, "no group without a page");
 });
 
