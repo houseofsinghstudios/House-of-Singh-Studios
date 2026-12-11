@@ -284,7 +284,7 @@ export default function CaseStudyTemplate({
       <section style={{ padding: "clamp(40px, 5vw, 64px) var(--page-px) 0" }}>
         <p className="cs-plan-similar">
           <IntentLink href={piece ? ASSOCIATE_START : startHref("case_study", serviceForCaseStudy(project.workDelivered))} className="cs-plan-similar-link" data-cursor="link">
-            {PLACEMENTS.caseStudy}
+            <span className="as-link-text">{PLACEMENTS.caseStudy}</span>
           </IntentLink>
         </p>
       </section>

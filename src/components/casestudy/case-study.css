@@ -52,15 +52,34 @@
 .cs-plan-similar {
   margin: 0;
   padding-top: 24px;
+  /* Space before the Next project row, so the link closes the work above and the row starts a new
+     block: its underline never meets the row's hairline (owner approved, 11 Dec 2026). */
+  padding-bottom: clamp(40px, 5vw, 64px);
   border-top: 1px solid var(--border);
   font-size: 15px;
 }
 
+/* The standalone action link (Layer 4): the 1px Obsidian underline at rest is the shared .as-link-text
+   rule (associates.css, loaded on every case study), a one colour background image on the words,
+   repeated on every line they wrap to; on hover it wipes out to the right over 0.3s. */
 .cs-plan-similar-link {
   color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .cs-plan-similar-link:hover .as-link-text {
+    background-position: 100% 100%;
+    background-size: 0 1px;
+  }
+}
+.cs-plan-similar-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-plan-similar-link .as-link-text {
+    transition: none;
+  }
 }
 
 /* ── Hero Image (full-bleed) ── */

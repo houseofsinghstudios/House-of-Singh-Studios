@@ -71,3 +71,25 @@ test("whatever follows a grey section starts with a top padding", () => {
     assert.notEqual(f.top, "0", `${f.file}: ${f.next} follows a grey section with no top padding`);
   }
 });
+
+// The case study's "Planning something similar? Build your brief." (owner approved, 11 Dec 2026): space
+// before the Next project row, so the link's underline never meets the row's hairline, and the
+// standalone action link style (the shared .as-link-text underline under the words), never a text
+// decoration underline. Its tap area stays vertical padding only: 24px, 44px at 1080px and below.
+test("case study: the plan similar link keeps its distance from the Next project row", () => {
+  const css = read("src/components/casestudy/case-study.css");
+  const para = css.match(/\.cs-plan-similar \{([^}]*)\}/)![1];
+  assert.match(para, /padding-top: 24px;/);
+  assert.match(para, /padding-bottom: clamp\(40px, 5vw, 64px\);/);
+  assert.match(para, /border-top: 1px solid var\(--border\);/);
+  const link = css.match(/\.cs-plan-similar-link \{([^}]*)\}/)![1];
+  assert.doesNotMatch(link, /text-decoration:\s*underline|text-underline-offset|text-decoration-thickness/);
+  assert.match(link, /text-decoration: none;/);
+  assert.match(css, /\.cs-plan-similar-link:hover \.as-link-text \{\s*background-position: 100% 100%;\s*background-size: 0 1px;/, "wipes out to the right on hover");
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.cs-plan-similar-link \.as-link-text \{\s*transition: none;/);
+  assert.match(css, /\.cs-plan-similar-link \{\s*padding: 3px 0;\s*\}\s*@media \(max-width: 1080px\) \{\s*\.cs-plan-similar-link \{\s*padding: 13px 0;/, "tap area unchanged");
+  // The shared underline rule, and the words wrapped in it.
+  assert.match(read("src/components/associates/associates.css"), /\.as-link-text \{\s*background-image: linear-gradient\(var\(--text-primary\), var\(--text-primary\)\);[\s\S]*?background-size: 100% 1px;\s*-webkit-box-decoration-break: clone;\s*box-decoration-break: clone;/);
+  assert.match(read("src/components/casestudy/caseMetaItems.tsx"), /import "@\/components\/associates\/associates\.css";/, "loaded on every case study");
+  assert.match(read("src/components/casestudy/CaseStudyTemplate.tsx"), /className="cs-plan-similar-link" data-cursor="link">\s*<span className="as-link-text">\{PLACEMENTS\.caseStudy\}<\/span>/);
+});
