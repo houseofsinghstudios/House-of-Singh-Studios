@@ -56,6 +56,14 @@
 .svcd-thinking {
   padding: 0 var(--page-px) clamp(48px, 8vw, 96px);
 }
+/* After a coloured section (the service sub pages' Cloudy White Related work), Related thinking takes the
+   section top padding, as every section after a grey or dark block does; after a white section its own
+   bottom padding makes the gap, so nothing changes there (owner approved spacing fix, 11 Dec 2026). The
+   site's dark sections are the closing calls to action, styled inline and always last before the
+   footer, so Related thinking never follows one. */
+.surface-cloudy + .svcd-thinking {
+  padding-top: clamp(48px, 8vw, 96px);
+}
 
 .svcd-thinking-grid {
   display: grid;
