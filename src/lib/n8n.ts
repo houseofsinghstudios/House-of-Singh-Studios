@@ -7,6 +7,11 @@ import "server-only";
 export const SECRET_HEADER = "x-hos-webhook-secret";
 export const SECRET_VAR = "N8N_WEBHOOK_SECRET";
 
+// How long a form route waits for n8n. n8n answers once the record is saved (a Respond to Webhook node
+// right after the Airtable save), normally in 1 to 7 seconds; 25 seconds covers a slow Airtable without
+// the visitor ever seeing a false failure. Each form route allows itself maxDuration = 30.
+export const N8N_TIMEOUT_MS = 25000;
+
 export interface N8nTarget {
   url: string;
   secret: string;

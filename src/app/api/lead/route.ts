@@ -1,5 +1,5 @@
 import { forbiddenOrigin, isJsonRequest, originAllowed } from "@/lib/request-guards";
-import { n8nTarget, postToN8n } from "@/lib/n8n";
+import { N8N_TIMEOUT_MS, n8nTarget, postToN8n } from "@/lib/n8n";
 import { checkLeadLengths, cleanField, cleanLine, LEAD_LIMITS } from "@/lib/lead";
 import { cleanSubmissionId, isEmail } from "@/lib/form-input";
 import { bodyTooLarge, parseJson, readBodyText } from "@/lib/request-body";
@@ -9,6 +9,9 @@ import { noScriptResponse } from "@/lib/no-script-page";
 import { clientAddresses, createRateLimiter } from "@/lib/rate-limit";
 import { cleanCampaign } from "@/lib/campaign";
 import { cleanLeadSource } from "@/lib/lead-source";
+
+// Long enough to outlive the wait for n8n (N8N_TIMEOUT_MS, 25 seconds) on any Vercel plan setting.
+export const maxDuration = 30;
 
 const log = routeLog("lead");
 
@@ -125,7 +128,7 @@ export async function POST(request: Request) {
       return json({ success: false, error: "Server configuration error" }, 500);
     }
 
-    const response = await postToN8n(target, sanitized, 10000);
+    const response = await postToN8n(target, sanitized, N8N_TIMEOUT_MS);
 
     // n8n answers only after saving and alerting, so a non 2xx status is a real failure.
     if (!response.ok) {
@@ -137,7 +140,7 @@ export async function POST(request: Request) {
     return json({ success: true });
   } catch (err) {
     if (err instanceof Error && err.name === "TimeoutError") {
-      log.error("n8n webhook timed out after 10 seconds");
+      log.error(`n8n webhook timed out after ${N8N_TIMEOUT_MS / 1000} seconds`);
       return json({ success: false }, 504);
     }
     // Name only: error messages can quote the request body or the webhook host.

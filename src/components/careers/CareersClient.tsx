@@ -464,8 +464,8 @@ export default function CareersClient({ roles, associatesLine = false }: Careers
                   role="alert"
                   className="form-error"
                 >
-                  Something went wrong. Please try again or email us at{" "}
-                  {STUDIO_EMAIL}
+                  We could not confirm your application. If a confirmation email reaches you in the next few
+                  minutes, it arrived safely. If not, please try again, or email us at {STUDIO_EMAIL}.
                 </p>
               )}
             </form>

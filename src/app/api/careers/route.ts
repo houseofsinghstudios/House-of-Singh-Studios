@@ -1,12 +1,15 @@
 import { NextRequest } from "next/server";
 import { refuseRequest } from "@/lib/request-guards";
 import { noScriptPost } from "@/lib/no-script-page";
-import { n8nTarget, postToN8n } from "@/lib/n8n";
+import { N8N_TIMEOUT_MS, n8nTarget, postToN8n } from "@/lib/n8n";
 import { clientAddresses, createRateLimiter } from "@/lib/rate-limit";
 import { checkCareers, cleanCareers } from "@/lib/careers";
 import { cleanSubmissionId } from "@/lib/form-input";
 import { bodyTooLarge, parseJson, readBodyText } from "@/lib/request-body";
 import { errorName, json, N8N_FAILED, routeLog } from "@/lib/api-response";
+
+// Long enough to outlive the wait for n8n (N8N_TIMEOUT_MS, 25 seconds) on any Vercel plan setting.
+export const maxDuration = 30;
 
 const log = routeLog("careers");
 
@@ -65,7 +68,7 @@ export async function POST(request: NextRequest) {
         ...(submissionId && { submissionId }),
         submittedAt: new Date().toISOString(),
       },
-      10000,
+      N8N_TIMEOUT_MS,
     );
 
     if (!n8nResponse.ok) {
@@ -76,7 +79,7 @@ export async function POST(request: NextRequest) {
     return json({ success: true });
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") {
-      log.error("n8n webhook timed out after 10 seconds");
+      log.error(`n8n webhook timed out after ${N8N_TIMEOUT_MS / 1000} seconds`);
       return json({ error: "Failed to submit application." }, 504);
     }
     // Name only: error messages can quote the request body or the webhook host.
