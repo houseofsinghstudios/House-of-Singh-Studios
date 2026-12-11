@@ -73,7 +73,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
         },
         {
           heading: "Marks we have designed",
-          body: "For Trilokchand Jewellers, a symbol and wordmark rooted in the meaning of the name. For Bruno Bakehouse in Oakville, an illustrated identity and wordmark for a neighbourhood bakery. For The Floreans, a logo drawn from the architecture and lettering of Florence. For THREE, a logo and wordmark for a fragrance house built on the three layers of scent.",
+          body: "For [Trilokchand Jewellers](/work/trilokchand-jewellers), a symbol and wordmark rooted in the meaning of the name. For [Bruno Bakehouse](/work/bruno-bakehouse) in Oakville, an illustrated identity and wordmark for a neighbourhood bakery. For [The Floreans](/work/the-floreans), a logo drawn from the architecture and lettering of Florence. For [THREE](/work/three), a logo and wordmark for a fragrance house built on the three layers of scent.",
         },
       ],
       caseStudies: ["trilokchand-jewellers", "bruno-bakehouse", "the-floreans", "three"],
@@ -138,7 +138,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
         },
         {
           heading: "Packaging we have designed",
-          body: "Coffee bags for Kave, with one layout and a colour for each origin. Cartons, pouches and tins for Tairn and Co., a Toronto tea company, built on a flavour colour system. The packaging and bottle for THREE, a fragrance house. Jewellery boxes, pouches, shopping bags and gift wrap for Trilokchand Jewellers.",
+          body: "Coffee bags for Kave, with one layout and a colour for each origin. Cartons, pouches and tins for [Tairn and Co.](/work/tairn-and-co), a Toronto tea company, built on a flavour colour system. The packaging and bottle for [THREE](/work/three), a fragrance house. Jewellery boxes, pouches, shopping bags and gift wrap for [Trilokchand Jewellers](/work/trilokchand-jewellers).",
         },
       ],
       caseStudies: ["kave", "tairn-and-co", "three", "trilokchand-jewellers"],
@@ -178,7 +178,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
         },
         {
           heading: "Easy to order from",
-          body: "Good menu design is mostly order: clear sections, prices that line up, item names that stand out from their descriptions, and enough space that nothing feels crowded. For Bruno Bakehouse we organized bread, pastries, coffee and seasonal items into a clear hierarchy, with illustrations drawn from the bakery's emblem tying the menu to the room.",
+          body: "Good menu design is mostly order: clear sections, prices that line up, item names that stand out from their descriptions, and enough space that nothing feels crowded. For [Bruno Bakehouse](/work/bruno-bakehouse) we organized bread, pastries, coffee and seasonal items into a clear hierarchy, with illustrations drawn from the bakery's emblem tying the menu to the room.",
         },
         {
           heading: "What you receive",
@@ -193,7 +193,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
         },
         {
           heading: "Menus we have designed",
-          body: "For The Floreans, an emerald menu that carries the café's Florence inspired lettering, with clear groupings for coffee, breakfast, pasta and dessert. For Bruno Bakehouse, a menu system, table menus and a menu board that extend the bakery's landscape illustration without competing with the information.",
+          body: "For [The Floreans](/work/the-floreans), an emerald menu that carries the café's Florence inspired lettering, with clear groupings for coffee, breakfast, pasta and dessert. For Bruno Bakehouse, a menu system, table menus and a menu board that extend the bakery's landscape illustration without competing with the information.",
         },
       ],
       caseStudies: ["the-floreans", "bruno-bakehouse"],
@@ -257,7 +257,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
         },
         {
           heading: "Guidelines in our work",
-          body: "We delivered brand guidelines with the identities for The Floreans and THREE. For TEDxToronto, the identity system was applied across 14 touchpoints by more than 40 team members.",
+          body: "We delivered brand guidelines with the identities for [The Floreans](/work/the-floreans) and [THREE](/work/three). For TEDxToronto, the identity system was applied across 14 touchpoints by more than 40 team members.",
         },
       ],
       caseStudies: ["three", "the-floreans"],
@@ -305,7 +305,7 @@ export const SERVICE_SUBPAGES: ServiceSubpages = {
       sections: [
         {
           heading: "Planned before the camera comes out",
-          body: "Every shoot starts with a shot list: each image planned against where it will be used, from the product page to the packaging launch to social. For Tairn and Co. we art directed the set around what is inside the box, the wet leaf, the weigh out and the pour, so the store launched with a complete image library.",
+          body: "Every shoot starts with a shot list: each image planned against where it will be used, from the product page to the packaging launch to social. For [Tairn and Co.](/work/tairn-and-co) we art directed the set around what is inside the box, the wet leaf, the weigh out and the pour, so the store launched with a complete image library.",
         },
         {
           heading: "What you receive",
