@@ -65,6 +65,13 @@ export function projectTypeLabel(value: unknown): string | null {
   return PROJECT_TYPE_LABELS[projectType(value)];
 }
 
+// The programme page a Parallel or Commons edition belongs to (its case study's type label links
+// there); none for client work, explorations or Studio Associate pieces.
+const PROGRAMME_PATHS: Partial<Record<ProjectType, string>> = { parallel: "/initiatives/parallel", commons: "/initiatives/commons" };
+export function programmePath(value: unknown): string | null {
+  return PROGRAMME_PATHS[projectType(value)] ?? null;
+}
+
 const INITIATIVE_STATUSES = ["live", "nominations-open", "opening-soon", "by-invitation", "hidden"] as const;
 export type InitiativeStatus = (typeof INITIATIVE_STATUSES)[number];
 

@@ -15,7 +15,7 @@ export const FALLBACK_INITIATIVES: Initiative[] = [
     slug: "parallel",
     category: "Brands reimagined",
     tagline: "One brand. Another possibility.",
-    summary: "A series where we reimagine exciting brands we admire. Real businesses, new directions, and the thinking behind every choice.",
+    summary: "A series where we reimagine real brands we admire, with their permission. New directions, and the thinking behind every choice.",
     status: "live",
     statusLabel: "Edition 01 underway",
     order: 1,
@@ -63,7 +63,7 @@ export const LANDING = {
   label: "Initiatives",
   heading: "Beyond the brief.",
   intro:
-    "Work the studio does for its own reasons. Parallel reimagines exciting brands. Commons gives pro bono design to organizations doing good in Toronto.",
+    "Work the studio does for its own reasons. Parallel reimagines real brands, with their permission. Commons gives pro bono design to organizations doing good in Toronto.",
   programmesHeading: "Programs",
   explore: (name: string) => `Explore ${name}`,
   takePartHeading: "Take part",
@@ -87,7 +87,7 @@ export const LANDING = {
   questions: [
     {
       q: "What are House of Singh Studios Initiatives?",
-      a: "Work the studio does outside client briefs. Parallel is a series reimagining exciting brands. Commons is our pro bono design program for charities and community organizations in Toronto.",
+      a: "Work the studio does outside client briefs. Parallel is a series reimagining real brands, with their permission. Commons is our pro bono design program for charities and community organizations in Toronto.",
     },
     {
       q: "Do you offer pro bono design or branding?",
@@ -106,10 +106,10 @@ export const PARALLEL = {
     "Parallel is a House of Singh Studios series that reimagines real brands with their permission: a new direction, and the thinking behind every choice.",
   heading: "One brand. Another possibility.",
   intro:
-    "Parallel is a studio series. We choose exciting brands and reimagine them from the ground up. Same business, a different direction. Each edition shows how we think, what we see, and where a brand could go.",
+    "Parallel is a studio series. We choose real businesses and reimagine them from the ground up, with their permission. Same business, a different direction. Each edition shows how we think, what we see, and where a brand could go.",
   glance: [
     { label: "Format", value: "An ongoing series" },
-    { label: "Subjects", value: "Exciting, growing brands" },
+    { label: "Subjects", value: "Real businesses, with permission" },
     { label: "Selection", value: "Chosen by the studio" },
   ],
   stepsHeading: "Inside each edition",

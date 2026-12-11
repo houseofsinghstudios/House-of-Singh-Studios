@@ -381,8 +381,7 @@
   outline-offset: 2px;
 }
 /* Commons case studies, when there are any, sit below the logos. */
-.init-pb + .wp-content,
-.init-pb ~ .wp-mobile-grid {
+.init-pb + .wp-content {
   margin-top: clamp(48px, 6vw, 72px);
 }
 @media (max-width: 767px) {
