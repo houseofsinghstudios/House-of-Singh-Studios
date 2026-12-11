@@ -141,4 +141,9 @@ test("header logo and footer social links: their name is their text, not an aria
   assert.doesNotMatch(social, /aria-label=/);
   assert.match(social, /<span className="sr-only">\{`House of Singh Studios on \$\{social\.name\}`\}<\/span>/);
   assert.match(social, /aria-hidden="true"/, "the icon stays hidden");
+  // Instagram and LinkedIn only: the X link left the footer on 11 Dec 2026 (owner decision); the account
+  // stays in the structured data, and articles can still be shared to X.
+  const list = footer.slice(footer.indexOf("const SOCIAL = ["), footer.indexOf("];", footer.indexOf("const SOCIAL = [")));
+  assert.deepEqual([...list.matchAll(/name: "([^"]+)"/g)].map((m) => m[1]), ["Instagram", "LinkedIn"]);
+  assert.doesNotMatch(footer, /x\.com|twitter\.com/, "the footer has no link to X");
 });
