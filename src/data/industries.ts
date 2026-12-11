@@ -73,7 +73,7 @@ export const INDUSTRIES: Industries = {
       },
       {
         heading: "Coffee packaging and tea packaging built as a range",
-        body: "Coffee and tea brands add products every season: a new origin, a limited roast, a new blend. We design the packaging as a system: the name, the type and the order of information stay fixed, and one element tells products apart. For Kave, a specialty coffee company, each origin owns a colour. For Tairn and Co., a Toronto tea company, each flavour does, so a customer finds Darjeeling or Sencha from across the shop, and a new product needs a new colour, not a new design.",
+        body: "Coffee and tea brands add products every season: a new origin, a limited roast, a new blend. We design the packaging as a system: the name, the type and the order of information stay fixed, and one element tells products apart. For [Kave](/work/kave), a specialty coffee company, each origin owns a colour. For [Tairn and Co.](/work/tairn-and-co), a Toronto tea company, each flavour does, so a customer finds Darjeeling or Sencha from across the shop, and a new product needs a new colour, not a new design.",
       },
       {
         heading: "Labels carry more than the brand",
@@ -164,11 +164,11 @@ export const INDUSTRIES: Industries = {
       },
       {
         heading: "A restaurant logo that works from the sign to the cup",
-        body: "A restaurant or café logo is seen across the street on a sign, in the hand on a menu, stamped on a cup and as a small square on delivery apps and Google Maps. We design a main mark and a simpler form for the smallest spots. The Floreans, an Italian café and kitchen, has a plaque shaped wordmark for the sign and the menu and an F monogram for the smallest details.",
+        body: "A restaurant or café logo is seen across the street on a sign, in the hand on a menu, stamped on a cup and as a small square on delivery apps and Google Maps. We design a main mark and a simpler form for the smallest spots. [The Floreans](/work/the-floreans), an Italian café and kitchen, has a plaque shaped wordmark for the sign and the menu and an F monogram for the smallest details.",
       },
       {
         heading: "A bakery logo built on one idea",
-        body: "Bruno Bakehouse, an artisan bakery in Oakville, began with positioning: a bakery between the traditional artisan baker and the modern café, built around one line, Good Bread. Brighter Days. Its illustrated emblem, the sun, the wheat and the oven, came from that idea, and each part was drawn to stand on its own, from a sticker on a box to the window graphics that frame the view into the bakery.",
+        body: "[Bruno Bakehouse](/work/bruno-bakehouse), an artisan bakery in Oakville, began with positioning: a bakery between the traditional artisan baker and the modern café, built around one line, Good Bread. Brighter Days. Its illustrated emblem, the sun, the wheat and the oven, came from that idea, and each part was drawn to stand on its own, from a sticker on a box to the window graphics that frame the view into the bakery.",
       },
       {
         heading: "A menu people can read in seconds",
@@ -256,7 +256,7 @@ export const INDUSTRIES: Industries = {
       },
       {
         heading: "An ice cream logo that works from the lid to the sign",
-        body: "An ice cream logo has to work on a cup lid a few centimetres wide, a cone jacket, a hanging sign and a profile picture, often in one colour. We design a main mark for the sign and a simpler version for the smallest spots. For Lenta Gelato, whose name is Italian for slow, the mark is a snail with a gelato swirl for a shell, holding a spoon: one idea customers can point at, from the sign to the staff apron.",
+        body: "An ice cream logo has to work on a cup lid a few centimetres wide, a cone jacket, a hanging sign and a profile picture, often in one colour. We design a main mark for the sign and a simpler version for the smallest spots. For [Lenta Gelato](/work/lenta-gelato), whose name is Italian for slow, the mark is a snail with a gelato swirl for a shell, holding a spoon: one idea customers can point at, from the sign to the staff apron.",
       },
       {
         heading: "Ice cream packaging that sells in the freezer",
@@ -336,7 +336,7 @@ export const INDUSTRIES: Industries = {
     sections: [
       {
         heading: "Why so many jewellers look the same",
-        body: "Gold foil, a serif wordmark and a crown or diamond icon: jewellery branding falls back on the same signals of luxury, so jewellers end up looking like every other store at the mall and on Instagram. Customers buy jewellery for meaning, for a wedding, a birthday or a family, and they remember the house whose brand carries one. Trilokchand Jewellers, a contemporary Indian fine jewellery brand, found its character in its name: the symbol joins three references from the name into one fluid mark, rooted without a single traditional motif.",
+        body: "Gold foil, a serif wordmark and a crown or diamond icon: jewellery branding falls back on the same signals of luxury, so jewellers end up looking like every other store at the mall and on Instagram. Customers buy jewellery for meaning, for a wedding, a birthday or a family, and they remember the house whose brand carries one. [Trilokchand Jewellers](/work/trilokchand-jewellers), a contemporary Indian fine jewellery brand, found its character in its name: the symbol joins three references from the name into one fluid mark, rooted without a single traditional motif.",
       },
       {
         heading: "A jewellery logo that holds at a few millimetres",
@@ -424,7 +424,7 @@ export const INDUSTRIES: Industries = {
       },
       {
         heading: "A clothing brand logo that works on the garment",
-        body: "A clothing or streetwear logo lives in hard places: embroidered on a cap, screen printed across a chest, woven into a small neck label and shown as a profile picture. Fine lines fill in and thin type breaks up in thread, so we design the logo for fabric first, with a wordmark for the big moments and a monogram for sleeves, tags and the smallest spots. For KERMOK, a Los Angeles streetwear label, that meant custom lettering on a geometric structure and a K monogram that holds up at any size.",
+        body: "A clothing or streetwear logo lives in hard places: embroidered on a cap, screen printed across a chest, woven into a small neck label and shown as a profile picture. Fine lines fill in and thin type breaks up in thread, so we design the logo for fabric first, with a wordmark for the big moments and a monogram for sleeves, tags and the smallest spots. For [KERMOK](/work/kermok), a Los Angeles streetwear label, that meant custom lettering on a geometric structure and a K monogram that holds up at any size.",
       },
       {
         heading: "Clothing labels and hang tags, right the first time",
@@ -504,7 +504,7 @@ export const INDUSTRIES: Industries = {
     sections: [
       {
         heading: "Why so many skincare brands look the same",
-        body: "Soft neutrals, a thin sans serif and a white bottle: beauty branding has a uniform, and the more brands wear it, the harder it is for a customer to remember which serum they liked. What sets a cosmetic brand apart is one idea that drives every decision. THREE, a fragrance house, began with one: a fragrance unfolds in three movements, top, heart and base. That idea named the brand, put three vertical gold elements inside the wordmark and divided every carton into three fields.",
+        body: "Soft neutrals, a thin sans serif and a white bottle: beauty branding has a uniform, and the more brands wear it, the harder it is for a customer to remember which serum they liked. What sets a cosmetic brand apart is one idea that drives every decision. [THREE](/work/three), a fragrance house, began with one: a fragrance unfolds in three movements, top, heart and base. That idea named the brand, put three vertical gold elements inside the wordmark and divided every carton into three fields.",
       },
       {
         heading: "Cosmetic packaging that grows with the range",
