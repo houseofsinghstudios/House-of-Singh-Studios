@@ -429,6 +429,54 @@ form:not([data-pointer-focus]) .art-newsletter-input:focus-visible {
   gap: 32px;
 }
 
+/* ── Cost articles: "Get a quote" (CostQuoteCta, src/data/cost-articles.ts) ── */
+/* The strip in the text, before the second h2: hairlines above and below, the line and the button side
+   by side, stacked on phones. Its margins collapse with the paragraph above and the h2 below. */
+.art-quote {
+  margin: 48px 0;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.art-quote-label {
+  margin: 0 0 12px;
+}
+.art-quote-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+.art-quote-line {
+  margin: 0;
+  max-width: 440px;
+  font-family: var(--sans);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+/* The end call to action's "Book a discovery call" line, under the button. Scoped to the aside so it
+   outranks .bp-text's margin: 0, whichever stylesheet loads last. */
+.bp-article-cta .art-quote-talk {
+  margin-top: 24px;
+}
+.art-quote-talk-link {
+  padding: 3px 0;
+}
+@media (max-width: 767px) {
+  .art-quote-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .art-quote-line {
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
+
 @media (max-width: 767px) {
   .art-nav {
     grid-template-columns: 1fr;
@@ -469,4 +517,9 @@ form:not([data-pointer-focus]) .art-newsletter-input:focus-visible {
     position: absolute;
     inset: calc(50% - 22px) min(0px, calc(50% - 22px));
   }
+  /* The cost articles' "Book a discovery call": inline, so vertical padding only. */
+  .art-quote-talk-link {
+    padding: 13px 0;
+  }
 }
+

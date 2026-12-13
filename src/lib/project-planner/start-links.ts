@@ -28,6 +28,10 @@ export const ENTRY_PLACEMENTS = [
   // The Approach page's dark call to action (since Dec 2026). The AI Lab page it replaced had no
   // placement of its own.
   "approach",
+  // The Insights cost articles' "Get a quote" (src/data/cost-articles.ts, since Dec 2026): the strip
+  // before the second h2, and the call to action at the article's end.
+  "insight_cost_mid",
+  "insight_cost_end",
 ] as const;
 // A service sub page's "Plan your project" carries sub_<sub slug> (src/data/service-subpage-index.ts),
 // an industry page's industry_<slug> (src/data/industry-index.ts).

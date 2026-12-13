@@ -69,8 +69,8 @@ function formatDateLong(dateString: string): string {
 }
 
 // endCta and relatedWork are rendered by the page and placed where the article ends, before the
-// newsletter.
-export default function InsightArticle({ post, endCta, relatedWork }: { post: Post; endCta?: React.ReactNode; relatedWork?: React.ReactNode }) {
+// newsletter. midCta (the cost articles only) goes in the text, just before its second h2.
+export default function InsightArticle({ post, endCta, midCta, relatedWork }: { post: Post; endCta?: React.ReactNode; midCta?: React.ReactNode; relatedWork?: React.ReactNode }) {
   const readTime = calculateReadTime(post.body);
   const updated = updatedLabel(post.publishedAt, post._updatedAt);
 
@@ -168,7 +168,7 @@ export default function InsightArticle({ post, endCta, relatedWork }: { post: Po
       {post.body && (
         <section className="art-body-section">
           <div className="art-body">
-            <ArticleBody body={post.body} />
+            <ArticleBody body={post.body} mid={midCta} />
           </div>
         </section>
       )}
