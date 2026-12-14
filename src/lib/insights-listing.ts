@@ -41,6 +41,11 @@ export function pageHref(page: number): string {
 }
 
 // A page number from the address: digits only, no leading zero. Anything else is null.
+// The meta description of an archive page (2 onwards), 70 to 160 characters (tests/page-descriptions.test.ts).
+export function archiveDescription(page: number): string {
+  return `Page ${page} of the House of Singh Studios Insights archive: Toronto studio articles on brand identity, rebranding, websites and their cost in Canada.`;
+}
+
 export function parsePageNumber(value: string): number | null {
   return /^[1-9]\d{0,3}$/.test(value) ? Number(value) : null;
 }

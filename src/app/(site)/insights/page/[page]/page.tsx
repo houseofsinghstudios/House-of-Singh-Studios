@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import IntentLink from "@/components/IntentLink";
 import { DEFAULT_SHARE_IMAGE, WEBSITE_OG } from "@/lib/seo";
 import { getInsightCards } from "@/lib/insights-cards";
-import { archivePageNumber, pageCount, pageHref, parsePageNumber, postsForPage } from "@/lib/insights-listing";
+import { archiveDescription, archivePageNumber, pageCount, pageHref, parsePageNumber, postsForPage } from "@/lib/insights-listing";
 import { InsightGridCard } from "@/components/insights/InsightCards";
 import InsightsCta from "@/components/insights/InsightsCta";
 import NextPageLink from "@/components/layout/NextPageLink";
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = parsePageNumber((await params).page);
   if (!page || page < 2) return { title: "Insights" };
   const title = `Insights, Page ${page}`;
-  const description = `Page ${page} of the House of Singh Studios Insights archive: articles from a Toronto design studio on brand identity, rebranding, websites and what they cost in Canada.`;
+  const description = archiveDescription(page);
   const url = `${SITE}${pageHref(page)}`;
   return {
     title,

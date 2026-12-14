@@ -104,7 +104,7 @@ test("the shipped pages and the fixture follow the rules", () => {
   const LASTMOD = "2026-12-11"; // copy v2 moved every industry page to 11 Dec 2026
   for (const { path } of allIndustries()) assert.equal(STATIC_LASTMOD[path], LASTMOD, `${path}: lastmod`);
   assert.equal(STATIC_LASTMOD["/industries"], "2026-12-11");
-  assert.equal(HUB.description, "Branding and packaging for the industries we know: coffee and tea, restaurants and cafés, ice cream and gelato, clothing and apparel, jewellery, beauty and cosmetics, dental clinics, law firms, and construction and trades.");
+  assert.equal(HUB.description, "Branding, packaging and websites for coffee and tea, restaurants, gelato, apparel, jewellery, beauty, dental clinics, law firms and trades in Toronto.");
   assert.equal(HUB.intro, "Each page shows how customers choose in that market, the rules that shape its branding, the questions owners ask us most, and our work in that market where we have it.");
 });
 
@@ -259,7 +259,19 @@ test("the page: related services resolve, labels unnumbered, Next to Work, Plan 
 });
 
 test("the hub: its description names every live industry; one row per live industry", () => {
-  for (const { page } of allIndustries()) assert.ok(HUB.description.toLowerCase().includes(page.name.toLowerCase()), page.name);
+  // The description names each live industry, by its name or the short word chosen for it here (owner
+  // approved copy, Dec 2026). A new industry fails until it is named or given a word.
+  const HUB_WORDS: Record<string, string> = {
+    "restaurants-cafes": "restaurants",
+    "ice-cream-gelato": "gelato",
+    "clothing-apparel": "apparel",
+    "beauty-cosmetics": "beauty",
+    "construction-trades": "trades",
+  };
+  for (const { slug, page } of allIndustries()) {
+    const word = (HUB_WORDS[slug] ?? page.name).toLowerCase();
+    assert.ok(HUB.description.toLowerCase().includes(word), page.name);
+  }
   assert.equal(HUB.title, "Industries | House of Singh Studios");
   assert.equal(HUB.h1, "Branding by industry");
   assert.match(read(HUB_ROUTE), /<IndustryRows groups=\{groups\} size="hub" \/>/);

@@ -96,7 +96,7 @@ test("no prices anywhere: no dollar figure, no investment or fit wording, and th
   // The words of the finale and the page.
   assert.equal(ACTIONS.book, "Choose a time for your call");
   assert.equal(CALL.line, "Your answers go to the studio before the call, so we start with your business.");
-  assert.equal(PAGE.description, "Plan your project in two minutes. We come to the call prepared.");
+  assert.equal(PAGE.description, "Plan your project in two minutes: services, timing and budget range. We come to the call prepared, so the first meeting moves fast.");
   assert.match(BRIEF.next, /^Choose a time for your call\./);
 });
 

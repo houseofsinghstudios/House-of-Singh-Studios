@@ -9,7 +9,7 @@ import type { GoalId, NamedService, ServiceId, TimingId } from "./types";
 
 export const PAGE = {
   title: "Plan your project",
-  description: "Plan your project in two minutes. We come to the call prepared.",
+  description: "Plan your project in two minutes: services, timing and budget range. We come to the call prepared, so the first meeting moves fast.",
 };
 
 export const INTRO = {
