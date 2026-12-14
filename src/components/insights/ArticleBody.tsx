@@ -1,11 +1,15 @@
 // An article's text, rendered on the server from its Portable Text. Each standalone "RGD" is linked
-// (linkRgdInBlocks); images arrive with their URL already built (src, from the article page).
+// (linkRgdInBlocks); images arrive with their URL already built (src, from the article page). An
+// optional mid element (the cost articles' quote strip) goes just before the second h2, and nowhere
+// when the text has fewer than two.
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { PortableText, type PortableTextComponents, type PortableTextMarkComponentProps, type PortableTextTypeComponentProps } from "@portabletext/react";
 import RgdLink from "@/components/RgdLink";
 import { linkRgdInBlocks } from "@/lib/rgd";
+import { splitBeforeSecondH2 } from "@/lib/article-split";
 
-export type ArticleBlock = { _type: string; children?: Array<{ text?: string }> };
+export type ArticleBlock = { _type: string; style?: string; children?: Array<{ text?: string }> };
 
 // A link mark and an inline image as the article page passes them (the image URL already built).
 type LinkMark = { _type: "link"; href?: string };
@@ -89,6 +93,14 @@ const components: PortableTextComponents = {
   },
 };
 
-export default function ArticleBody({ body }: { body: ArticleBlock[] }) {
-  return <PortableText value={linkRgdInBlocks(body)} components={components} />;
+export default function ArticleBody({ body, mid }: { body: ArticleBlock[]; mid?: ReactNode }) {
+  const split = mid ? splitBeforeSecondH2(body) : null;
+  if (!split) return <PortableText value={linkRgdInBlocks(body)} components={components} />;
+  return (
+    <>
+      <PortableText value={linkRgdInBlocks(split.before)} components={components} />
+      {mid}
+      <PortableText value={linkRgdInBlocks(split.after)} components={components} />
+    </>
+  );
 }

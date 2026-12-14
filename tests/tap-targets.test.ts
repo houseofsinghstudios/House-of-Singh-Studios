@@ -69,6 +69,9 @@ test("articles, case studies, /about, the planner link and the Insights filters"
   assert.match(article, /\.art-back,\s*\.art-newsletter-submit \{\s*padding-top: 3px;\s*padding-bottom: 3px;\s*margin-top: -3px;\s*margin-bottom: -3px;/);
   assert.match(below1080(article), /\.share-btn::after \{\s*content: "";\s*position: absolute;\s*inset: calc\(50% - 22px\) min\(0px, calc\(50% - 22px\)\);/, "the bordered share buttons keep their size; the band is 44px wide on the X button too");
   assert.match(below1080(article), /\.art-back,\s*\.art-newsletter-submit \{\s*padding-top: 12px;/);
+  assert.match(article, /\.art-quote-talk-link \{\s*padding: 3px 0;\s*\}/, "the cost articles' Book a discovery call");
+  assert.match(below1080(article), /\.art-quote-talk-link \{\s*padding: 13px 0;/);
+  assert.ok(article.indexOf(".art-quote-talk-link {") < article.lastIndexOf("@media (max-width: 1080px)"), "the base rule comes first, so the phone padding wins");
   const cs = css("src/components/casestudy/case-study.css");
   assert.match(cs, /\.cs-plan-similar-link \{\s*padding: 3px 0;\s*\}/);
   assert.match(below1080(cs), /\.cs-plan-similar-link \{\s*padding: 13px 0;/);

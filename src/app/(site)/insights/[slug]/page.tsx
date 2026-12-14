@@ -3,7 +3,7 @@ import { getPostBySlug, type ArticleCardDoc, type ArticleDoc } from "@/lib/sanit
 import { getPublishedArticleSlugs } from "@/lib/sanity/articles";
 import InsightArticle from "@/components/insights/InsightArticle";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
-import BrandPulseArticleCta from "@/components/brand-pulse/BrandPulseArticleCta";
+import articleCtas from "@/components/insights/article-ctas";
 import { articleTitles, DEFAULT_SHARE_IMAGE, SITE_OG } from "@/lib/seo";
 import { insightImagePosition, insightImageUrl, shareImageUrl } from "@/lib/sanity/image";
 import type { SanityImageSource } from "@sanity/image-url";
@@ -88,6 +88,8 @@ export default async function InsightArticlePage({ params }: Props) {
   // "Related work": up to two case studies for the article's services (src/lib/linking.ts).
   const services = servicesForArticle(post.slug.current, slugsOf(post.relatedServices));
   const work = relatedWork(services, await getProjectCards(), slugsOf(post.relatedCaseStudies));
+  // A cost article gets "Get a quote" in its text and at its end; every other article keeps Brand Pulse.
+  const ctas = articleCtas(post.slug.current);
 
   return (
     <>
@@ -135,7 +137,7 @@ export default async function InsightArticlePage({ params }: Props) {
           }),
         }}
       />
-      <InsightArticle post={withImageUrls(post)} endCta={<BrandPulseArticleCta />} relatedWork={<RelatedWork projects={work} services={services.map((s) => ({ href: `/services/${s}`, label: SERVICE_TERMS[s] }))} industries={industriesForArticle(post.slug.current).map((i) => ({ href: i.path, label: i.name }))} />} />
+      <InsightArticle post={withImageUrls(post)} endCta={ctas.end} midCta={ctas.mid} relatedWork={<RelatedWork projects={work} services={services.map((s) => ({ href: `/services/${s}`, label: SERVICE_TERMS[s] }))} industries={industriesForArticle(post.slug.current).map((i) => ({ href: i.path, label: i.name }))} />} />
     </>
   );
 }
