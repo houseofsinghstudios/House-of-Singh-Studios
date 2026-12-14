@@ -5,7 +5,8 @@
 // studies, no /work business type and a hub group of its own, and nothing on it claims or shows a
 // client in that market. Owner approved copy, used word for word. Add a
 // page's slug to src/data/industry-index.ts and its date to src/lib/sitemap-dates.ts in the same commit
-// (tests/industries.test.ts fails otherwise), and keep HUB.description naming every live industry.
+// (tests/industries.test.ts fails otherwise), and keep HUB.description naming every live industry
+// (by a short word where needed: HUB_WORDS in tests/industries.test.ts).
 // House style: sentence case, no dashes, no studio prices, real work only.
 import type { ServiceId } from "@/lib/project-planner/types";
 import { BUSINESS_TYPES, type BusinessTypeId } from "@/lib/work-index";
@@ -52,7 +53,7 @@ export type Industries = Record<string, Industry>;
 export const HUB = {
   title: "Industries | House of Singh Studios",
   description:
-    "Branding and packaging for the industries we know: coffee and tea, restaurants and cafés, ice cream and gelato, clothing and apparel, jewellery, beauty and cosmetics, dental clinics, law firms, and construction and trades.",
+    "Branding, packaging and websites for coffee and tea, restaurants, gelato, apparel, jewellery, beauty, dental clinics, law firms and trades in Toronto.",
   h1: "Branding by industry",
   intro:
     "Each page shows how customers choose in that market, the rules that shape its branding, the questions owners ask us most, and our work in that market where we have it.",
