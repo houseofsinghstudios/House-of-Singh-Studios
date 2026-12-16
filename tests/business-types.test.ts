@@ -5,6 +5,7 @@
 import { test, mock, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { client } from "@/lib/sanity/client";
 import { businessTypesQuery, getBusinessTypes, toBusinessTypes } from "@/lib/sanity/business-types";
 import {
@@ -141,13 +142,15 @@ test("Studio validation: limits, sentence case, lower case short words, a questi
   assert.match(String(pluralWordsError("x".repeat(41))), /40 characters or fewer/);
   assert.match(String(questionError("Building a pet brand")), /question mark/);
   assert.match(String(questionError(`${"x".repeat(60)}?`)), /60 characters or fewer/);
-  // The slug locks once it matches the fixed id businessType.<slug>, in the draft and the published copy.
-  assert.equal(businessTypeSlugLocked({ _id: "businessType.pets", slug: { current: "pets" } }), true);
-  assert.equal(businessTypeSlugLocked({ _id: "drafts.businessType.pets", slug: { current: "pets" } }), true);
-  assert.equal(businessTypeSlugLocked({ _id: "drafts.abc123", slug: { current: "pets" } }), false);
-  assert.equal(businessTypeSlugLocked({ _id: "businessType.pets", slug: { current: "" } }), false);
-  assert.equal(businessTypeSlugError({ current: "pets" }, { _id: "drafts.businessType.pets" }), true);
-  assert.match(String(businessTypeSlugError({ current: "dogs" }, { _id: "businessType.pets" })), /must match the document id: pets/);
+  // The slug locks once it matches the fixed id businessType-<slug>, in the draft and the published copy.
+  assert.equal(businessTypeSlugLocked({ _id: "businessType-health-and-wellness", slug: { current: "health-and-wellness" } }), true);
+  assert.equal(businessTypeSlugLocked({ _id: "drafts.businessType-health-and-wellness", slug: { current: "health-and-wellness" } }), true);
+  assert.equal(businessTypeSlugLocked({ _id: "drafts.abc123", slug: { current: "health-and-wellness" } }), false);
+  assert.equal(businessTypeSlugLocked({ _id: "businessType-health-and-wellness", slug: { current: "" } }), false);
+  assert.equal(businessTypeSlugLocked({ _id: "businessType.health-and-wellness", slug: { current: "health-and-wellness" } }), false);
+  assert.equal(businessTypeSlugError({ current: "health-and-wellness" }, { _id: "businessType-health-and-wellness" }), true);
+  assert.equal(businessTypeSlugError({ current: "health-and-wellness" }, { _id: "drafts.businessType-health-and-wellness" }), true);
+  assert.match(String(businessTypeSlugError({ current: "wellness" }, { _id: "drafts.businessType-health-and-wellness" })), /must match the document id: health-and-wellness/);
   assert.equal(businessTypeSlugError({ current: "anything" }, { _id: "drafts.abc123" }), true);
   // The schema uses these functions and says what the short words are for.
   const schema = read("sanity/schemas/businessType.ts");
@@ -181,4 +184,17 @@ test("industry pages: every coded businessType is a default id; labels and group
   // The pages read the list once on the server and pass it down.
   assert.match(read("src/app/(site)/industries/[slug]/page.tsx"), /workLink=\{industryWorkLink\(page, types\)\}/);
   assert.match(read("src/app/(site)/industries/page.tsx"), /industryRowGroups\(Object\.values\(grouped\)\.flat\(\), undefined, undefined, types\)/);
+});
+
+test("no Business type id convention uses a dot, which Sanity keeps private", () => {
+  const files = [
+    "CLAUDE.md",
+    ...execFileSync("git", ["ls-files", "src", "sanity"], { encoding: "utf8" }).split("\n").filter((f) => /\.(ts|tsx|md)$/.test(f)),
+  ];
+  // businessType.ts (the schema file name) is allowed; businessType.<slug> or businessType.${...} is not.
+  const dotted = /businessType\.(?!ts\b)[A-Za-z<${]/;
+  const found = files.filter((f) => dotted.test(read(f)));
+  assert.deepEqual(found, []);
+  assert.match(read("src/lib/work-index.ts"), /BUSINESS_TYPE_ID_PREFIX = "businessType-"/);
+  assert.match(read("CLAUDE.md"), /businessType-<slug> \(businessType-food-and-drink/);
 });

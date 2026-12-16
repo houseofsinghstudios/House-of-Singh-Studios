@@ -6,6 +6,10 @@
 // returns no Business type document, the coded defaults stand in at runtime too, because an empty list
 // must never empty the filter. A failed read follows readSanity: the defaults while building, the last
 // good page at runtime.
+//
+// Document ids are businessType-<slug> (a dash): an id with a dot is a private sub path in Sanity, which
+// this tokenless client would never see, so the defaults would stand in forever and every reference
+// would read as null.
 import { cache } from "react";
 import { client } from "./client";
 import { readSanity } from "./resilience";

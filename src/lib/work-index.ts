@@ -82,21 +82,26 @@ export function shortWordsError(value: unknown): true | string {
 export function pluralWordsError(value: unknown): true | string {
   return within(value, BUSINESS_TYPE_LIMITS.pluralWords, "The plural words");
 }
-// The slug is locked once it matches the document's fixed id (businessType.<slug>), so a published type's
+// The slug is locked once it matches the document's fixed id (businessType-<slug>, a dash: Sanity
+// treats an id with a dot as a private sub path the site cannot read), so a published type's
 // slug never changes under shared links (/work?for=<slug>) or the projects that point at it. Studio
-// passes the draft (drafts.businessType.<slug>) and the published copy alike.
+// passes the draft (drafts.businessType-<slug>) and the published copy alike. A document created from the
+// desk gets a random id and never locks.
 export function businessTypeSlugLocked(document: { _id?: unknown; slug?: { current?: unknown } | null } | null | undefined): boolean {
   const id = String(document?._id ?? "").replace(/^drafts\./, "");
   const slug = document?.slug?.current;
-  return typeof slug === "string" && slug !== "" && id === `businessType.${slug}`;
+  return typeof slug === "string" && slug !== "" && id === `businessType-${slug}`;
 }
+
+const BUSINESS_TYPE_ID_PREFIX = "businessType-";
 
 // A document created under the fixed id must carry the matching slug.
 export function businessTypeSlugError(slug: unknown, document: { _id?: unknown } | null | undefined): true | string {
   const id = String(document?._id ?? "").replace(/^drafts\./, "");
   const current = (slug as { current?: unknown } | null | undefined)?.current;
-  if (!id.startsWith("businessType.")) return true;
-  return current === id.slice("businessType.".length) ? true : `The slug must match the document id: ${id.slice("businessType.".length)}.`;
+  if (!id.startsWith(BUSINESS_TYPE_ID_PREFIX)) return true;
+  const expected = id.slice(BUSINESS_TYPE_ID_PREFIX.length);
+  return current === expected ? true : `The slug must match the document id: ${expected}.`;
 }
 
 export function questionError(value: unknown): true | string {

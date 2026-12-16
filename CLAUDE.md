@@ -770,7 +770,8 @@ name (at most 24 characters, sentence case), slug (from the name, unique; the ad
 store), shortWords (at most 21 characters, lower case: the words in "Work for ___"; 21 is the longest default,
 "fashion and jewellery"), pluralWords (at most 40: the status line), question (at most 60, ends with "?": the
 invitation row) and order, all required; the validation is pure functions in src/lib/work-index.ts. Document ids are
-fixed by convention, businessType.<slug> (businessType.food-and-drink), so they can be created by hand; the slug
+fixed by convention, businessType-<slug> (businessType-food-and-drink; a dash, never a dot, because Sanity
+treats an id with a dot as a private sub path that the site, reading without a token, cannot see), so they can be created by hand; the slug
 locks once it matches the id, because a changed slug breaks shared links. getBusinessTypes
 (src/lib/sanity/business-types.ts; published, by order then name) is read once by each server page (/work, the
 homepage, /industries and the industry pages) and passed down as props; parseWorkParams, sentenceWords, statusText,

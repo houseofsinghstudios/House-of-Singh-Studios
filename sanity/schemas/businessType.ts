@@ -11,7 +11,8 @@ import {
 
 // A business type for "Work for [your kind of business]" on /work and the homepage's Selected work
 // (since Dec 2026). Case studies point at one through their "Business type" field. Doc ids are fixed by
-// convention so they can be created by hand: businessType.<slug>, for example businessType.food-and-drink.
+// convention so they can be created by hand: businessType-<slug>, for example businessType-food-and-drink
+// (a dash, never a dot: Sanity treats an id with a dot as private, and the site reads without a token).
 // A type with no studio work is hidden from the lists, so a new one appears once a project uses it. The
 // coded defaults (BUSINESS_TYPE_DEFAULTS, src/lib/work-index.ts) stand in while none is published.
 export default defineType({
@@ -32,7 +33,7 @@ export default defineType({
       title: "Slug",
       type: "slug",
       description:
-        "Made from the name. Used in the address (/work?for=food-and-drink) and stored on projects. Unique. Create the document with the id businessType.<slug>; the slug then locks, because a changed slug would break shared links and the projects that use it.",
+        "Made from the name. Used in the address (/work?for=food-and-drink) and stored on projects. Unique. Create the document with the id businessType-<slug> and the slug then locks. Do not change the slug once a project uses this type: shared links and the projects that use it depend on it.",
       options: { source: "name", maxLength: 48 },
       readOnly: ({ document }) => businessTypeSlugLocked(document as Parameters<typeof businessTypeSlugLocked>[0]),
       validation: (rule) => rule.required().custom((slug, context) => businessTypeSlugError(slug, context.document)),
