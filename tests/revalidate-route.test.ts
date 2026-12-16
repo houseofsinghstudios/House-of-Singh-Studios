@@ -48,6 +48,6 @@ test("only a matched signature is accepted; the whole site, sitemap and llms.txt
   const lib = readFileSync("src/lib/revalidate.ts", "utf8");
   assert.match(lib, /timingSafeEqual\(given, expected\)/);
   assert.doesNotMatch(readFileSync("src/app/api/revalidate/route.ts", "utf8"), /from "next-sanity\/webhook"|parseBody\(/);
-  assert.deepEqual(REVALIDATE_TARGETS.map((t) => t.path), ["/", "/sitemap.xml", "/llms.txt"]);
+  assert.deepEqual(REVALIDATE_TARGETS.map((t) => t.path), ["/", "/site-urls.xml", "/llms.txt"]);
   assert.equal(REVALIDATE_TARGETS[0].type, "layout");
 });

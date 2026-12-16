@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { client } from "@/lib/sanity/client";
 import { sitemapEntries as sitemap } from "@/lib/sitemap";
-import { revalidate as sitemapRevalidate, dynamic as sitemapDynamic } from "@/app/sitemap.xml/route";
+import { revalidate as sitemapRevalidate, dynamic as sitemapDynamic } from "@/app/site-urls.xml/route";
 import { revalidate as llmsRevalidate, dynamic as llmsDynamic } from "@/app/llms.txt/route";
 import { getLlmsArticles } from "@/lib/sanity/articles";
 

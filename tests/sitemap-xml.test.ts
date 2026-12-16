@@ -40,7 +40,7 @@ test("a Date lastmod is written as ISO, and missing fields are left out", () => 
 });
 
 test("no Next.js internals in the sitemap's code", () => {
-  for (const file of ["src/app/sitemap.xml/route.ts", "src/lib/sitemap.ts"]) {
+  for (const file of ["src/app/site-urls.xml/route.ts", "src/lib/sitemap.ts"]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /from "next\/dist\//, file);
   }
 });

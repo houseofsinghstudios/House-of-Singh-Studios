@@ -8,11 +8,12 @@ import { getInitiatives } from "@/lib/sanity/initiatives";
 import { CASE_PAGE_GROQ } from "@/lib/initiatives/types";
 import { STATIC_PAGES, latestUpdatedAt, staticLastmod } from "@/lib/sitemap-dates";
 
-// The sitemap's entries, served as XML by src/app/sitemap.xml/route.ts, which rebuilds them every five
-// minutes and at once when Sanity publishes (src/app/api/revalidate). This is deliberately not the
-// app/sitemap.ts metadata file: on Vercel that one was served as a file fixed at deploy (always a HIT,
-// never STALE, a Last-Modified header and the build's content after every refresh; 16 Dec 2026), so
-// a published article or case study waited for the next deployment. tests/sitemap-fresh.test.ts.
+// The sitemap's entries, served as XML at /sitemap.xml by src/app/site-urls.xml/route.ts (through a
+// rewrite in next.config.ts), which rebuilds them every five minutes and at once when Sanity publishes
+// (src/app/api/revalidate). Deliberately nothing at src/app/sitemap.xml: Next.js treats any route there
+// as a metadata route, and Vercel served it as a file fixed at its first render (always a HIT, never
+// STALE, a Last-Modified header and the build's content after every refresh; 16 Dec 2026), so a
+// published article or case study waited for the next deployment. tests/sitemap-fresh.test.ts.
 
 const baseUrl = "https://studios.houseofsingh.com";
 
