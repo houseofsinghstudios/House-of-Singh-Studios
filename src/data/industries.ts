@@ -628,7 +628,7 @@ export const INDUSTRIES: Industries = {
         body: "If you are opening, the brand needs to be finished before you order the sign, the forms and the website, which suppliers often need weeks ahead. If you bought an existing practice and the name or look no longer fits, a rebrand can keep the patients who trust the clinic while the brand changes around them. Either way, you work with one senior contact from the first call to the final files.",
       },
     ],
-    caseStudies: [],
+    caseStudies: ["oradelle-dentistry"],
     services: [
       "/services/brand-identity",
       "/services/brand-identity/logo-design",
@@ -640,7 +640,7 @@ export const INDUSTRIES: Industries = {
       "how-much-does-a-website-cost-in-canada",
       "rebrand-or-refresh-how-established-businesses-should-decide",
     ],
-    hubGroup: "Professional services",
+    businessType: "health-and-wellness",
     linkPhrase: "dental clinics",
     linkedFrom: [],
     faqs: [

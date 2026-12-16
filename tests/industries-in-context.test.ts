@@ -54,13 +54,15 @@ test("thresholds: the section and the footer link from three live pages, hub gro
 });
 
 test("hub groups: flat with one or two types of one page each, by business type once one type holds two", () => {
-  // Live (11 Dec 2026): Food and drink holds three pages and Fashion and jewellery two, so the hub
-  // groups, in BUSINESS_TYPE_DEFAULTS order, then the hub only groups of the markets without client work.
+  // Live (16 Dec 2026): Food and drink holds three pages and Fashion and jewellery two, so the hub
+  // groups, in BUSINESS_TYPE_DEFAULTS order (dental clinics under Health and wellness, the last type,
+  // since Oradelle Dentistry), then the hub only groups of the markets without client work.
   assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN).map((g) => [g.id, g.label, g.items.map((i) => i.slug)]), [
     ["food-and-drink", "Food and drink", ["coffee-tea", "restaurants-cafes", "ice-cream-gelato"]],
     ["beauty-and-fragrance", "Beauty and fragrance", ["beauty-cosmetics"]],
     ["fashion-and-jewellery", "Fashion and jewellery", ["jewellery", "clothing-apparel"]],
-    ["professional-services", "Professional services", ["dental-clinics", "law-firms"]],
+    ["health-and-wellness", "Health and wellness", ["dental-clinics"]],
+    ["professional-services", "Professional services", ["law-firms"]],
     ["construction-and-trades", "Construction and trades", ["construction-trades"]],
   ], "live: grouped");
   assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN, pick(["bakeries"])).map((g) => g.label), [null], "one page");
@@ -191,11 +193,11 @@ test("articles: Related industries under Related services, for the owner approve
   assert.match(read("src/app/(site)/insights/[slug]/page.tsx"), /industries=\{industriesForArticle\(post\.slug\.current\)\.map/);
 });
 
-// Markets without client work (owner decision, 11 Dec 2026): dental clinics, law firms, construction
-// and trades. No case studies, no Related work or work link, no thumbnails or count in their rows, no
+// Markets without client work (owner decision, 11 Dec 2026): law firms, construction and trades
+// (dental clinics left the group on 16 Dec 2026, with Oradelle Dentistry). No case studies, no Related work or work link, no thumbnails or count in their rows, no
 // /work business type and no "(Your market)" link, and nothing on the page names a client.
 test("markets without client work: no case studies, no work link, no /work type, no client named", () => {
-  const WITHOUT = ["dental-clinics", "law-firms", "construction-trades"];
+  const WITHOUT = ["law-firms", "construction-trades"];
   assert.deepEqual(allIndustries().filter(({ page }) => page.caseStudies.length === 0).map((i) => i.slug), WITHOUT);
   for (const slug of WITHOUT) {
     const page = INDUSTRIES[slug];
@@ -215,7 +217,19 @@ test("markets without client work: no case studies, no work link, no /work type,
   assert.match(pageSrc, /\{projects\.length > 0 && \(/);
   assert.match(pageSrc, /\{workLink && \(/);
   // /work and the homepage: no "(Your market)" link, and no new business type.
-  assert.deepEqual(industryLinks().map((l) => l.slug), ["coffee-tea", "restaurants-cafes", "ice-cream-gelato", "jewellery", "clothing-apparel", "beauty-cosmetics"]);
+  assert.deepEqual(industryLinks().map((l) => l.slug), ["coffee-tea", "restaurants-cafes", "ice-cream-gelato", "jewellery", "clothing-apparel", "beauty-cosmetics", "dental-clinics"]);
   for (const t of BUSINESS_TYPE_DEFAULTS) assert.ok(marketFor(industryLinks(), t.id).every((l) => !WITHOUT.includes(l.slug)), t.id);
   assert.deepEqual(BUSINESS_TYPE_DEFAULTS.map((t) => t.id), ["food-and-drink", "events", "beauty-and-fragrance", "fashion-and-jewellery", "home-and-lifestyle", "health-and-wellness"]);
+});
+
+// Dental clinics has client work since 16 Dec 2026: Oradelle Dentistry (client, Health and wellness).
+test("dental clinics: Oradelle Dentistry, Health and wellness", () => {
+  const page = INDUSTRIES["dental-clinics"];
+  assert.deepEqual([page.caseStudies, page.businessType, page.hubGroup], [["oradelle-dentistry"], "health-and-wellness", undefined]);
+  assert.deepEqual(industryWorkLink(page), { label: "All health and wellness work", href: "/work?for=health-and-wellness" });
+  assert.deepEqual(industriesForCaseStudy("oradelle-dentistry").map((i) => i.slug), ["dental-clinics"]);
+  assert.deepEqual(marketFor(industryLinks(), "health-and-wellness").map((l) => [l.slug, l.linkPhrase]), [["dental-clinics", "dental clinics"]]);
+  const row = industryRows([{ slug: "oradelle-dentistry", projectType: "client", image: "/o.jpg" }]).find((r) => r.slug === "dental-clinics")!;
+  assert.equal(row.count, 1);
+  assert.equal(row.thumbs.length, 1);
 });
