@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  BUSINESS_TYPES,
+  BUSINESS_TYPE_DEFAULTS,
   BUYER_DISCIPLINES,
   frameCode,
   invitationQuestion,
@@ -38,22 +38,22 @@ const PROJECTS: Pick<IndexProject, "slug" | "sector" | "disciplines">[] = [
 
 const status = (choice: IndexChoice) => {
   const { matches, rest } = rankProjects(PROJECTS, choice);
-  return statusText(choice, matches.length, rest.length);
+  return statusText(choice, BUSINESS_TYPE_DEFAULTS, matches.length, rest.length);
 };
 
 test("the sentence: default words, then the chosen ones, in their short words", () => {
-  assert.deepEqual(sentenceWords({}), { business: "your kind of business", discipline: "every discipline" });
-  assert.deepEqual(sentenceWords({ sector: "food-and-drink" }), { business: "food and drink", discipline: "every discipline" });
-  assert.deepEqual(sentenceWords({ discipline: "websites" }), { business: "your kind of business", discipline: "websites" });
-  assert.deepEqual(sentenceWords(parseWorkParams(new URLSearchParams("for=beauty-and-fragrance&in=packaging"))), {
+  assert.deepEqual(sentenceWords({}, BUSINESS_TYPE_DEFAULTS), { business: "your kind of business", discipline: "every discipline" });
+  assert.deepEqual(sentenceWords({ sector: "food-and-drink" }, BUSINESS_TYPE_DEFAULTS), { business: "food and drink", discipline: "every discipline" });
+  assert.deepEqual(sentenceWords({ discipline: "websites" }, BUSINESS_TYPE_DEFAULTS), { business: "your kind of business", discipline: "websites" });
+  assert.deepEqual(sentenceWords(parseWorkParams(new URLSearchParams("for=beauty-and-fragrance&in=packaging"), BUSINESS_TYPE_DEFAULTS), BUSINESS_TYPE_DEFAULTS), {
     business: "beauty and fragrance",
     discipline: "packaging",
   });
-  assert.equal(sentenceWords({ sector: "fashion-and-jewellery" }).business, "fashion and jewellery");
-  assert.equal(sentenceWords({ sector: "home-and-lifestyle" }).business, "home and lifestyle");
-  assert.equal(sentenceWords({ sector: "events" }).business, "events");
+  assert.equal(sentenceWords({ sector: "fashion-and-jewellery" }, BUSINESS_TYPE_DEFAULTS).business, "fashion and jewellery");
+  assert.equal(sentenceWords({ sector: "home-and-lifestyle" }, BUSINESS_TYPE_DEFAULTS).business, "home and lifestyle");
+  assert.equal(sentenceWords({ sector: "events" }, BUSINESS_TYPE_DEFAULTS).business, "events");
   // An unknown value in the address keeps the default words.
-  assert.deepEqual(sentenceWords(parseWorkParams({ for: "cars", in: "video" })), sentenceWords({}));
+  assert.deepEqual(sentenceWords(parseWorkParams({ for: "cars", in: "video" }, BUSINESS_TYPE_DEFAULTS), BUSINESS_TYPE_DEFAULTS), sentenceWords({}, BUSINESS_TYPE_DEFAULTS));
 });
 
 test("the address: a choice and back, both ways", () => {
@@ -62,7 +62,7 @@ test("the address: a choice and back, both ways", () => {
   assert.equal(workHref({ discipline: "websites" }), "/work?in=websites");
   assert.equal(workHref({ sector: "food-and-drink", discipline: "websites" }), "/work?for=food-and-drink&in=websites");
   for (const choice of [{}, { sector: "events" }, { discipline: "photography" }, { sector: "events", discipline: "photography" }] as IndexChoice[]) {
-    assert.deepEqual(parseWorkParams(new URLSearchParams(workHref(choice).split("?")[1] ?? "")), choice);
+    assert.deepEqual(parseWorkParams(new URLSearchParams(workHref(choice).split("?")[1] ?? ""), BUSINESS_TYPE_DEFAULTS), choice);
   }
 });
 
@@ -71,7 +71,7 @@ test("a combination with no match: zero matches, everything below, and the list 
   const { matches, rest } = rankProjects(PROJECTS, choice);
   assert.equal(matches.length, 0);
   assert.equal(rest.length, PROJECTS.length, "nothing is hidden");
-  assert.equal(statusText(choice, 0, rest.length), "Nothing for that combination yet. 8 projects below.");
+  assert.equal(statusText(choice, BUSINESS_TYPE_DEFAULTS, 0, rest.length), "Nothing for that combination yet. 8 projects below.");
   // With Food and drink chosen, the Websites option has nothing to show, so it is greyed and cannot be chosen.
   const counts = BUYER_DISCIPLINES.map((d) => rankProjects(PROJECTS, { sector: "food-and-drink", discipline: d.id }).matches.length);
   assert.deepEqual(counts, [2, 1, 0, 0]);
@@ -82,16 +82,16 @@ test("the polite status: counts, words, singular, and nothing more below", () =>
   assert.equal(status({ sector: "food-and-drink" }), "2 projects for food and drink brands. 6 more below.");
   assert.equal(status({ discipline: "websites" }), "3 projects in websites. 5 more below.");
   assert.equal(status({ sector: "food-and-drink", discipline: "packaging" }), "1 project for food and drink brands, in packaging. 7 more below.");
-  assert.equal(statusText({ discipline: "identity" }, 8, 0), "8 projects in identity.");
+  assert.equal(statusText({ discipline: "identity" }, BUSINESS_TYPE_DEFAULTS, 8, 0), "8 projects in identity.");
   // No hyphens or dashes in what a screen reader hears.
-  for (const t of BUSINESS_TYPES) assert.doesNotMatch(status({ sector: t.id }), /[-‐‑‒–—―]/);
+  for (const t of BUSINESS_TYPE_DEFAULTS) assert.doesNotMatch(status({ sector: t.id }), /[-‐‑‒–—―]/);
 });
 
 test("the invitation: the business type's question, else the discipline's, else none", () => {
-  assert.equal(invitationQuestion({ sector: "food-and-drink", discipline: "websites" }), "Building a food or drink brand?");
-  assert.equal(invitationQuestion({ discipline: "packaging" }), "Need packaging that earns its place on the shelf?");
-  assert.equal(invitationQuestion({}), null);
-  for (const q of [...BUSINESS_TYPES, ...BUYER_DISCIPLINES].map((x) => x.question)) {
+  assert.equal(invitationQuestion({ sector: "food-and-drink", discipline: "websites" }, BUSINESS_TYPE_DEFAULTS), "Building a food or drink brand?");
+  assert.equal(invitationQuestion({ discipline: "packaging" }, BUSINESS_TYPE_DEFAULTS), "Need packaging that earns its place on the shelf?");
+  assert.equal(invitationQuestion({}, BUSINESS_TYPE_DEFAULTS), null);
+  for (const q of [...BUSINESS_TYPE_DEFAULTS, ...BUYER_DISCIPLINES].map((x) => x.question)) {
     assert.match(q, /\?$/);
     assert.doesNotMatch(q, /[-‐‑‒–—―]/);
   }
@@ -106,9 +106,9 @@ test("row and window words: the meta line, the kind, the frame code and the one 
   assert.equal(frameCode(5, 1), "05B");
   assert.equal(frameCode(12, 0), "12A");
   // The line: the Hero line when set, else the first sentence of the overview.
-  assert.equal(toIndexProject({ title: "T", slug: "t", heroLine: " A line. ", overview: "No." })!.line, "A line.");
-  assert.equal(toIndexProject({ title: "T", slug: "t", overview: "First sentence here. Second one." })!.line, "First sentence here.");
-  assert.equal(toIndexProject({ title: "T", slug: "t" })!.line, "");
+  assert.equal(toIndexProject({ title: "T", slug: "t", heroLine: " A line. ", overview: "No." }, BUSINESS_TYPE_DEFAULTS)!.line, "A line.");
+  assert.equal(toIndexProject({ title: "T", slug: "t", overview: "First sentence here. Second one." }, BUSINESS_TYPE_DEFAULTS)!.line, "First sentence here.");
+  assert.equal(toIndexProject({ title: "T", slug: "t" }, BUSINESS_TYPE_DEFAULTS)!.line, "");
 });
 
 test("page structure: static, sr only H1, the default list as the Suspense fallback, canonical /work", () => {
@@ -116,7 +116,7 @@ test("page structure: static, sr only H1, the default list as the Suspense fallb
   assert.match(page, /export const revalidate = 60;/);
   assert.match(page, /<h1 className="sr-only">Work: brand identity, packaging, websites and photography by House of Singh Studios, Toronto<\/h1>/);
   // The fallback is the Grid in the default order (the page without JavaScript, since Dec 2026).
-  assert.match(page, /<Suspense fallback=\{<WorkViews items=\{items\} count=\{count\} choice=\{\{\}\} view="grid" industries=\{industries\} associates=\{associates\} fallback \/>\}>\s*<WorkViewsFromUrl items=\{items\} count=\{count\} industries=\{industries\} associates=\{associates\} \/>/);
+  assert.match(page, /<Suspense fallback=\{<WorkViews items=\{items\} types=\{types\} count=\{count\} choice=\{\{\}\} view="grid" industries=\{industries\} associates=\{associates\} fallback \/>\}>\s*<WorkViewsFromUrl items=\{items\} types=\{types\} count=\{count\} industries=\{industries\} associates=\{associates\} \/>/);
   assert.match(page, /canonical: 'https:\/\/studios\.houseofsingh\.com\/work'/);
   assert.doesNotMatch(page, /searchParams/, "reading searchParams on the server would make the page dynamic");
 });

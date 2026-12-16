@@ -8,7 +8,7 @@ import { readSanity } from "./resilience";
 import { wwdPreviewUrl } from "./image";
 import { INDEX_PROJECT_FIELDS, SHOWN_PIECE } from "./projects";
 import { heroObjectPosition } from "@/lib/homepage-hero";
-import { toIndexProject, type IndexProject, type IndexProjectDoc } from "@/lib/work-index";
+import { toIndexProject, type BusinessType, type IndexProject, type IndexProjectDoc } from "@/lib/work-index";
 import { asText } from "@/lib/as-text";
 import type { ShownAssociate } from "@/lib/associates";
 
@@ -68,15 +68,15 @@ export interface AssociatePiece {
   associate: string;
 }
 
-export function toAssociatePieces(docs: unknown): AssociatePiece[] {
+export function toAssociatePieces(docs: unknown, types: readonly BusinessType[]): AssociatePiece[] {
   if (!Array.isArray(docs)) return [];
   return (docs as (IndexProjectDoc & { associateName?: unknown })[]).flatMap((d) => {
-    const project = toIndexProject(d);
+    const project = toIndexProject(d, types);
     const associate = asText(d.associateName);
     return project && associate ? [{ project, associate }] : [];
   });
 }
 
-export async function getAssociatePieces(): Promise<AssociatePiece[]> {
-  return readSanity("studio associate pieces", async () => toAssociatePieces(await client.fetch(associatePiecesQuery)), () => []);
+export async function getAssociatePieces(types: readonly BusinessType[]): Promise<AssociatePiece[]> {
+  return readSanity("studio associate pieces", async () => toAssociatePieces(await client.fetch(associatePiecesQuery), types), () => []);
 }

@@ -19,7 +19,7 @@ import {
 } from "@/data/industries";
 import { INDUSTRY_GROUP_MIN, INDUSTRY_SECTION_MIN, showIndustrySection } from "@/data/industry-index";
 import { caseStudyCount, industryRowGroups, industryRows } from "@/lib/industry-rows";
-import { BUSINESS_TYPES, marketFor } from "@/lib/work-index";
+import { BUSINESS_TYPE_DEFAULTS, marketFor } from "@/lib/work-index";
 import { FIXTURE } from "./fixtures/industries";
 
 const read = (f: string) => readFileSync(f, "utf8");
@@ -29,7 +29,7 @@ test("taxonomy: every entry has a valid business type and a link phrase; the wor
   for (const data of [INDUSTRIES, FIXTURE]) {
     for (const { slug, page } of allIndustries(data)) {
       // A market without client work has a hub group instead (11 Dec 2026).
-      assert.ok(BUSINESS_TYPES.some((t) => t.id === page.businessType) || (!page.businessType && Boolean(page.hubGroup)), `${slug}: ${page.businessType}`);
+      assert.ok(BUSINESS_TYPE_DEFAULTS.some((t) => t.id === page.businessType) || (!page.businessType && Boolean(page.hubGroup)), `${slug}: ${page.businessType}`);
       assert.ok(page.linkPhrase.length > 0 && page.linkPhrase === page.linkPhrase.toLowerCase(), `${slug}: linkPhrase`);
       assert.ok(Array.isArray(page.linkedFrom), slug);
       assert.ok(!("work" in page), `${slug}: the work link is derived, never stored`);
@@ -55,7 +55,7 @@ test("thresholds: the section and the footer link from three live pages, hub gro
 
 test("hub groups: flat with one or two types of one page each, by business type once one type holds two", () => {
   // Live (11 Dec 2026): Food and drink holds three pages and Fashion and jewellery two, so the hub
-  // groups, in BUSINESS_TYPES order, then the hub only groups of the markets without client work.
+  // groups, in BUSINESS_TYPE_DEFAULTS order, then the hub only groups of the markets without client work.
   assert.deepEqual(industryGroups(INDUSTRY_GROUP_MIN).map((g) => [g.id, g.label, g.items.map((i) => i.slug)]), [
     ["food-and-drink", "Food and drink", ["coffee-tea", "restaurants-cafes", "ice-cream-gelato"]],
     ["beauty-and-fragrance", "Beauty and fragrance", ["beauty-cosmetics"]],
@@ -69,7 +69,7 @@ test("hub groups: flat with one or two types of one page each, by business type 
   assert.deepEqual(three.map((g) => [g.label, g.items.map((i) => i.slug)]), [
     ["Food and drink", ["bakeries", "coffee-roasters"]],
     ["Fashion and jewellery", ["jewellers"]],
-  ], "in BUSINESS_TYPES order");
+  ], "in BUSINESS_TYPE_DEFAULTS order");
   const head = read("src/components/industries/IndustryRows.tsx");
   assert.match(head, /\{group\.label\} <span className="ind-group-count">\(\{String\(group\.rows\.length\)\.padStart\(2, "0"\)\}\)<\/span>/);
 });
@@ -216,6 +216,6 @@ test("markets without client work: no case studies, no work link, no /work type,
   assert.match(pageSrc, /\{workLink && \(/);
   // /work and the homepage: no "(Your market)" link, and no new business type.
   assert.deepEqual(industryLinks().map((l) => l.slug), ["coffee-tea", "restaurants-cafes", "ice-cream-gelato", "jewellery", "clothing-apparel", "beauty-cosmetics"]);
-  for (const t of BUSINESS_TYPES) assert.ok(marketFor(industryLinks(), t.id).every((l) => !WITHOUT.includes(l.slug)), t.id);
-  assert.deepEqual(BUSINESS_TYPES.map((t) => t.id), ["food-and-drink", "events", "beauty-and-fragrance", "fashion-and-jewellery", "home-and-lifestyle"]);
+  for (const t of BUSINESS_TYPE_DEFAULTS) assert.ok(marketFor(industryLinks(), t.id).every((l) => !WITHOUT.includes(l.slug)), t.id);
+  assert.deepEqual(BUSINESS_TYPE_DEFAULTS.map((t) => t.id), ["food-and-drink", "events", "beauty-and-fragrance", "fashion-and-jewellery", "home-and-lifestyle", "health-and-wellness"]);
 });

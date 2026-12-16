@@ -15,7 +15,7 @@ import { buildLlmsTxt } from "@/lib/llms";
 import { STATIC_LASTMOD } from "@/lib/sitemap-dates";
 import { parsePlacement } from "@/lib/project-planner/start-links";
 import { SERVICE_IDS } from "@/lib/project-planner/types";
-import { BUSINESS_TYPES } from "@/lib/work-index";
+import { BUSINESS_TYPE_DEFAULTS } from "@/lib/work-index";
 import { isExternal, parseInlineLinks, plainText } from "@/lib/inline-links";
 import { FIXTURE, FIXTURE_INDEX } from "./fixtures/industries";
 
@@ -41,7 +41,7 @@ function checkEntries(data: Industries, index: readonly string[]) {
     // A valid business type, or (a market without client work, 11 Dec 2026) a hub group instead, never
     // both; and a link phrase. The work link is derived from the type, and there is none without one.
     assert.ok(Boolean(page.businessType) !== Boolean(page.hubGroup), `${path}: a business type or a hub group, not both`);
-    if (page.businessType) assert.ok(BUSINESS_TYPES.some((t) => t.id === page.businessType), `${path}: businessType ${page.businessType}`);
+    if (page.businessType) assert.ok(BUSINESS_TYPE_DEFAULTS.some((t) => t.id === page.businessType), `${path}: businessType ${page.businessType}`);
     else assert.match(page.hubGroup ?? "", /^\p{Lu}[\p{Ll} ]+$/u, `${path}: the hub group in sentence case`);
     assert.ok(page.linkPhrase && page.linkPhrase === page.linkPhrase.toLowerCase() && !/[.]$/.test(page.linkPhrase), `${path}: linkPhrase`);
     const work = industryWorkLink(page);

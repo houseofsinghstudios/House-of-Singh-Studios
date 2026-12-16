@@ -9,34 +9,101 @@ import { compareClientFirst, type HeroImage } from "@/lib/homepage-hero";
 import { projectType, projectTypeLabel, type ProjectType } from "@/lib/initiatives/types";
 import { asText } from "./as-text";
 
-// ── Business types (Studio: "Business type", the sector field) ──
+// ── Business types (Studio: "Business types", one document each; a case study's "Business type") ──
 
 // label: the list and the project line. short: the sentence ("Work for food and drink"), kept short so
 // each choice fits one line on a 320px phone. word: the full words, for the polite status line ("3
 // projects for food and drink brands"). question: the invitation under the matching projects on /work.
-export const BUSINESS_TYPES = [
+// id: the Studio slug, used in ?for= and stored on projects.
+export interface BusinessType {
+  id: string;
+  label: string;
+  short: string;
+  word: string;
+  question: string;
+}
+
+// The coded defaults (owner approved, Dec 2026): what the site shows while Sanity holds no Business type
+// document, and while building when Sanity fails (getBusinessTypes, src/lib/sanity/business-types.ts).
+// An empty list must never empty the filter. The industry pages (src/data/industries.ts) may name only
+// these ids. Edit the live words in Studio, under Business types.
+export const BUSINESS_TYPE_DEFAULTS: readonly BusinessType[] = [
   { id: "food-and-drink", label: "Food and drink", short: "food and drink", word: "food and drink brands", question: "Building a food or drink brand?" },
   { id: "events", label: "Events", short: "events", word: "events", question: "Planning an event people will remember?" },
   { id: "beauty-and-fragrance", label: "Beauty and fragrance", short: "beauty and fragrance", word: "beauty and fragrance labels", question: "Launching a beauty or fragrance label?" },
   { id: "fashion-and-jewellery", label: "Fashion and jewellery", short: "fashion and jewellery", word: "fashion and jewellery houses", question: "Building a fashion or jewellery house?" },
   { id: "home-and-lifestyle", label: "Home and lifestyle", short: "home and lifestyle", word: "home and lifestyle brands", question: "Growing a home or lifestyle brand?" },
-] as const;
-export type BusinessTypeId = (typeof BUSINESS_TYPES)[number]["id"];
+  { id: "health-and-wellness", label: "Health and wellness", short: "health and wellness", word: "health and wellness businesses", question: "Opening a clinic or wellness studio?" },
+];
+
+// A business type's slug (from Studio, so any string).
+export type BusinessTypeId = string;
 
 // The sentence before a business type is chosen.
 export const DEFAULT_BUSINESS_WORD = "your kind of business";
 
-// "other": the project shows on /work but belongs to no business type.
-export type SectorId = BusinessTypeId | "other";
+// A business type's id, or "other": the project shows on /work but belongs to no business type.
+export type SectorId = string;
 
-// The Studio list for the sector field, in this order (sanity/schemas/caseStudy.ts reads it).
-export const SECTOR_OPTIONS: { title: string; value: SectorId }[] = [
-  ...BUSINESS_TYPES.map((t) => ({ title: t.label, value: t.id })),
-  { title: "Other (shows on /work, but in no business type)", value: "other" },
-];
+const isBusinessType = (types: readonly BusinessType[], value: unknown): value is BusinessTypeId =>
+  typeof value === "string" && types.some((t) => t.id === value);
 
-const BUSINESS_TYPE_IDS: readonly string[] = BUSINESS_TYPES.map((t) => t.id);
-const isBusinessType = (value: unknown): value is BusinessTypeId => typeof value === "string" && BUSINESS_TYPE_IDS.includes(value);
+// Only the business types with studio work somewhere in the portfolio, in their order: a type added in
+// Studio appears in the lists once a project uses it. items: the studio work only (never Studio
+// Associate pieces, which are never counted). keep: a type always kept, such as the current choice.
+export function visibleBusinessTypes(types: readonly BusinessType[], items: readonly { sector: SectorId }[], keep?: BusinessTypeId): BusinessType[] {
+  const used = new Set(items.map((p) => p.sector));
+  return types.filter((t) => used.has(t.id) || t.id === keep);
+}
+
+// The Studio validation for a Business type document (sanity/schemas/businessType.ts). Each returns
+// true, or the message Studio shows. Pure, so the limits are tested. shortWords: 21, the length of the
+// longest default, "fashion and jewellery" (the brief said 20, which would refuse it); the widest
+// measured on a 320px phone is "beauty and fragrance", about 10.2em of the 10.3em the sentence allows.
+export const BUSINESS_TYPE_LIMITS = { name: 24, shortWords: 21, pluralWords: 40, question: 60 } as const;
+const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+function within(value: unknown, max: number, what: string): true | string {
+  const v = text(value);
+  if (!v) return `${what} is required.`;
+  return v.length <= max ? true : `${what} must be ${max} characters or fewer (now ${v.length}).`;
+}
+export function businessTypeNameError(value: unknown): true | string {
+  const fit = within(value, BUSINESS_TYPE_LIMITS.name, "The name");
+  if (fit !== true) return fit;
+  const v = text(value);
+  // Sentence case: a capital first, the rest lower case except a name or an initialism the editor keeps.
+  return /^[A-Z]/.test(v) && !/ [A-Z][a-z]/.test(v) ? true : "Write the name in sentence case, for example Food and drink.";
+}
+export function shortWordsError(value: unknown): true | string {
+  const fit = within(value, BUSINESS_TYPE_LIMITS.shortWords, "The short words");
+  if (fit !== true) return fit;
+  return text(value) === text(value).toLowerCase() ? true : "Write the short words in lower case, for example food and drink.";
+}
+export function pluralWordsError(value: unknown): true | string {
+  return within(value, BUSINESS_TYPE_LIMITS.pluralWords, "The plural words");
+}
+// The slug is locked once it matches the document's fixed id (businessType.<slug>), so a published type's
+// slug never changes under shared links (/work?for=<slug>) or the projects that point at it. Studio
+// passes the draft (drafts.businessType.<slug>) and the published copy alike.
+export function businessTypeSlugLocked(document: { _id?: unknown; slug?: { current?: unknown } | null } | null | undefined): boolean {
+  const id = String(document?._id ?? "").replace(/^drafts\./, "");
+  const slug = document?.slug?.current;
+  return typeof slug === "string" && slug !== "" && id === `businessType.${slug}`;
+}
+
+// A document created under the fixed id must carry the matching slug.
+export function businessTypeSlugError(slug: unknown, document: { _id?: unknown } | null | undefined): true | string {
+  const id = String(document?._id ?? "").replace(/^drafts\./, "");
+  const current = (slug as { current?: unknown } | null | undefined)?.current;
+  if (!id.startsWith("businessType.")) return true;
+  return current === id.slice("businessType.".length) ? true : `The slug must match the document id: ${id.slice("businessType.".length)}.`;
+}
+
+export function questionError(value: unknown): true | string {
+  const fit = within(value, BUSINESS_TYPE_LIMITS.question, "The question");
+  if (fit !== true) return fit;
+  return text(value).endsWith("?") ? true : "End the question with a question mark.";
+}
 
 // ── Disciplines, in the words a buyer uses ──
 
@@ -233,12 +300,14 @@ export function gridCardLine(gridLine: unknown, businessLabel: string, deliverab
   return [businessLabel, made].filter(Boolean).map((part) => `${part.replace(/[.!?]+$/, "")}.`).join(" ");
 }
 
-// One case study as the index shows it, or null without a title or slug.
-export function toIndexProject(doc: IndexProjectDoc): IndexProject | null {
+// One case study as the index shows it, or null without a title or slug. types: the business types
+// (getBusinessTypes); a sector not among them reads as "other".
+export function toIndexProject(doc: IndexProjectDoc, types: readonly BusinessType[]): IndexProject | null {
   const title = asText(doc.title);
   const slug = asText(doc.slug);
   if (!title || !slug) return null;
-  const sector: SectorId = isBusinessType(doc.sector) ? doc.sector : "other";
+  const sector: SectorId = isBusinessType(types, doc.sector) ? doc.sector : "other";
+  const sectorLabel = types.find((t) => t.id === sector)?.label ?? "";
   const disciplines = buyerDisciplines(doc.disciplines);
   // publishedAt orders the list; it never stands in for the year.
   const publishedAt = asText(doc.publishedAt);
@@ -248,12 +317,12 @@ export function toIndexProject(doc: IndexProjectDoc): IndexProject | null {
     slug,
     title,
     sector,
-    sectorLabel: BUSINESS_TYPES.find((t) => t.id === sector)?.label ?? "",
+    sectorLabel,
     disciplines,
     deliveredLine: deliveredPhrase(disciplines),
     year,
     line: asText(doc.heroLine) || firstSentence(doc.overview),
-    gridLine: gridCardLine(doc.gridLine, BUSINESS_TYPES.find((t) => t.id === sector)?.label ?? "", doc.deliverables),
+    gridLine: gridCardLine(doc.gridLine, sectorLabel, doc.deliverables),
     isExploration: type === "exploration",
     projectType: type,
     publishedAt,
@@ -326,12 +395,12 @@ function param(params: SearchParamsLike, key: string): string | undefined {
   return typeof first === "string" ? first : undefined;
 }
 
-// ?for= a business type, ?in= a discipline. Unknown values (and "other") are ignored.
-export function parseWorkParams(params: SearchParamsLike): IndexChoice {
+// ?for= a business type in this list, ?in= a discipline. Unknown values (and "other") are ignored.
+export function parseWorkParams(params: SearchParamsLike, types: readonly BusinessType[]): IndexChoice {
   const sector = param(params, "for");
   const discipline = param(params, "in");
   return {
-    ...(isBusinessType(sector) ? { sector } : {}),
+    ...(isBusinessType(types, sector) ? { sector } : {}),
     ...(isBuyerDiscipline(discipline) ? { discipline } : {}),
   };
 }
@@ -344,21 +413,21 @@ export function parseWorkView(params: SearchParamsLike): WorkView {
 
 // ── The words on /work ──
 
-const businessType = (id: BusinessTypeId | undefined) => BUSINESS_TYPES.find((t) => t.id === id);
+const businessType = (types: readonly BusinessType[], id: BusinessTypeId | undefined) => (id ? types.find((t) => t.id === id) : undefined);
 const buyerDiscipline = (id: BuyerDisciplineId | undefined) => BUYER_DISCIPLINES.find((d) => d.id === id);
 
 // The two choices in "Work for [your kind of business] in [every discipline]", for a choice: the
 // business type's short words ("food and drink"), never its full words ("food and drink brands").
-export function sentenceWords(choice: IndexChoice): { business: string; discipline: string } {
+export function sentenceWords(choice: IndexChoice, types: readonly BusinessType[]): { business: string; discipline: string } {
   return {
-    business: businessType(choice.sector)?.short ?? DEFAULT_BUSINESS_WORD,
+    business: businessType(types, choice.sector)?.short ?? DEFAULT_BUSINESS_WORD,
     discipline: buyerDiscipline(choice.discipline)?.word ?? DEFAULT_DISCIPLINE_WORD,
   };
 }
 
 // The invitation under the matching projects: the business type's question, else the discipline's.
-export function invitationQuestion(choice: IndexChoice): string | null {
-  return businessType(choice.sector)?.question ?? buyerDiscipline(choice.discipline)?.question ?? null;
+export function invitationQuestion(choice: IndexChoice, types: readonly BusinessType[]): string | null {
+  return businessType(types, choice.sector)?.question ?? buyerDiscipline(choice.discipline)?.question ?? null;
 }
 
 // The address for a choice: /work, /work?for=food-and-drink, /work?for=food-and-drink&in=packaging,
@@ -376,8 +445,8 @@ const projectsWord = (n: number) => `${n} ${n === 1 ? "project" : "projects"}`;
 
 // What the polite status reads after a choice: "3 projects for food and drink brands. 5 more below."
 // With nothing chosen, the count of everything. With no match, says so.
-export function statusText(choice: IndexChoice, matches: number, rest: number): string {
-  const business = businessType(choice.sector);
+export function statusText(choice: IndexChoice, types: readonly BusinessType[], matches: number, rest: number): string {
+  const business = businessType(types, choice.sector);
   const discipline = buyerDiscipline(choice.discipline);
   if (!business && !discipline) return `${projectsWord(matches + rest)}.`;
   if (matches === 0) return `Nothing for that combination yet. ${projectsWord(rest)} below.`;
@@ -405,13 +474,14 @@ export function frameCode(projectNumber: number, imageIndex: number): string {
 
 // ── The homepage's Selected work: a short Living Index ──
 
-export type HomeKey = BusinessTypeId | "all";
+// "all", or a business type's id.
+export type HomeKey = string;
 
 // The homepage six for every choice, as slugs in order. Worked out on the server, where the Studio
 // fields homeSelection reads (Show on Homepage, Homepage order) are; the browser gets only the slugs.
-export function homeOrders(projects: readonly IndexProject[]): Record<HomeKey, string[]> {
-  const orders = { all: homeSelection(projects).map((p) => p.slug) } as Record<HomeKey, string[]>;
-  for (const t of BUSINESS_TYPES) orders[t.id] = homeSelection(projects, t.id).map((p) => p.slug);
+export function homeOrders(projects: readonly IndexProject[], types: readonly BusinessType[]): Record<HomeKey, string[]> {
+  const orders: Record<HomeKey, string[]> = { all: homeSelection(projects).map((p) => p.slug) };
+  for (const t of types) orders[t.id] = homeSelection(projects, t.id).map((p) => p.slug);
   return orders;
 }
 
@@ -430,8 +500,8 @@ export function homeRows<T extends { slug: string; sector: SectorId; number: num
 
 // The closing link: "All work (08)" to /work, or "All work for food and drink (03)" to
 // /work?for=food-and-drink, so /work opens with the same choice. count: across the whole portfolio.
-export function homeAllWorkLink(sector: BusinessTypeId | undefined, count: number): { text: string; href: string } {
-  const type = businessType(sector);
+export function homeAllWorkLink(types: readonly BusinessType[], sector: BusinessTypeId | undefined, count: number): { text: string; href: string } {
+  const type = businessType(types, sector);
   const n = String(count).padStart(2, "0");
   if (!type) return { text: `All work (${n})`, href: workHref({}) };
   return { text: `All work for ${type.label.toLowerCase()} (${n})`, href: workHref({ sector: type.id }) };

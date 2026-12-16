@@ -5,7 +5,7 @@ import {
   heroRequiredMessage,
   heroWordCaseMessage,
 } from "../../src/lib/homepage-hero";
-import { GRID_LINE_MAX, INDEX_IMAGE_MAX, SECTOR_OPTIONS } from "../../src/lib/work-index";
+import { GRID_LINE_MAX, INDEX_IMAGE_MAX } from "../../src/lib/work-index";
 import { repeatedDiscipline, WWD_MAX_ENTRIES } from "../../src/lib/what-we-do";
 import { services } from "../../src/data/services";
 import { associateField, creditsField } from "./caseStudyAssociate";
@@ -200,13 +200,25 @@ export default defineType({
       initialValue: "cover",
     }),
     defineField({
-      name: "sector",
+      name: "businessType",
       title: "Business type",
+      type: "reference",
+      to: [{ type: "businessType" }],
+      fieldset: "workIndex",
+      description:
+        "Which business is this work for? Used by 'your kind of business' on the homepage and /work. Leave empty for Other work: the project shows on /work, in no business type. Edit the types under Business types.",
+      options: { disableNew: true },
+    }),
+    // The old business type, before Business types became documents (Dec 2026). Hidden and read only;
+    // the site reads it only while businessType is empty (coalesce in src/lib/sanity/projects.ts), until
+    // every project has its reference set. Do not remove until then.
+    defineField({
+      name: "sector",
+      title: "Business type (old)",
       type: "string",
       fieldset: "workIndex",
-      description: "Which business is this work for? Used by 'your kind of business' on the homepage and /work.",
-      // The list lives in src/lib/work-index.ts, which the homepage and /work read too.
-      options: { list: SECTOR_OPTIONS, layout: "radio" },
+      hidden: true,
+      readOnly: true,
     }),
     defineField({
       name: "indexImages",

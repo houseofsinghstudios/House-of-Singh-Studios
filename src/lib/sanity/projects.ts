@@ -10,7 +10,7 @@ import type { BlockImage, CaseStudyBlock, ProjectDetail, ProjectDetailImage } fr
 import { CASE_PAGE_GROQ, SHOWN_ASSOCIATE_PIECE_GROQ, STUDIO_WORK_GROQ, projectType, type ProjectType } from "@/lib/initiatives/types";
 import { nextProjectFor } from "@/lib/associates";
 import { heroObjectPosition, sortHeroProjects, type HeroFit, type HeroImage, type HeroProject } from "@/lib/homepage-hero";
-import { sortIndexProjects, toIndexProject, type IndexProject, type IndexProjectDoc } from "@/lib/work-index";
+import { sortIndexProjects, toIndexProject, type BusinessType, type IndexProject, type IndexProjectDoc } from "@/lib/work-index";
 import { pickWork, type WwdProjectDoc, type WwdWork } from "@/lib/what-we-do";
 import { MORE_PAGES_MAX } from "@/lib/website-pages";
 import { services } from "@/data/services";
@@ -141,7 +141,8 @@ const indexImageProjection = `{
 export const INDEX_PROJECT_FIELDS = `
   title,
   "slug": slug.current,
-  sector,
+  // The Business type reference (since Dec 2026), else the old string until every project has one.
+  "sector": coalesce(businessType->slug.current, sector),
   disciplines,
   year,
   publishedAt,
@@ -651,13 +652,13 @@ export async function getHeroProjects(): Promise<HeroProject[]> {
 
 // Every published case study for the work index, in the index order (client work first, then newest).
 // Read with readSanity, so a failed read keeps the last good result; with nothing to fall back on (a
-// build without Sanity) the list is empty.
-export async function getIndexProjects(): Promise<IndexProject[]> {
+// build without Sanity) the list is empty. types: the business types (getBusinessTypes).
+export async function getIndexProjects(types: readonly BusinessType[]): Promise<IndexProject[]> {
   return readSanity(
     "work index projects",
     async () => {
       const docs = await client.fetch<IndexProjectDoc[]>(indexProjectsQuery);
-      const projects = (docs || []).map(toIndexProject).filter((p): p is IndexProject => p !== null);
+      const projects = (docs || []).map((d) => toIndexProject(d, types)).filter((p): p is IndexProject => p !== null);
       return sortIndexProjects(projects);
     },
     () => []

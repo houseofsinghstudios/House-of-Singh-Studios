@@ -17,7 +17,7 @@ import type { ServiceProject } from "@/lib/sanity/projects";
 import type { ArticleCard } from "@/lib/sanity/articles";
 import { startHref, type EntryPlacement } from "@/lib/project-planner/start-links";
 import { industryPathParts } from "@/lib/service-path";
-import { industryWorkLink, type Industry } from "@/data/industries";
+import type { Industry } from "@/data/industries";
 import "@/components/services/service-detail.css";
 
 interface Props {
@@ -27,14 +27,16 @@ interface Props {
   projects: ServiceProject[];
   services: MoreLink[];
   articles: ArticleCard[];
+  // "All food and drink work" to /work?for=food-and-drink (industryWorkLink, with the business types
+  // read on the server); null for a market without a business type.
+  workLink: { label: string; href: string } | null;
 }
 
 // The closing heading: the brief gives none, so the site's existing one from /services, not new copy.
 const CTA_HEADING = "Ready to start a conversation?";
 
-export default function IndustryPage({ slug, page, projects, services, articles }: Props) {
+export default function IndustryPage({ slug, page, projects, services, articles, workLink }: Props) {
   const planHref = startHref(page.placement as EntryPlacement, page.plannerService);
-  const workLink = industryWorkLink(page);
   return (
     <>
       <section className="svcd-hero" style={{ padding: "var(--hero-pt) var(--page-px) clamp(48px, 6vh, 80px)" }}>

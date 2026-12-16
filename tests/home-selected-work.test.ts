@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import {
-  BUSINESS_TYPES,
+  BUSINESS_TYPE_DEFAULTS,
   homeAllWorkLink,
   homeOrders,
   homeRows,
@@ -40,12 +40,12 @@ const PORTFOLIO = sortIndexProjects(
     doc("bruno", { sector: "food-and-drink", publishedAt: "2026-09-01T12:00:00.000Z" }),
     doc("olive", { sector: "food-and-drink", publishedAt: "2026-08-01T12:00:00.000Z" }),
   ]
-    .map(toIndexProject)
+    .map((d) => toIndexProject(d, BUSINESS_TYPE_DEFAULTS))
     .filter((p): p is IndexProject => p !== null),
 );
 // As the browser gets them: the /work number from the index order (the homepage renumbers).
 const ITEMS = PORTFOLIO.map((p, i) => ({ slug: p.slug, sector: p.sector, number: i + 1 }));
-const ORDERS = homeOrders(PORTFOLIO);
+const ORDERS = homeOrders(PORTFOLIO, BUSINESS_TYPE_DEFAULTS);
 const view = (rows: { matches: { slug: string; number: number }[]; rest: { slug: string; number: number }[] }) =>
   [...rows.matches, ...rows.rest].map((p) => `${String(p.number).padStart(2, "0")} ${p.slug}`);
 
@@ -59,7 +59,7 @@ test("a business type: every match from the whole portfolio first, then the cura
   assert.deepEqual(rows.matches.map((p) => p.slug), ["floreans", "bruno", "olive"], "matches in index order, featured or not");
   assert.deepEqual(view(rows), ["01 floreans", "02 bruno", "03 olive", "04 marell", "05 tairn", "06 three"]);
   // Every business type: six rows, numbered 01 to 06, matches before the rest.
-  for (const t of BUSINESS_TYPES) {
+  for (const t of BUSINESS_TYPE_DEFAULTS) {
     const r = homeRows(ITEMS, ORDERS[t.id], t.id);
     assert.equal(r.matches.length + r.rest.length, 6, t.id);
     assert.deepEqual([...r.matches, ...r.rest].map((p) => p.number), [1, 2, 3, 4, 5, 6], t.id);
@@ -68,11 +68,11 @@ test("a business type: every match from the whole portfolio first, then the cura
 });
 
 test("the closing link: all work, or all work for the chosen type, carried to /work?for=", () => {
-  assert.deepEqual(homeAllWorkLink(undefined, PORTFOLIO.length), { text: "All work (08)", href: "/work" });
+  assert.deepEqual(homeAllWorkLink(BUSINESS_TYPE_DEFAULTS, undefined, PORTFOLIO.length), { text: "All work (08)", href: "/work" });
   const food = rankProjects(PORTFOLIO, { sector: "food-and-drink" }).matches.length;
-  assert.deepEqual(homeAllWorkLink("food-and-drink", food), { text: "All work for food and drink (03)", href: "/work?for=food-and-drink" });
-  assert.deepEqual(homeAllWorkLink("events", 1), { text: "All work for events (01)", href: "/work?for=events" });
-  for (const t of BUSINESS_TYPES) assert.doesNotMatch(homeAllWorkLink(t.id, 1).text, /[-‐‑‒–—―]/);
+  assert.deepEqual(homeAllWorkLink(BUSINESS_TYPE_DEFAULTS, "food-and-drink", food), { text: "All work for food and drink (03)", href: "/work?for=food-and-drink" });
+  assert.deepEqual(homeAllWorkLink(BUSINESS_TYPE_DEFAULTS, "events", 1), { text: "All work for events (01)", href: "/work?for=events" });
+  for (const t of BUSINESS_TYPE_DEFAULTS) assert.doesNotMatch(homeAllWorkLink(BUSINESS_TYPE_DEFAULTS, t.id, 1).text, /[-‐‑‒–—―]/);
 });
 
 test("structure: a server section, the h2 sentence in the island, rows as h3 links, no address change", () => {
@@ -102,7 +102,7 @@ test("structure: a server section, the h2 sentence in the island, rows as h3 lin
   assert.match(homeCss, /\.wi-index--home \.wi-meta \{\s*margin-top: 6px;/);
   assert.match(rows, /<p className="editorial-label wi-other">More from the studio<\/p>/);
   assert.match(rows, /<h3 className="wi-name" style=\{\{ viewTransitionName: `project-\$\{item\.slug\}` \}\}>/);
-  assert.match(read("src/app/(site)/(home)/page.tsx"), /<SelectedWorkSection projects=\{indexProjects\} \/>/);
+  assert.match(read("src/app/(site)/(home)/page.tsx"), /<SelectedWorkSection projects=\{indexProjects\} types=\{businessTypes\} \/>/);
 });
 
 test("one view transition name per project on /: the hero names none", () => {

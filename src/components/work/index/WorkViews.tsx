@@ -18,6 +18,7 @@ import {
   sentenceWords,
   statusText,
   workHref,
+  type BusinessType,
   type IndexChoice,
   type WorkView,
 } from "@/lib/work-index";
@@ -42,6 +43,8 @@ function disciplineOptions(items: readonly WorkItem[], choice: IndexChoice, onCh
 
 interface Props {
   items: WorkItem[];
+  // The business types (getBusinessTypes, read once on the server).
+  types: BusinessType[];
   // "Work (10)": studio work only, counted on the server.
   count: string;
   choice: IndexChoice;
@@ -54,7 +57,7 @@ interface Props {
   fallback?: boolean;
 }
 
-export default function WorkViews({ items, count, choice, view, industries = [], associates = [], fallback }: Props) {
+export default function WorkViews({ items, types, count, choice, view, industries = [], associates = [], fallback }: Props) {
   const router = useRouter();
   const lists = useLists();
   const id = useId();
@@ -62,7 +65,7 @@ export default function WorkViews({ items, count, choice, view, industries = [],
 
   const hasChoice = Boolean(choice.sector || choice.discipline);
   const { matches, rest } = useMemo(() => rankProjects(items, choice), [items, choice]);
-  const question = invitationQuestion(choice);
+  const question = invitationQuestion(choice, types);
   const market = marketFor(industries, choice.sector);
 
   // A new choice keeps the view; a new view keeps the choice.
@@ -82,11 +85,11 @@ export default function WorkViews({ items, count, choice, view, industries = [],
         <p className="editorial-label wi-count">Work ({count})</p>
         <WorkViewSwitch view={view} onChange={switchTo} />
       </div>
-      <WorkSentence words={sentenceWords(choice)} open={lists.open} onToggle={lists.toggle} refs={lists.refs} ids={ids} />
-      <WorkChoicePanel id={ids.business} open={lists.open === "business"} label="Your kind of business" options={businessOptions(items, choice, choose)} withOther onClose={lists.close} />
+      <WorkSentence words={sentenceWords(choice, types)} open={lists.open} onToggle={lists.toggle} refs={lists.refs} ids={ids} />
+      <WorkChoicePanel id={ids.business} open={lists.open === "business"} label="Your kind of business" options={businessOptions(items, types, choice, choose)} withOther onClose={lists.close} />
       <WorkChoicePanel id={ids.discipline} open={lists.open === "discipline"} label="Discipline" options={disciplineOptions(items, choice, choose)} onClose={lists.close} />
       <p className="sr-only" aria-live="polite">
-        {statusText(choice, matches.length, rest.length)}
+        {statusText(choice, types, matches.length, rest.length)}
       </p>
       {view === "index" ? (
         <WorkIndex matches={matches} rest={rest} associates={associates} hasChoice={hasChoice} question={question} market={market} choiceKey={workHref(choice)} onProjectClick={onProjectClick} />
@@ -105,7 +108,7 @@ export function WorkViewsFromUrl(props: Omit<Props, "choice" | "view" | "fallbac
   const query = params.toString();
   const { choice, view } = useMemo(() => {
     const p = new URLSearchParams(query);
-    return { choice: parseWorkParams(p), view: parseWorkView(p) };
-  }, [query]);
+    return { choice: parseWorkParams(p, props.types), view: parseWorkView(p) };
+  }, [query, props.types]);
   return <WorkViews {...props} choice={choice} view={view} />;
 }

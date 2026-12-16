@@ -8,7 +8,7 @@
 // (tests/industries.test.ts fails otherwise), and keep HUB.description naming every live industry.
 // House style: sentence case, no dashes, no studio prices, real work only.
 import type { ServiceId } from "@/lib/project-planner/types";
-import { BUSINESS_TYPES, type BusinessTypeId } from "@/lib/work-index";
+import { BUSINESS_TYPE_DEFAULTS, type BusinessType, type BusinessTypeId } from "@/lib/work-index";
 import { isStudioWork } from "@/lib/initiatives/types";
 
 export type Industry = {
@@ -28,7 +28,9 @@ export type Industry = {
   services: string[];
   // Insights article slugs, in order; only the published ones are shown.
   insights: string[];
-  // The /work business type this market belongs to (BUSINESS_TYPES, src/lib/work-index.ts): it gives
+  // The /work business type this market belongs to, one of the coded defaults (BUSINESS_TYPE_DEFAULTS,
+  // src/lib/work-index.ts; guarded in tests/business-types.test.ts, so a coded page never points at a
+  // type that exists only in Studio). It gives
   // the link at the foot of Related work, the invitation row links on /work and the homepage, and the
   // hub's groups. A market without client work has none, and a hubGroup instead.
   businessType?: BusinessTypeId;
@@ -871,9 +873,9 @@ export function liveIndustries(slugs: readonly string[] = Object.keys(INDUSTRIES
 }
 
 // "All food and drink work" to /work?for=food-and-drink: from the business type, never stored. None
-// for a market without a business type.
-export function industryWorkLink(page: Industry): { label: string; href: string } | null {
-  const type = BUSINESS_TYPES.find((t) => t.id === page.businessType);
+// for a market without a business type, or whose type is not in the list. types: getBusinessTypes.
+export function industryWorkLink(page: Industry, types: readonly BusinessType[] = BUSINESS_TYPE_DEFAULTS): { label: string; href: string } | null {
+  const type = types.find((t) => t.id === page.businessType);
   return type ? { label: `All ${type.label.toLowerCase()} work`, href: `/work?for=${type.id}` } : null;
 }
 
@@ -902,12 +904,12 @@ export function industryProjects<T extends { slug: string; projectType?: string 
     .filter((p): p is T => Boolean(p) && isStudioWork(p!.projectType) && (p!.projectType === "client" || p!.projectType === "commons"));
 }
 
-// The hub's groups: by business type, in BUSINESS_TYPES order, then the hub only groups of the markets
+// The hub's groups: by business type, in the list's order (getBusinessTypes), then the hub only groups of the markets
 // without one (hubGroup, in the order written), when any group holds INDUSTRY_GROUP_MIN or more live
 // pages; otherwise one flat group without a heading.
-export function industryGroups(groupMin: number, data: Industries = INDUSTRIES) {
+export function industryGroups(groupMin: number, data: Industries = INDUSTRIES, types: readonly BusinessType[] = BUSINESS_TYPE_DEFAULTS) {
   const all = allIndustries(data);
-  const byType = BUSINESS_TYPES.map((t) => ({ id: t.id as string, label: t.label as string, items: all.filter((i) => i.page.businessType === t.id) }));
+  const byType = types.map((t) => ({ id: t.id, label: t.label, items: all.filter((i) => i.page.businessType === t.id) }));
   const hub = [...new Set(all.flatMap((i) => (!i.page.businessType && i.page.hubGroup ? [i.page.hubGroup] : [])))].map((label) => ({
     id: label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     label,

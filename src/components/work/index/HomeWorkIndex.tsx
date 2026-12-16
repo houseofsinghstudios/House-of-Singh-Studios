@@ -15,6 +15,7 @@ import {
   rankProjects,
   sentenceWords,
   statusText,
+  type BusinessType,
   type BusinessTypeId,
   type HomeKey,
   type IndexChoice,
@@ -54,6 +55,8 @@ function useFirstIntent(windowRef: React.RefObject<HTMLDivElement | null>) {
 interface Props {
   // Every project, in index order: the counts and thumbnails in the list are across the whole portfolio.
   items: WorkItem[];
+  // The business types (getBusinessTypes, read once on the server).
+  types: BusinessType[];
   // The six for each choice (homeOrders, worked out on the server).
   orders: Record<HomeKey, string[]>;
   // "(01) Selected work", rendered by the server section.
@@ -64,10 +67,10 @@ interface Props {
   industries?: IndustryLink[];
 }
 
-export default function HomeWorkIndex({ items, orders, label, headingId, industries = [] }: Props) {
+export default function HomeWorkIndex({ items, types, orders, label, headingId, industries = [] }: Props) {
   const [sector, setSector] = useState<BusinessTypeId | undefined>();
   // The choice is shared with (04) Start, which shows it on the call brief; cleared when this leaves.
-  useEffect(() => setHomeSector(sector), [sector]);
+  useEffect(() => setHomeSector(sector, types.find((t) => t.id === sector)?.label), [sector, types]);
   useEffect(() => () => setHomeSector(undefined), []);
   const choice: IndexChoice = useMemo(() => (sector ? { sector } : {}), [sector]);
   const lists = useLists();
@@ -83,7 +86,7 @@ export default function HomeWorkIndex({ items, orders, label, headingId, industr
     lists.close();
   };
   const total = sector ? rankProjects(items, choice).matches.length : items.length;
-  const all = homeAllWorkLink(sector, total);
+  const all = homeAllWorkLink(types, sector, total);
 
   return (
     <div className="wi-island hw-island" onPointerEnter={arm} onFocus={arm}>
@@ -91,15 +94,15 @@ export default function HomeWorkIndex({ items, orders, label, headingId, industr
         {label}
         <h2 id={headingId} className="hw-sentence">
           See our work for <br className="wi-br-m" />
-          <Choice words={sentenceWords(choice).business} open={lists.open === "business"} controls={panelId} onToggle={() => lists.toggle("business")} choiceRef={lists.refs.business} />
+          <Choice words={sentenceWords(choice, types).business} open={lists.open === "business"} controls={panelId} onToggle={() => lists.toggle("business")} choiceRef={lists.refs.business} />
         </h2>
-        <WorkChoicePanel id={panelId} open={lists.open === "business"} label="Your kind of business" options={businessOptions(items, choice, choose)} withOther onClose={lists.close} />
+        <WorkChoicePanel id={panelId} open={lists.open === "business"} label="Your kind of business" options={businessOptions(items, types, choice, choose)} withOther onClose={lists.close} />
       </div>
       <p className="sr-only" aria-live="polite">
-        {statusText(choice, matches.length, rest.length)}
+        {statusText(choice, types, matches.length, rest.length)}
       </p>
       <div className="wi-index wi-index--home">
-        <WorkRows home matches={matches} rest={rest} hasChoice={Boolean(sector)} question={invitationQuestion(choice)} market={marketFor(industries, sector)} listRef={listRef} {...rowHandlers} />
+        <WorkRows home matches={matches} rest={rest} hasChoice={Boolean(sector)} question={invitationQuestion(choice, types)} market={marketFor(industries, sector)} listRef={listRef} {...rowHandlers} />
         <WorkWindow item={win.item} image={win.image} step={win.step} cycling={win.cycling} onCycleEnd={win.next} windowRef={windowRef} armed={armed} codes={false} />
       </div>
       {/* The closing row, across the grid under the list: the choice carries forward to /work?for=. */}

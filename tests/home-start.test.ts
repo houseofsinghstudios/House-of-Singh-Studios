@@ -120,8 +120,8 @@ test("structure: a labelled section, pressed chips, a live line, the links and t
   assert.match(sheet, /track\("home_start_plan_click", \{ services_count: selected\.length \}\)/);
   assert.deepEqual([...sheet.matchAll(/track\("([a-z_]+)"/g)].map((m) => m[1]), ["home_start_chip", "home_start_plan_click"]);
   // The Selected work choice: page state only, nothing in the address.
-  assert.match(sheet, /const sector = useHomeSector\(\);/);
-  assert.match(read("src/components/work/index/HomeWorkIndex.tsx"), /useEffect\(\(\) => setHomeSector\(sector\), \[sector\]\);/);
+  assert.match(sheet, /const business = useHomeBusinessLabel\(\);/);
+  assert.match(read("src/components/work/index/HomeWorkIndex.tsx"), /useEffect\(\(\) => setHomeSector\(sector, types\.find\(\(t\) => t\.id === sector\)\?\.label\), \[sector, types\]\);/);
   assert.doesNotMatch(read("src/lib/home-choice.ts"), /sessionStorage|localStorage|history\.|URLSearchParams/);
 });
 
