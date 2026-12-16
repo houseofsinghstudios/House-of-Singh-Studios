@@ -200,7 +200,7 @@ test("batch 5: dental clinics, law firms, construction and trades", () => {
     return [p.name, p.title, p.h1, p.hubGroup, p.linkPhrase, p.plannerService, p.placement, p.caseStudies, p.linkedFrom, p.sections.length, p.faqs.length];
   };
   assert.deepEqual(["dental-clinics", "law-firms", "construction-trades"].map(pin), [
-    ["Dental clinics", "Dental Branding and Logo Design | House of Singh Studios", "Dental branding, logos and websites for dental clinics", "Professional services", "dental clinics", "identity", "industry_dental-clinics", [], [], 6, 5],
+    ["Dental clinics", "Dental Branding and Logo Design | House of Singh Studios", "Dental branding, logos and websites for dental clinics", undefined, "dental clinics", "identity", "industry_dental-clinics", ["oradelle-dentistry"], [], 6, 5],
     ["Law firms", "Law Firm Branding and Logo Design | House of Singh Studios", "Law firm branding, logos and websites", "Professional services", "law firms", "identity", "industry_law-firms", [], [], 6, 5],
     ["Construction and trades", "Construction and Trades Branding | House of Singh Studios", "Branding and logos for construction companies and trades", "Construction and trades", "construction companies and trades", "identity", "industry_construction-trades", [], [], 6, 5],
   ]);
