@@ -94,3 +94,31 @@ export async function sitemapEntries(): Promise<MetadataRoute.Sitemap> {
 
   return [...entries.values()];
 }
+
+// The sitemap as XML, written here rather than with Next.js's internal resolveRouteData, which is not a
+// public API and could change in any upgrade. The same format the live sitemap has served since the
+// metadata file: the declaration, a urlset, and per URL loc, lastmod, changefreq and priority on lines of
+// their own, each value escaped. tests/sitemap-xml.test.ts compares it with entries of the live sitemap.
+type SitemapEntry = MetadataRoute.Sitemap[number];
+
+const XML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
+
+export function escapeXml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
+}
+
+export function sitemapXml(entries: SitemapEntry[]): string {
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+  for (const entry of entries) {
+    xml += "<url>\n";
+    xml += `<loc>${escapeXml(entry.url)}</loc>\n`;
+    if (entry.lastModified) {
+      const date = entry.lastModified instanceof Date ? entry.lastModified.toISOString() : entry.lastModified;
+      xml += `<lastmod>${escapeXml(date)}</lastmod>\n`;
+    }
+    if (entry.changeFrequency) xml += `<changefreq>${escapeXml(entry.changeFrequency)}</changefreq>\n`;
+    if (typeof entry.priority === "number") xml += `<priority>${entry.priority}</priority>\n`;
+    xml += "</url>\n";
+  }
+  return `${xml}</urlset>\n`;
+}
