@@ -10,7 +10,7 @@ export type RevalidateTarget = { path: string; type?: "layout" | "page" };
 
 export const REVALIDATE_TARGETS: readonly RevalidateTarget[] = [
   { path: "/", type: "layout" },
-  { path: "/sitemap.xml" },
+  { path: "/site-urls.xml" }, // served at /sitemap.xml (next.config.ts rewrites)
   { path: "/llms.txt" },
 ];
 

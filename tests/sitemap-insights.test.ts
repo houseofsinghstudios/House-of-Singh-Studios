@@ -3,7 +3,7 @@
 // replaced for each case, so no request leaves the test. Run with: npm run test
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import sitemap from "@/app/sitemap";
+import { sitemapEntries as sitemap } from "@/lib/sitemap";
 import { client } from "@/lib/sanity/client";
 import { staticLastmod } from "@/lib/sitemap-dates";
 

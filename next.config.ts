@@ -100,6 +100,12 @@ const nextConfig: NextConfig = {
       { source: "/insights/page/1", destination: "/insights", statusCode: 301 },
     ];
   },
+  // The sitemap's route lives at /site-urls.xml (src/app/site-urls.xml/route.ts): at src/app/sitemap.xml
+  // Next.js treats it as a metadata route, and Vercel never rebuilt it (16 Dec 2026). The public
+  // address stays /sitemap.xml, the one robots.txt and Search Console know.
+  async rewrites() {
+    return [{ source: "/sitemap.xml", destination: "/site-urls.xml" }];
+  },
   async headers() {
     return [
       {

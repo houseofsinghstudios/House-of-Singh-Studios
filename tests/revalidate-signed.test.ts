@@ -54,7 +54,7 @@ test("a correctly signed request returns 200 and refreshes the site, the sitemap
   assert.equal(res.status, 200);
   assert.equal((await res.json()).revalidated, true);
   assert.deepEqual(calls, REVALIDATE_TARGETS.map((t) => [t.path, t.type]));
-  assert.deepEqual(calls.map(([path]) => path), ["/", "/sitemap.xml", "/llms.txt"]);
+  assert.deepEqual(calls.map(([path]) => path), ["/", "/site-urls.xml", "/llms.txt"]);
 });
 
 test("a request signed with another secret is refused and refreshes nothing", async () => {

@@ -58,7 +58,7 @@ test("every published article is listed once, in the order given (newest first),
 test("the article query counts as published exactly what the sitemap counts", () => {
   const filter = (src: string, start: string) => src.slice(src.indexOf(start)).match(/\*\[_type == "post"([^\]]*)\]/)![1];
   const llms = filter(readFileSync("src/lib/sanity/articles.ts", "utf8"), "const llmsArticlesQuery");
-  const sitemap = filter(readFileSync("src/app/sitemap.ts", "utf8"), '"posts"');
+  const sitemap = filter(readFileSync("src/lib/sitemap.ts", "utf8"), '"posts"');
   assert.equal(llms, sitemap);
 });
 
@@ -76,7 +76,7 @@ test("house style outside the addresses: no dashes, Canadian spelling", () => {
 });
 
 test("llms.txt is not in the sitemap", () => {
-  assert.doesNotMatch(readFileSync("src/app/sitemap.ts", "utf8"), /llms/);
+  assert.doesNotMatch(readFileSync("src/lib/sitemap.ts", "utf8"), /llms/);
 });
 
 // The article list when Sanity fails (src/lib/sanity/resilience.ts): no articles only while building;
@@ -111,7 +111,7 @@ test("llms.txt articles: while building a failed read gives no articles, and the
 });
 
 test("the sitemap keeps its own fallback: its Sanity read is still caught there, not by readSanity", () => {
-  const sitemap = readFileSync("src/app/sitemap.ts", "utf8");
+  const sitemap = readFileSync("src/lib/sitemap.ts", "utf8");
   assert.match(sitemap, /catch \(error\) \{\s*console\.warn\("\[sitemap\] Sanity fetch failed/);
   assert.doesNotMatch(sitemap, /readSanity/);
 });

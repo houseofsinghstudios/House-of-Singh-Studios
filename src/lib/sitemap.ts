@@ -8,12 +8,12 @@ import { getInitiatives } from "@/lib/sanity/initiatives";
 import { CASE_PAGE_GROQ } from "@/lib/initiatives/types";
 import { STATIC_PAGES, latestUpdatedAt, staticLastmod } from "@/lib/sitemap-dates";
 
-// Rebuilt every five minutes, and at once when Sanity publishes (src/app/api/revalidate), so a newly
-// published project or article appears without a redeploy.
-export const revalidate = 300;
-// Static, refreshed by the revalidate above, and its Sanity read never cached (see below): with
-// force-static, a fetch with revalidate 0 is fetched fresh and does not turn the route dynamic.
-export const dynamic = "force-static";
+// The sitemap's entries, served as XML at /sitemap.xml by src/app/site-urls.xml/route.ts (through a
+// rewrite in next.config.ts), which rebuilds them every five minutes and at once when Sanity publishes
+// (src/app/api/revalidate). Deliberately nothing at src/app/sitemap.xml: Next.js treats any route there
+// as a metadata route, and Vercel served it as a file fixed at its first render (always a HIT, never
+// STALE, a Last-Modified header and the build's content after every refresh; 16 Dec 2026), so a
+// published article or case study waited for the next deployment. tests/sitemap-fresh.test.ts.
 
 const baseUrl = "https://studios.houseofsingh.com";
 
@@ -44,7 +44,7 @@ function priority(path: string): number {
   return 0.7;
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export async function sitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const entries = new Map<string, MetadataRoute.Sitemap[number]>();
   const add = (path: string, lastModified?: string) => {
     const url = `${baseUrl}${path}`;
@@ -94,4 +94,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   add("/insights", staticLastmod("/insights"));
 
   return [...entries.values()];
+}
+
+// The sitemap as XML, written here rather than with Next.js's internal resolveRouteData, which is not a
+// public API and could change in any upgrade. The same format the live sitemap has served since the
+// metadata file: the declaration, a urlset, and per URL loc, lastmod, changefreq and priority on lines of
+// their own, each value escaped. tests/sitemap-xml.test.ts compares it with entries of the live sitemap.
+type SitemapEntry = MetadataRoute.Sitemap[number];
+
+const XML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
+
+export function escapeXml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
+}
+
+export function sitemapXml(entries: SitemapEntry[]): string {
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+  for (const entry of entries) {
+    xml += "<url>\n";
+    xml += `<loc>${escapeXml(entry.url)}</loc>\n`;
+    if (entry.lastModified) {
+      const date = entry.lastModified instanceof Date ? entry.lastModified.toISOString() : entry.lastModified;
+      xml += `<lastmod>${escapeXml(date)}</lastmod>\n`;
+    }
+    if (entry.changeFrequency) xml += `<changefreq>${escapeXml(entry.changeFrequency)}</changefreq>\n`;
+    if (typeof entry.priority === "number") xml += `<priority>${entry.priority}</priority>\n`;
+    xml += "</url>\n";
+  }
+  return `${xml}</urlset>\n`;
 }
