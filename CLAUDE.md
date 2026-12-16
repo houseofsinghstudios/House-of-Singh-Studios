@@ -674,6 +674,14 @@ the least both steps accept (the deployStudio grant, no content write). Never pu
 the code. In short: `sanity schema deploy` and the external registration, yes, through the workflow; any other
 `sanity deploy`, never (the guard test allows only that command, with or without --schema-required, in every workflow and npm script).
 
+Dependency overrides (16 Dec 2026): package.json forces css-what ^8.1.0 under @sanity/cli 6.7.2, whose css-select 5.2.2
+asks for css-what 6, which has open advisories in selector parsing. css-what 8 is an ES module; Node 22.12 and later
+loads it through require, and the site runs on Node 22. tar is not overridden: tar 8 clears its alerts but breaks
+`sanity dataset export` (the content backup: "a path needs the cwd and fs options") and `sanity init --template`
+("extract needs input or file"), rechecked with tar 8.1.9 on 16 Dec 2026, so the tar alerts stay open until the
+Sanity 6 upgrade (see the "//" note in package.json). Remove the css-what override when that upgrade lands, if its CLI
+already depends on css-what 8 or later (tests/dependency-overrides.test.ts).
+
 Publishing refreshes the site at once: a webhook in sanity.io/manage posts to /api/revalidate, signed with
 SANITY_REVALIDATE_SECRET (set on Vercel and on the webhook). Without it, changes wait for each page's own refresh.
 
