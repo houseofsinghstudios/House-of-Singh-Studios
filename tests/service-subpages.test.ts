@@ -177,7 +177,7 @@ test("links between levels: only when sub pages exist, and every sub page links 
 });
 
 test("sitemap and llms.txt list only the sub pages that exist, under their pillar", () => {
-  assert.match(read("src/app/sitemap.ts"), /allSubpages\(\)\.forEach\(\(\{ path \}\) => add\(path, staticLastmod\(path\)\)\);/);
+  assert.match(read("src/lib/sitemap.ts"), /allSubpages\(\)\.forEach\(\(\{ path \}\) => add\(path, staticLastmod\(path\)\)\);/);
   const shipped = buildLlmsTxt([]).split("\n");
   const identity = shipped.findIndex((l) => l.includes("(https://studios.houseofsingh.com/services/brand-identity)"));
   assert.match(shipped[identity + 1], /^  - \[Logo design in Toronto: a mark built to work everywhere\]\(https:\/\/studios\.houseofsingh\.com\/services\/brand-identity\/logo-design\): Logo design in Toronto/);

@@ -278,7 +278,7 @@ test("the hub: its description names every live industry; one row per live indus
 });
 
 test("sitemap and llms.txt list only the industries that exist", () => {
-  const sitemap = read("src/app/sitemap.ts");
+  const sitemap = read("src/lib/sitemap.ts");
   assert.match(sitemap, /if \(industries\.length\) add\("\/industries", staticLastmod\("\/industries"\)\);/);
   assert.match(sitemap, /industries\.forEach\(\(\{ path \}\) => add\(path, staticLastmod\(path\)\)\);/);
   const lines = buildLlmsTxt([]).split("\n");

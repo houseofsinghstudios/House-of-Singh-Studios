@@ -8,12 +8,11 @@ import { getInitiatives } from "@/lib/sanity/initiatives";
 import { CASE_PAGE_GROQ } from "@/lib/initiatives/types";
 import { STATIC_PAGES, latestUpdatedAt, staticLastmod } from "@/lib/sitemap-dates";
 
-// Rebuilt every five minutes, and at once when Sanity publishes (src/app/api/revalidate), so a newly
-// published project or article appears without a redeploy.
-export const revalidate = 300;
-// Static, refreshed by the revalidate above, and its Sanity read never cached (see below): with
-// force-static, a fetch with revalidate 0 is fetched fresh and does not turn the route dynamic.
-export const dynamic = "force-static";
+// The sitemap's entries, served as XML by src/app/sitemap.xml/route.ts, which rebuilds them every five
+// minutes and at once when Sanity publishes (src/app/api/revalidate). This is deliberately not the
+// app/sitemap.ts metadata file: on Vercel that one was served as a file fixed at deploy (always a HIT,
+// never STALE, a Last-Modified header and the build's content after every refresh; 16 Dec 2026), so
+// a published article or case study waited for the next deployment. tests/sitemap-fresh.test.ts.
 
 const baseUrl = "https://studios.houseofsingh.com";
 
@@ -44,7 +43,7 @@ function priority(path: string): number {
   return 0.7;
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export async function sitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const entries = new Map<string, MetadataRoute.Sitemap[number]>();
   const add = (path: string, lastModified?: string) => {
     const url = `${baseUrl}${path}`;

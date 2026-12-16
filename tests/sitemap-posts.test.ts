@@ -8,7 +8,8 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { client } from "@/lib/sanity/client";
-import sitemap, { revalidate as sitemapRevalidate, dynamic as sitemapDynamic } from "@/app/sitemap";
+import { sitemapEntries as sitemap } from "@/lib/sitemap";
+import { revalidate as sitemapRevalidate, dynamic as sitemapDynamic } from "@/app/sitemap.xml/route";
 import { revalidate as llmsRevalidate, dynamic as llmsDynamic } from "@/app/llms.txt/route";
 import { getLlmsArticles } from "@/lib/sanity/articles";
 
@@ -59,7 +60,7 @@ test("both reads ask for revalidate 0, so neither sits in Next's fetch cache", a
   assert.equal(posts.length, 2, "the sitemap's read and llms.txt's read");
   for (const c of posts) assert.deepEqual(c.options, { next: { revalidate: 0 } }, c.query.slice(0, 40));
   // In the source too, so a later edit cannot slip a cached read back in.
-  assert.match(readFileSync("src/app/sitemap.ts", "utf8"), /sitemapQuery,\s*\{\},\s*\{ next: \{ revalidate: 0 \} \}/);
+  assert.match(readFileSync("src/lib/sitemap.ts", "utf8"), /sitemapQuery,\s*\{\},\s*\{ next: \{ revalidate: 0 \} \}/);
   assert.match(readFileSync("src/lib/sanity/articles.ts", "utf8"), /client\.fetch\(llmsArticlesQuery, \{\}, \{ next: \{ revalidate: 0 \} \}\)/);
 });
 

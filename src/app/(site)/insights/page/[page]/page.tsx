@@ -12,7 +12,7 @@ import "@/components/insights/insights.css";
 
 // The Insights archive, page 2 onwards: the posts "Load more" reveals on /insights, as plain pages
 // with plain links, so crawlers reach every post. Indexed and followed, each with its own title and
-// canonical; deliberately not in the sitemap (src/app/sitemap.ts). Page 1 is /insights itself.
+// canonical; deliberately not in the sitemap (src/lib/sitemap.ts). Page 1 is /insights itself.
 // Refreshed at most once a minute, and at once by the Sanity webhook (src/app/api/revalidate).
 export const revalidate = 60;
 export const dynamicParams = true;

@@ -230,7 +230,7 @@ test("queries: every case study query reads studio work, a case study page or a 
   }
   assert.match(projects, /client\.fetch<CaseStudyDoc\[\]>\(`\*\[\$\{STUDIO_CASE\} && defined\(slug\.current\)/, "the Insights cards");
   // The sitemap lists the pages, so shown pieces too; llms.txt never.
-  assert.match(read("src/app/sitemap.ts"), /"caseStudies": \*\[_type == "caseStudy" && \$\{CASE_PAGE_GROQ\}/);
+  assert.match(read("src/lib/sitemap.ts"), /"caseStudies": \*\[_type == "caseStudy" && \$\{CASE_PAGE_GROQ\}/);
 });
 
 test("proof: service, industry and What we do work never include an associate piece", () => {
