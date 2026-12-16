@@ -1,3 +1,4 @@
+import { BUSINESS_TYPE_DEFAULTS } from "@/lib/work-index";
 // Studio Associates: the Sanity model, and the guards that keep associate pieces out of every place
 // where the studio's own work is the proof, and (since Branch 4, Dec 2026) the surfaces that show them:
 // the piece page, credits, the /work tier, the About block and the careers sentence. Every surface
@@ -400,9 +401,9 @@ test("/work tier: never in the count, the matches, the choices or the homepage; 
   // Both views (Grid and Index) rank, count and offer studio work only (WorkViews, since Dec 2026).
   const views = read("src/components/work/index/WorkViews.tsx");
   assert.match(views, /rankProjects\(items, choice\)/);
-  assert.match(views, /businessOptions\(items, choice, choose\)/);
+  assert.match(views, /businessOptions\(items, types, choice, choose\)/);
   assert.match(views, /disciplineOptions\(items, choice, choose\)/);
-  assert.match(views, /statusText\(choice, matches\.length, rest\.length\)/);
+  assert.match(views, /statusText\(choice, types, matches\.length, rest\.length\)/);
   assert.match(read("src/components/work/index/WorkIndex.tsx"), /\[\.\.\.matches, \.\.\.rest, \.\.\.associates\]/, "the window follows the tier");
   const grid = read("src/components/work/index/WorkGrid.tsx");
   assert.match(grid, /\{associates\.length > 0 && \(\s*<Tier>\s*<ul className="wg-grid">\{associates\.map\(\(item\) => card\(item, hasChoice\)\)\}<\/ul>/, "the Grid's tier, last");
@@ -417,7 +418,7 @@ test("/work tier: never in the count, the matches, the choices or the homepage; 
   const pieces = toAssociatePieces([
     { title: "Piece one", slug: "piece-one", projectType: "associate", sector: "food-and-drink", heroLine: "A label system for a small press.", associateName: "Jane Doe" },
     { title: "No name", slug: "no-name", projectType: "associate" },
-  ]);
+  ], BUSINESS_TYPE_DEFAULTS);
   assert.deepEqual(pieces.map((p) => [p.project.slug, p.associate]), [["piece-one", "Jane Doe"]]);
   assert.match(read("src/components/work/index/work-items.ts"), /return \{ \.\.\.item, typeLabel: ASSOCIATE_TITLE, kind: ASSOCIATE_TITLE, line: associateLine\(item\.line, associate\) \};/);
   assert.equal(associateLine("A label system for a small press.", "Jane Doe"), "A label system for a small press by Jane Doe.");

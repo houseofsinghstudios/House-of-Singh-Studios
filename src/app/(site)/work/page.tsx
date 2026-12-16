@@ -10,6 +10,7 @@ import { toAssociateItems, toWorkItem } from "@/components/work/index/work-items
 import { getAssociatePieces } from "@/lib/sanity/associates";
 import { industryLinks } from "@/data/industries";
 import { getIndexProjects } from "@/lib/sanity/projects";
+import { getBusinessTypes } from "@/lib/sanity/business-types";
 import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
 import { PAGE_DESCRIPTIONS } from "@/lib/page-descriptions";
 
@@ -32,7 +33,10 @@ export const metadata: Metadata = {
 };
 
 export default async function WorkPage() {
-  const [projects, pieces] = await Promise.all([getIndexProjects(), getAssociatePieces()]);
+  // The business types (Studio "Business types", the coded defaults without them), read once and
+  // passed down: the projects' labels, the lists, the sentence and the status line all use them.
+  const types = await getBusinessTypes();
+  const [projects, pieces] = await Promise.all([getIndexProjects(types), getAssociatePieces(types)]);
   const items = projects.map(toWorkItem);
   // The Studio Associates tier after the index: its own list, never in the count, the matches or the
   // choices. Empty (and so nothing shown) while no associate piece is published.
@@ -55,8 +59,8 @@ export default async function WorkPage() {
             before it paints (html[data-work-view], work-grid.css) and the Index takes its place in the
             browser, with nothing on screen moving. */}
         <script dangerouslySetInnerHTML={{ __html: WORK_VIEW_SCRIPT }} />
-        <Suspense fallback={<WorkViews items={items} count={count} choice={{}} view="grid" industries={industries} associates={associates} fallback />}>
-          <WorkViewsFromUrl items={items} count={count} industries={industries} associates={associates} />
+        <Suspense fallback={<WorkViews items={items} types={types} count={count} choice={{}} view="grid" industries={industries} associates={associates} fallback />}>
+          <WorkViewsFromUrl items={items} types={types} count={count} industries={industries} associates={associates} />
         </Suspense>
       </section>
 

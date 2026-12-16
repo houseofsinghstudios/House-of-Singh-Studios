@@ -7,6 +7,7 @@ import StartSection from "@/components/homepage/start/StartSection";
 import { getHeroProjects, getIndexProjects, getWhatWeDoWork } from "@/lib/sanity/projects";
 import { WEBSITE_OG } from "@/lib/seo";
 import { getProofChapters } from "@/lib/sanity/testimonials";
+import { getBusinessTypes } from "@/lib/sanity/business-types";
 
 export const revalidate = 60;
 
@@ -27,12 +28,18 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [heroProjects, indexProjects, whatWeDoWork, proofChapters] = await Promise.all([getHeroProjects(), getIndexProjects(), getWhatWeDoWork(), getProofChapters()]);
+  // The business types are read once, for the projects' labels and Selected work's list.
+  const [heroProjects, [businessTypes, indexProjects], whatWeDoWork, proofChapters] = await Promise.all([
+    getHeroProjects(),
+    getBusinessTypes().then(async (types) => [types, await getIndexProjects(types)] as const),
+    getWhatWeDoWork(),
+    getProofChapters(),
+  ]);
 
   return (
     <>
       <HeroSection projects={heroProjects} />
-      <SelectedWorkSection projects={indexProjects} />
+      <SelectedWorkSection projects={indexProjects} types={businessTypes} />
       <WhatWeDoSection work={whatWeDoWork} />
       <ProofSection chapters={proofChapters} />
       <StartSection />

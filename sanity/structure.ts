@@ -13,6 +13,7 @@ const ORDERED_LISTS: Record<string, string> = {
   service: "Services (reference copy)",
   networkMember: "Network members",
   associate: "Studio Associates",
+  businessType: "Business types",
 };
 
 // Listed under a plural title of their own.

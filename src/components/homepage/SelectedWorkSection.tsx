@@ -6,7 +6,7 @@ import EditorialLabel from "@/components/ui/EditorialLabel";
 import HomeWorkIndex from "@/components/work/index/HomeWorkIndex";
 import { toWorkItem } from "@/components/work/index/work-items";
 import type { WorkItem } from "@/components/work/index/types";
-import { homeOrders, type IndexProject } from "@/lib/work-index";
+import { homeOrders, type BusinessType, type IndexProject } from "@/lib/work-index";
 import { industryLinks } from "@/data/industries";
 
 // As on /work, without the blurred placeholders: the window here waits for intent, so they would only
@@ -19,12 +19,12 @@ function homeItem(project: IndexProject, index: number): WorkItem {
 // The section is named by its h2, "See our work for your kind of business." (homepage audit H-19).
 const HEADING_ID = "selected-work-heading";
 
-export default function SelectedWorkSection({ projects }: { projects: IndexProject[] }) {
-  const orders = homeOrders(projects);
+export default function SelectedWorkSection({ projects, types }: { projects: IndexProject[]; types: BusinessType[] }) {
+  const orders = homeOrders(projects, types);
   if (orders.all.length === 0) return null;
   return (
     <section className="hw-section css-reveal" aria-labelledby={HEADING_ID}>
-      <HomeWorkIndex items={projects.map(homeItem)} orders={orders} label={<EditorialLabel number="01" text="Selected work" />} headingId={HEADING_ID} industries={industryLinks()} />
+      <HomeWorkIndex items={projects.map(homeItem)} types={types} orders={orders} label={<EditorialLabel number="01" text="Selected work" />} headingId={HEADING_ID} industries={industryLinks()} />
     </section>
   );
 }

@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMediaQuery, REDUCED_MOTION } from "@/lib/use-media-query";
-import { BUSINESS_TYPES, rankProjects, type IndexChoice } from "@/lib/work-index";
+import { rankProjects, visibleBusinessTypes, type BusinessType, type IndexChoice } from "@/lib/work-index";
 import type { ListId } from "./WorkSentence";
 import type { ChoiceOption } from "./WorkChoicePanel";
 import { useRowAtWindowEdge, useWorkWindow } from "./use-work-window";
@@ -30,12 +30,15 @@ export function option(items: readonly WorkItem[], key: string, label: string, c
   };
 }
 
-// "All work" and the five business types, each combined with the discipline chosen (if any).
-export function businessOptions(items: readonly WorkItem[], choice: IndexChoice, onChoose: Choose): ChoiceOption[] {
+// "All work" and the business types, each combined with the discipline chosen (if any). Only the types
+// with studio work somewhere in the portfolio (visibleBusinessTypes; the current choice always stays):
+// a type added in Studio shows once a project uses it. Within a discipline, a type without a match
+// stays, shown disabled.
+export function businessOptions(items: readonly WorkItem[], types: readonly BusinessType[], choice: IndexChoice, onChoose: Choose): ChoiceOption[] {
   const other = { discipline: choice.discipline };
   return [
     option(items, "all", "All work", other, !choice.sector, onChoose),
-    ...BUSINESS_TYPES.map((t) => option(items, t.id, t.label, { ...other, sector: t.id }, choice.sector === t.id, onChoose)),
+    ...visibleBusinessTypes(types, items, choice.sector).map((t) => option(items, t.id, t.label, { ...other, sector: t.id }, choice.sector === t.id, onChoose)),
   ];
 }
 

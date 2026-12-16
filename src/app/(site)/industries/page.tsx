@@ -8,6 +8,7 @@ import { SITE } from "@/lib/service-path";
 import { HUB, allIndustries } from "@/data/industries";
 import { industryRowGroups } from "@/lib/industry-rows";
 import { getAllProjectsGroupedByService } from "@/lib/sanity/projects";
+import { getBusinessTypes } from "@/lib/sanity/business-types";
 import "@/components/services/service-detail.css";
 
 // The industries hub: the H1, the intro and the shared industry rows (IndustryRows, the /services row
@@ -28,8 +29,8 @@ export const metadata: Metadata = {
 export default async function IndustriesPage() {
   // Without a live industry there is no hub (and none in the sitemap or llms.txt).
   if (allIndustries().length === 0) notFound();
-  const grouped = await getAllProjectsGroupedByService();
-  const groups = industryRowGroups(Object.values(grouped).flat());
+  const [grouped, types] = await Promise.all([getAllProjectsGroupedByService(), getBusinessTypes()]);
+  const groups = industryRowGroups(Object.values(grouped).flat(), undefined, undefined, types);
   return (
     <>
       <BreadcrumbSchema items={[{ name: "Home", url: SITE }, { name: "Industries", url: URL }]} />

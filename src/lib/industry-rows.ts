@@ -3,6 +3,7 @@
 // Commons work, the ones Sanity has). Never another page's projects. Guard: tests/industries-in-context.test.ts.
 import { INDUSTRIES, allIndustries, industryGroups, industryProjects, type Industries } from "@/data/industries";
 import { INDUSTRY_GROUP_MIN } from "@/data/industry-index";
+import { BUSINESS_TYPE_DEFAULTS, type BusinessType } from "@/lib/work-index";
 
 type Project = { slug: string; projectType?: string | null; image: string };
 
@@ -20,8 +21,9 @@ export function industryRows(projects: Project[], data: Industries = INDUSTRIES)
 }
 
 // The hub: grouped by business type when one type holds INDUSTRY_GROUP_MIN or more pages.
-export function industryRowGroups(projects: Project[], data: Industries = INDUSTRIES, groupMin = INDUSTRY_GROUP_MIN): IndustryRowGroup[] {
-  return industryGroups(groupMin, data).map((g) => ({ id: g.id, label: g.label, rows: g.items.map(({ slug, page, path }) => toRow(slug, path, page, projects)) }));
+// types: the business types (getBusinessTypes), for the group names and their order.
+export function industryRowGroups(projects: Project[], data: Industries = INDUSTRIES, groupMin = INDUSTRY_GROUP_MIN, types: readonly BusinessType[] = BUSINESS_TYPE_DEFAULTS): IndustryRowGroup[] {
+  return industryGroups(groupMin, data, types).map((g) => ({ id: g.id, label: g.label, rows: g.items.map(({ slug, page, path }) => toRow(slug, path, page, projects)) }));
 }
 
 export const caseStudyCount = (n: number) => `${n} case ${n === 1 ? "study" : "studies"}`;

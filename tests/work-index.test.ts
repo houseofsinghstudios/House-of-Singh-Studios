@@ -5,12 +5,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { heroObjectPosition } from "@/lib/homepage-hero";
 import {
-  BUSINESS_TYPES,
+  BUSINESS_TYPE_DEFAULTS,
   BUYER_DISCIPLINES,
   DEFAULT_BUSINESS_WORD,
   DEFAULT_DISCIPLINE_WORD,
   HOME_MAX,
-  SECTOR_OPTIONS,
   buyerDisciplines,
   homeSelection,
   indexImages,
@@ -45,26 +44,25 @@ const PORTFOLIO: IndexProjectDoc[] = [
   doc("studio-notes", { sector: "other", disciplines: ["video"], featured: true, homeOrder: 4, publishedAt: "2025-01-01T12:00:00.000Z" }),
   doc("no-type-yet", { disciplines: ["social-content"], featured: true, publishedAt: "2024-01-01T12:00:00.000Z" }),
 ];
-const projects = sortIndexProjects(PORTFOLIO.map(toIndexProject).filter((p): p is IndexProject => p !== null));
+const projects = sortIndexProjects(PORTFOLIO.map((d) => toIndexProject(d, BUSINESS_TYPE_DEFAULTS)).filter((p): p is IndexProject => p !== null));
 const slugs = (list: readonly { slug: string }[]) => list.map((p) => p.slug);
 
-test("the lists: five business types with their words, four buyer disciplines, and Other in Studio only", () => {
+test("the lists: the six default business types with their words, and four buyer disciplines", () => {
   // label: the lists. short: the sentence. word: the status line and everything else.
-  assert.deepEqual(BUSINESS_TYPES.map((t) => [t.id, t.label, t.short, t.word]), [
+  assert.deepEqual(BUSINESS_TYPE_DEFAULTS.map((t) => [t.id, t.label, t.short, t.word]), [
     ["food-and-drink", "Food and drink", "food and drink", "food and drink brands"],
     ["events", "Events", "events", "events"],
     ["beauty-and-fragrance", "Beauty and fragrance", "beauty and fragrance", "beauty and fragrance labels"],
     ["fashion-and-jewellery", "Fashion and jewellery", "fashion and jewellery", "fashion and jewellery houses"],
     ["home-and-lifestyle", "Home and lifestyle", "home and lifestyle", "home and lifestyle brands"],
+    ["health-and-wellness", "Health and wellness", "health and wellness", "health and wellness businesses"],
   ]);
   assert.equal(DEFAULT_BUSINESS_WORD, "your kind of business");
   assert.deepEqual(BUYER_DISCIPLINES.map((d) => d.id), ["identity", "packaging", "websites", "photography"]);
   // The /work line before a discipline is chosen: "Work for your kind of business in every discipline".
   assert.equal(DEFAULT_DISCIPLINE_WORD, "every discipline");
-  assert.deepEqual(SECTOR_OPTIONS.map((o) => o.value), ["food-and-drink", "events", "beauty-and-fragrance", "fashion-and-jewellery", "home-and-lifestyle", "other"]);
-  assert.equal(SECTOR_OPTIONS[5].title, "Other (shows on /work, but in no business type)");
-  // Studio titles: no hyphens or dashes.
-  for (const o of SECTOR_OPTIONS) assert.doesNotMatch(o.title, /[-‐‑‒–—―]/, o.title);
+  // Labels: no hyphens or dashes.
+  for (const t of BUSINESS_TYPE_DEFAULTS) assert.doesNotMatch(t.label, /[-‐‑‒–—―]/, t.label);
 });
 
 test("discipline mapping: Studio disciplines to buyer terms, each once, in a fixed order", () => {
@@ -93,14 +91,14 @@ test("a project as the index shows it: label, delivered line, year, type", () =>
   assert.equal(projects.find((p) => p.slug === "christmas-carnival")!.year, 2023);
   assert.equal(tairn.year, null, "no year set, though published in 2026");
   assert.equal(tairn.publishedAt, "2026-10-14T12:00:00.000Z");
-  assert.equal(toIndexProject({ title: "T", slug: "t", year: Number.NaN })!.year, null);
+  assert.equal(toIndexProject({ title: "T", slug: "t", year: Number.NaN }, BUSINESS_TYPE_DEFAULTS)!.year, null);
   assert.equal(projects.find((p) => p.slug === "nivora")!.isExploration, true);
   // No business type set in Studio reads as Other, with no label.
   const untyped = projects.find((p) => p.slug === "no-type-yet")!;
   assert.equal(untyped.sector, "other");
   assert.equal(untyped.sectorLabel, "");
-  assert.equal(toIndexProject({ slug: "x" }), null, "no title");
-  assert.equal(toIndexProject({ title: "X" }), null, "no slug");
+  assert.equal(toIndexProject({ slug: "x" }, BUSINESS_TYPE_DEFAULTS), null, "no title");
+  assert.equal(toIndexProject({ title: "X" }, BUSINESS_TYPE_DEFAULTS), null, "no slug");
 });
 
 test("the index order: client work first, then explorations, then newest, then title", () => {
@@ -157,7 +155,7 @@ test("homeSelection with a business type: every match from the whole portfolio f
   assert.deepEqual(slugs(food).slice(3), ["nivora", "studio-notes", "marell-studio"]);
   assert.equal(new Set(slugs(food)).size, HOME_MAX);
   // A business type with more than six matches still returns six, all matches.
-  const many = Array.from({ length: 8 }, (_, i) => toIndexProject(doc(`events-${i}`, { sector: "events" }))!);
+  const many = Array.from({ length: 8 }, (_, i) => toIndexProject(doc(`events-${i}`, { sector: "events" }), BUSINESS_TYPE_DEFAULTS)!);
   assert.deepEqual(homeSelection([...projects, ...many], "events").map((p) => p.sector), Array(HOME_MAX).fill("events"));
 });
 
@@ -209,12 +207,12 @@ test("images carry the editor's hotspot and crop, so the focal point works as in
 });
 
 test("parseWorkParams: ?for= a business type and ?in= a discipline; unknown values are ignored", () => {
-  assert.deepEqual(parseWorkParams(new URLSearchParams("for=food-and-drink&in=packaging")), { sector: "food-and-drink", discipline: "packaging" });
-  assert.deepEqual(parseWorkParams({ for: "events" }), { sector: "events" });
-  assert.deepEqual(parseWorkParams({ in: ["websites", "packaging"] }), { discipline: "websites" }, "the first of a repeated value");
-  assert.deepEqual(parseWorkParams(new URLSearchParams("for=other&in=video")), {}, "Other is no business type; video is no buyer discipline");
-  assert.deepEqual(parseWorkParams(new URLSearchParams("for=FOOD-AND-DRINK&in=")), {});
-  assert.deepEqual(parseWorkParams({}), {});
+  assert.deepEqual(parseWorkParams(new URLSearchParams("for=food-and-drink&in=packaging"), BUSINESS_TYPE_DEFAULTS), { sector: "food-and-drink", discipline: "packaging" });
+  assert.deepEqual(parseWorkParams({ for: "events" }, BUSINESS_TYPE_DEFAULTS), { sector: "events" });
+  assert.deepEqual(parseWorkParams({ in: ["websites", "packaging"] }, BUSINESS_TYPE_DEFAULTS), { discipline: "websites" }, "the first of a repeated value");
+  assert.deepEqual(parseWorkParams(new URLSearchParams("for=other&in=video"), BUSINESS_TYPE_DEFAULTS), {}, "Other is no business type; video is no buyer discipline");
+  assert.deepEqual(parseWorkParams(new URLSearchParams("for=FOOD-AND-DRINK&in="), BUSINESS_TYPE_DEFAULTS), {});
+  assert.deepEqual(parseWorkParams({}, BUSINESS_TYPE_DEFAULTS), {});
 });
 
 test("Studio: the Work index fieldset, collapsed, after the Homepage hero, with its three fields", () => {
@@ -224,11 +222,13 @@ test("Studio: the Work index fieldset, collapsed, after the Homepage hero, with 
   assert.match(schema, /name: "workIndex",\s*title: "Work index",[\s\S]*?options: \{ collapsible: true, collapsed: true \}/);
   // From the field to the next top level field (four spaces in), so nested fields stay inside.
   const field = (name: string) => schema.slice(schema.indexOf(`name: "${name}",`), schema.indexOf("\n    defineField({", schema.indexOf(`name: "${name}",`)));
-  assert.match(field("sector"), /title: "Business type",[\s\S]*fieldset: "workIndex"[\s\S]*options: \{ list: SECTOR_OPTIONS, layout: "radio" \}/);
+  assert.match(field("businessType"), /title: "Business type",\s*type: "reference",\s*to: \[\{ type: "businessType" \}\],\s*fieldset: "workIndex"/);
+  // The old string stays, hidden and read only, until every project has its reference.
+  assert.match(field("sector"), /title: "Business type \(old\)",[\s\S]*fieldset: "workIndex",\s*hidden: true,\s*readOnly: true/);
   assert.match(field("indexImages"), /title: "Index images",[\s\S]*fieldset: "workIndex"[\s\S]*hotspot: true[\s\S]*rule\.required\(\)[\s\S]*rule\.max\(INDEX_IMAGE_MAX\)/);
   assert.match(field("homeOrder"), /title: "Homepage order",\s*type: "number",\s*fieldset: "workIndex"/);
   // The hero fields come first, in order, then the work index fields.
-  const order = ["heroFit", "sector", "indexImages", "homeOrder", "serviceCategories"].map((n) => schema.indexOf(`name: "${n}",`));
+  const order = ["heroFit", "businessType", "sector", "indexImages", "homeOrder", "serviceCategories"].map((n) => schema.indexOf(`name: "${n}",`));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   // The stale hero wording is gone.
   assert.doesNotMatch(schema, /name in the homepage list|fits the homepage list|when a visitor picks this field/);

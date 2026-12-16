@@ -9,10 +9,9 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useInBrowser } from "@/lib/use-in-browser";
 import IntentLink from "@/components/IntentLink";
 import { track } from "@/lib/analytics";
-import { useHomeSector } from "@/lib/home-choice";
+import { useHomeBusinessLabel } from "@/lib/home-choice";
 import { CHIP_SERVICES, FIRST_QUESTION, START_COPY, chipAnnouncement, chipLabel, countText, laterQuestions, planHref, startedText, toggleChip } from "@/lib/home-start";
 import type { ServiceId } from "@/lib/project-planner/types";
-import { BUSINESS_TYPES } from "@/lib/work-index";
 
 // Values that exist only in the browser: the server (and hydration) sees the second snapshot, the browser
 // the first, so nothing mismatches.
@@ -86,8 +85,7 @@ export default function StartSheet() {
   const [selected, setSelected] = useState<ServiceId[]>([]);
   const [live, setLive] = useState("");
   const started = useStarted();
-  const sector = useHomeSector();
-  const business = BUSINESS_TYPES.find((t) => t.id === sector)?.label;
+  const business = useHomeBusinessLabel();
   const { ref, armed, entered } = useEntrance();
   const first = business ? 1 : 0;
 

@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { GRID_LINE_MAX, gridCardLine, parseWorkParams, parseWorkView, toIndexProject, workHref } from "@/lib/work-index";
+import { BUSINESS_TYPE_DEFAULTS } from "@/lib/work-index";
 
 const read = (f: string) => readFileSync(f, "utf8");
 const DIR = "src/components/work/index";
@@ -21,11 +22,11 @@ test("the view: the Grid by default, the Index only with ?view=index, never writ
   assert.equal(workHref({}, "index"), "/work?view=index");
   assert.equal(workHref({ sector: "food-and-drink", discipline: "packaging" }, "index"), "/work?for=food-and-drink&in=packaging&view=index");
   // The view is not part of the choice: the choice parser (and the homepage) never see it.
-  assert.deepEqual(parseWorkParams(new URLSearchParams("for=events&view=index")), { sector: "events" });
+  assert.deepEqual(parseWorkParams(new URLSearchParams("for=events&view=index"), BUSINESS_TYPE_DEFAULTS), { sector: "events" });
   const views = read(`${DIR}/WorkViews.tsx`);
   assert.match(views, /router\.replace\(workHref\(next, view\), \{ scroll: false \}\)/, "a new choice keeps the view");
   assert.match(views, /router\.replace\(workHref\(choice, next\), \{ scroll: false \}\)/, "a new view keeps the choice");
-  assert.match(views, /return \{ choice: parseWorkParams\(p\), view: parseWorkView\(p\) \};/);
+  assert.match(views, /return \{ choice: parseWorkParams\(p, props\.types\), view: parseWorkView\(p\) \};/);
 });
 
 test("the one line: the Studio Grid line, else the business type and the first three deliverables", () => {
@@ -36,15 +37,15 @@ test("the one line: the Studio Grid line, else the business type and the first t
   assert.equal(gridCardLine(undefined, "", null), "", "nothing at all");
   assert.equal(gridCardLine(undefined, "Events", ["Stage design", "TEDx talk graphics", "UI kit"]), "Events. Stage design, TEDx talk graphics, UI kit.", "names and acronyms keep their capitals");
   assert.equal(gridCardLine(undefined, "Events", ["logo design."]), "Events. Logo design.", "sentence case, one full stop");
-  const project = toIndexProject({ title: "Lenta Gelato", slug: "lenta-gelato", sector: "food-and-drink", deliverables: ["Logo and mascot", "Brand guidelines", "Packaging system"] });
+  const project = toIndexProject({ title: "Lenta Gelato", slug: "lenta-gelato", sector: "food-and-drink", deliverables: ["Logo and mascot", "Brand guidelines", "Packaging system"] }, BUSINESS_TYPE_DEFAULTS);
   assert.equal(project?.gridLine, "Food and drink. Logo and mascot, brand guidelines, packaging system.");
-  assert.equal(toIndexProject({ title: "X", slug: "x", gridLine: "  Our own line.  " })?.gridLine, "Our own line.");
+  assert.equal(toIndexProject({ title: "X", slug: "x", gridLine: "  Our own line.  " }, BUSINESS_TYPE_DEFAULTS)?.gridLine, "Our own line.");
   // Studio: an optional field in the Work index fieldset, at most 70 characters, with the owner's words.
   assert.equal(GRID_LINE_MAX, 70);
   const schema = read("sanity/schemas/caseStudy.ts");
   assert.match(schema, /name: "gridLine",\s*title: "Grid line",\s*type: "string",\s*fieldset: "workIndex",\s*description: "One line shown when someone points at the project in the Work grid\. Leave empty to use the business type and the first three deliverables\.",\s*validation: \(rule\) => rule\.max\(GRID_LINE_MAX\),/);
   // The schema reads the limit from a file the schema deploy workflow already watches.
-  assert.match(schema, /import \{ GRID_LINE_MAX, INDEX_IMAGE_MAX, SECTOR_OPTIONS \} from "\.\.\/\.\.\/src\/lib\/work-index";/);
+  assert.match(schema, /import \{ GRID_LINE_MAX, INDEX_IMAGE_MAX \} from "\.\.\/\.\.\/src\/lib\/work-index";/);
   const query = read("src/lib/sanity/projects.ts");
   assert.match(query, /gridLine,\s*"deliverables": deliverables\[0\.\.\.3\],/);
 });
@@ -58,7 +59,7 @@ test("the Grid: never a website mockup, never an associate piece counted, matche
   assert.match(grid, /\{associates\.length > 0 && \(\s*<Tier>/, "the tier comes last, under its own heading");
   const views = read(`${DIR}/WorkViews.tsx`);
   assert.match(views, /rankProjects\(items, choice\)/, "only studio work is ranked");
-  assert.match(views, /businessOptions\(items, choice, choose\)/, "only studio work is offered");
+  assert.match(views, /businessOptions\(items, types, choice, choose\)/, "only studio work is offered");
   assert.match(read("src/app/(site)/work/page.tsx"), /const count = String\(items\.length\)\.padStart\(2, "0"\);/, "Work (10) counts studio work only");
 });
 
@@ -114,7 +115,7 @@ test("the switch: a group named View, two pressed buttons, needs JavaScript, 44p
 
 test("no JavaScript: the Grid in the default order, and a ?view=index link never flashes it", () => {
   const page = read("src/app/(site)/work/page.tsx");
-  assert.match(page, /<Suspense fallback=\{<WorkViews items=\{items\} count=\{count\} choice=\{\{\}\} view="grid"/);
+  assert.match(page, /<Suspense fallback=\{<WorkViews items=\{items\} types=\{types\} count=\{count\} choice=\{\{\}\} view="grid"/);
   assert.match(page, /const WORK_VIEW_SCRIPT = `if\(new URLSearchParams\(location\.search\)\.get\("view"\)==="index"\)document\.documentElement\.setAttribute\("data-work-view","index"\)`;/);
   assert.ok(page.indexOf("WORK_VIEW_SCRIPT }} />") < page.indexOf("<Suspense"), "the script runs before the fallback paints");
   assert.match(read(`${DIR}/work-grid.css`), /html\[data-work-view="index"\] \[data-fallback\] \.wg \{\s*visibility: hidden;/);
