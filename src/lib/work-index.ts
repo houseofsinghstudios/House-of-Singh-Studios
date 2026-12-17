@@ -367,13 +367,12 @@ export function rankProjects<T extends Pick<IndexProject, "sector" | "discipline
 
 const homeRank = (p: Pick<IndexProject, "homeOrder">) => (typeof p.homeOrder === "number" ? p.homeOrder : Infinity);
 
-// The homepage six. No business type: the projects with "Show on Homepage" on, by Homepage order
-// (no number last), then in index order. A business type: every project of that type from the whole
-// portfolio first, then the usual six fill the places left, six in total.
-export function homeSelection<T extends IndexProject>(projects: readonly T[], sector?: BusinessTypeId): T[] {
+// The homepage six (Selected work, a manual scroll row since 16 Dec 2026): the projects with "Show on
+// Homepage" on, by Homepage order (no number last), then in index order, six at most.
+export function homeSelection<T extends IndexProject>(projects: readonly T[]): T[] {
   const ordered = sortIndexProjects(projects);
   const position = new Map(ordered.map((p, i) => [p, i]));
-  const featured = ordered
+  return ordered
     .filter((p) => p.featured)
     .sort((a, b) => {
       const ra = homeRank(a);
@@ -381,13 +380,6 @@ export function homeSelection<T extends IndexProject>(projects: readonly T[], se
       return (ra === rb ? 0 : ra - rb) || (position.get(a) ?? 0) - (position.get(b) ?? 0);
     })
     .slice(0, HOME_MAX);
-  if (!sector) return featured;
-  const picked = rankProjects(ordered, { sector }).matches.slice(0, HOME_MAX);
-  for (const p of featured) {
-    if (picked.length === HOME_MAX) break;
-    if (!picked.includes(p)) picked.push(p);
-  }
-  return picked;
 }
 
 // ── The address bar: /work?for=food-and-drink&in=packaging ──
@@ -477,39 +469,18 @@ export function frameCode(projectNumber: number, imageIndex: number): string {
   return `${String(projectNumber).padStart(2, "0")}${String.fromCharCode(65 + imageIndex)}`;
 }
 
-// ── The homepage's Selected work: a short Living Index ──
+// ── The homepage's Selected work: a manual scroll row ──
 
-// "all", or a business type's id.
-export type HomeKey = string;
-
-// The homepage six for every choice, as slugs in order. Worked out on the server, where the Studio
-// fields homeSelection reads (Show on Homepage, Homepage order) are; the browser gets only the slugs.
-export function homeOrders(projects: readonly IndexProject[], types: readonly BusinessType[]): Record<HomeKey, string[]> {
-  const orders: Record<HomeKey, string[]> = { all: homeSelection(projects).map((p) => p.slug) };
-  for (const t of types) orders[t.id] = homeSelection(projects, t.id).map((p) => p.slug);
-  return orders;
+// The closing link's words: "All work (08)", the count of studio work across the whole portfolio.
+export function homeAllWorkText(count: number): string {
+  return `All work (${String(count).padStart(2, "0")})`;
 }
 
-// The rows as the homepage shows them, numbered 1 to 6 in the order shown (not the /work number).
-// With a business type: its matches first, then the rest ("More from the studio").
-export function homeRows<T extends { slug: string; sector: SectorId; number: number }>(
-  items: readonly T[],
-  order: readonly string[],
-  sector?: BusinessTypeId,
-): { matches: T[]; rest: T[] } {
-  const bySlug = new Map(items.map((p) => [p.slug, p]));
-  const shown = order.flatMap((slug) => bySlug.get(slug) ?? []).map((p, i) => ({ ...p, number: i + 1 }));
-  if (!sector) return { matches: [], rest: shown };
-  return { matches: shown.filter((p) => p.sector === sector), rest: shown.filter((p) => p.sector !== sector) };
-}
-
-// The closing link: "All work (08)" to /work, or "All work for food and drink (03)" to
-// /work?for=food-and-drink, so /work opens with the same choice. count: across the whole portfolio.
-export function homeAllWorkLink(types: readonly BusinessType[], sector: BusinessTypeId | undefined, count: number): { text: string; href: string } {
-  const type = businessType(types, sector);
-  const n = String(count).padStart(2, "0");
-  if (!type) return { text: `All work (${n})`, href: workHref({}) };
-  return { text: `All work for ${type.label.toLowerCase()} (${n})`, href: workHref({ sector: type.id }) };
+// The small label on the right of a card's name: client work shows its business type ("Food and
+// drink"; nothing for Other work), anything else its type label as the Grid shows them ("Studio
+// exploration", "Parallel", "Commons").
+export function homeCardLabel(project: Pick<IndexProject, "projectType" | "sectorLabel">): string {
+  return project.projectType === "client" ? project.sectorLabel : workKindLabel(project.projectType);
 }
 
 // The invitation row's "(Your market)" links: the live industry pages for the chosen business type,

@@ -1,24 +1,27 @@
-// The homepage's (01) Selected work, a short Living Index: the six for each choice as rendered
-// (numbers 01 to 06 in the order shown), the closing link with and without a choice, and the
-// structure (server section, h2 sentence, no address change, one view transition name per project).
+// The homepage's (01) Selected work, a manual scroll row since 16 Dec 2026 (owner decision: no auto
+// rotating carousels; a manual scroll row for work is allowed, and it never moves on its own): six at
+// most from Homepage order, no business type choice, no timer that moves the track, the arrows' names,
+// the drag's click guard, the card, the spacing and the analytics.
 // Run with: npm run test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   BUSINESS_TYPE_DEFAULTS,
-  homeAllWorkLink,
-  homeOrders,
-  homeRows,
-  rankProjects,
+  HOME_MAX,
+  homeAllWorkText,
+  homeCardLabel,
+  homeSelection,
   sortIndexProjects,
   toIndexProject,
   type IndexProject,
   type IndexProjectDoc,
 } from "@/lib/work-index";
+import { DRAG_THRESHOLD, settleLeft } from "@/lib/home-work-row";
 
 const read = (file: string) => readFileSync(file, "utf8");
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const DIR = "src/components/homepage/selected-work";
 
 const doc = (slug: string, extra: Partial<IndexProjectDoc> = {}): IndexProjectDoc => ({
   title: slug,
@@ -28,93 +31,193 @@ const doc = (slug: string, extra: Partial<IndexProjectDoc> = {}): IndexProjectDo
   featuredImage: { id: `${slug}-cover`, url: `https://cdn.sanity.io/images/x/y/${slug}.jpg`, width: 1200, height: 900, alt: slug },
   ...extra,
 });
-// Eight projects: six featured with a Homepage order, two food and drink projects not featured.
+// Nine projects: seven featured with a Homepage order (one too many), two food and drink not featured.
 const PORTFOLIO = sortIndexProjects(
   [
-    doc("floreans", { sector: "food-and-drink", featured: true, homeOrder: 3, publishedAt: "2026-11-18T12:00:00.000Z" }),
-    doc("carnival", { sector: "events", featured: true, homeOrder: 6, publishedAt: "2026-11-17T12:00:00.000Z" }),
+    doc("floreans", { sector: "food-and-drink", featured: true, homeOrder: 3 }),
+    doc("carnival", { sector: "events", featured: true, homeOrder: 6 }),
     doc("marell", { sector: "fashion-and-jewellery", featured: true, homeOrder: 1 }),
     doc("tairn", { sector: "home-and-lifestyle", featured: true, homeOrder: 2 }),
     doc("three", { sector: "beauty-and-fragrance", featured: true, homeOrder: 4 }),
     doc("trilokchand", { sector: "fashion-and-jewellery", featured: true, homeOrder: 5 }),
-    doc("bruno", { sector: "food-and-drink", publishedAt: "2026-09-01T12:00:00.000Z" }),
-    doc("olive", { sector: "food-and-drink", publishedAt: "2026-08-01T12:00:00.000Z" }),
+    doc("lenta", { sector: "food-and-drink", featured: true, homeOrder: 7, projectType: "exploration" }),
+    doc("bruno", { sector: "food-and-drink" }),
+    doc("olive", { sector: "food-and-drink" }),
   ]
     .map((d) => toIndexProject(d, BUSINESS_TYPE_DEFAULTS))
     .filter((p): p is IndexProject => p !== null),
 );
-// As the browser gets them: the /work number from the index order (the homepage renumbers).
-const ITEMS = PORTFOLIO.map((p, i) => ({ slug: p.slug, sector: p.sector, number: i + 1 }));
-const ORDERS = homeOrders(PORTFOLIO, BUSINESS_TYPE_DEFAULTS);
-const view = (rows: { matches: { slug: string; number: number }[]; rest: { slug: string; number: number }[] }) =>
-  [...rows.matches, ...rows.rest].map((p) => `${String(p.number).padStart(2, "0")} ${p.slug}`);
 
-test("no choice: the six featured by Homepage order, numbered 01 to 06 as shown", () => {
-  assert.deepEqual(view(homeRows(ITEMS, ORDERS.all)), ["01 marell", "02 tairn", "03 floreans", "04 three", "05 trilokchand", "06 carnival"]);
-  assert.equal(homeRows(ITEMS, ORDERS.all).matches.length, 0);
+test("six at most, the Show on Homepage projects by Homepage order", () => {
+  assert.equal(HOME_MAX, 6);
+  assert.deepEqual(homeSelection(PORTFOLIO).map((p) => p.slug), ["marell", "tairn", "floreans", "three", "trilokchand", "carnival"]);
+  // Fewer featured, fewer cards: nothing fills the row from the rest.
+  assert.deepEqual(homeSelection(PORTFOLIO.filter((p) => p.slug !== "marell" && p.slug !== "lenta")).length, 5);
+  assert.equal(homeSelection.length, 1, "no business type argument");
 });
 
-test("a business type: every match from the whole portfolio first, then the curated six fill to six", () => {
-  const rows = homeRows(ITEMS, ORDERS["food-and-drink"], "food-and-drink");
-  assert.deepEqual(rows.matches.map((p) => p.slug), ["floreans", "bruno", "olive"], "matches in index order, featured or not");
-  assert.deepEqual(view(rows), ["01 floreans", "02 bruno", "03 olive", "04 marell", "05 tairn", "06 three"]);
-  // Every business type: six rows, numbered 01 to 06, matches before the rest.
-  for (const t of BUSINESS_TYPE_DEFAULTS) {
-    const r = homeRows(ITEMS, ORDERS[t.id], t.id);
-    assert.equal(r.matches.length + r.rest.length, 6, t.id);
-    assert.deepEqual([...r.matches, ...r.rest].map((p) => p.number), [1, 2, 3, 4, 5, 6], t.id);
-    assert.ok(r.matches.every((p) => p.sector === t.id) && r.rest.every((p) => p.sector !== t.id), t.id);
+test("no business type choice anywhere in the row, and nothing shared with Start from it", () => {
+  const files = ["SelectedWorkSection.tsx", "HomeWorkRow.tsx", "HomeWorkCard.tsx", "use-row-scroll.ts", "use-row-drag.ts", "use-row-hint.ts"];
+  for (const f of files) {
+    const c = code(`${DIR}/${f}`);
+    assert.doesNotMatch(c, /Choice|WorkChoicePanel|sentenceWords|setHomeMarket|home-choice|businessType|useRouter|history\./, f);
+  }
+  for (const gone of ["src/components/work/index/HomeWorkIndex.tsx", "src/components/work/index/home-work.css", "src/components/homepage/SelectedWorkSection.tsx"]) {
+    assert.equal(existsSync(gone), false, gone);
   }
 });
 
-test("the closing link: all work, or all work for the chosen type, carried to /work?for=", () => {
-  assert.deepEqual(homeAllWorkLink(BUSINESS_TYPE_DEFAULTS, undefined, PORTFOLIO.length), { text: "All work (08)", href: "/work" });
-  const food = rankProjects(PORTFOLIO, { sector: "food-and-drink" }).matches.length;
-  assert.deepEqual(homeAllWorkLink(BUSINESS_TYPE_DEFAULTS, "food-and-drink", food), { text: "All work for food and drink (03)", href: "/work?for=food-and-drink" });
-  assert.deepEqual(homeAllWorkLink(BUSINESS_TYPE_DEFAULTS, "events", 1), { text: "All work for events (01)", href: "/work?for=events" });
-  for (const t of BUSINESS_TYPE_DEFAULTS) assert.doesNotMatch(homeAllWorkLink(BUSINESS_TYPE_DEFAULTS, t.id, 1).text, /[-‐‑‒–—―]/);
+test("no timer moves the track: only the visitor scrolls it (and the phone hint, once, by CSS)", () => {
+  for (const f of ["HomeWorkRow.tsx", "HomeWorkCard.tsx", "use-row-scroll.ts", "use-row-drag.ts", "use-row-hint.ts"]) {
+    const c = code(`${DIR}/${f}`);
+    assert.doesNotMatch(c, /setInterval/, f);
+    // The only timeouts: the click guard's reset and the snap's return after a drag.
+    for (const m of c.matchAll(/setTimeout\(([^;]*)/g)) assert.match(m[1], /swallow = false|done/, `${f}: ${m[1]}`);
+    // One frame's wait, only for keyboard focus: the reveal checks after the browser's own focus scroll.
+    assert.equal((c.match(/requestAnimationFrame/g) || []).length, f === "use-row-scroll.ts" ? 1 : 0, f);
+  }
+  // scrollBy and scrollTo run only from an arrow, a drag's release, keyboard focus or Shift and the wheel.
+  const scroll = code(`${DIR}/use-row-scroll.ts`);
+  assert.equal((scroll.match(/\.scroll(By|To)\(/g) || []).length, 3);
+  // The hint moves the cards by transform, once a session, never on desktop or with reduced motion.
+  const hint = code(`${DIR}/use-row-hint.ts`);
+  assert.match(hint, /if \(!row \|\| reduced \|\| seen\(\)\) return;/);
+  assert.match(hint, /\(max-width: 1080px\) and \(hover: none\) and \(pointer: coarse\)/);
+  assert.match(hint, /threshold: 0\.5/);
+  assert.match(hint, /window\.sessionStorage\.getItem\(HINT_KEY\)/);
+  assert.match(hint, /try \{\s*window\.sessionStorage\.setItem\(HINT_KEY, "1"\);\s*\} catch/);
+  const css = read(`${DIR}/selected-work.css`);
+  assert.match(css, /\.sw-row\[data-hint\] \.sw-card \{\s*animation: sw-hint 1\.6s cubic-bezier\(0\.23, 1, 0\.32, 1\);/);
+  assert.match(css, /@keyframes sw-hint \{\s*50% \{ transform: translateX\(-64px\); \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.sw-row\[data-hint\] \.sw-card \{\s*animation: none;/);
 });
 
-test("structure: a server section, the h2 sentence in the island, rows as h3 links, no address change", () => {
-  const section = code("src/components/homepage/SelectedWorkSection.tsx");
+test("the arrows: named Previous projects and Next projects, aria-disabled at an end, hidden when every card fits", () => {
+  const row = code(`${DIR}/HomeWorkRow.tsx`);
+  assert.match(row, /arrow\(-1, "Previous projects", ends\.start\)/);
+  assert.match(row, /arrow\(1, "Next projects", ends\.end\)/);
+  assert.match(row, /<span className="sr-only">\{name\}<\/span>/);
+  assert.match(row, /aria-disabled=\{disabled \|\| undefined\}/);
+  assert.doesNotMatch(row, /disabled=\{disabled\}/, "still focusable at an end");
+  assert.match(row, /className="sw-arrows needs-js" data-fits=\{ends\.fits \|\| undefined\}/);
+  assert.match(row, /<svg className="sw-arrow-icon" width="22" height="12"[^>]*aria-hidden="true">/);
+  assert.match(row, /strokeWidth="1\.5"/);
+  const scroll = code(`${DIR}/use-row-scroll.ts`);
+  // At an end an arrow does nothing; otherwise one card, instant with reduced motion.
+  assert.match(scroll, /if \(\(direction < 0 && at\.start\) \|\| \(direction > 0 && at\.end\)\) return;/);
+  assert.match(scroll, /const behavior: ScrollBehavior = reduced \? "auto" : "smooth";/);
+  const css = read(`${DIR}/selected-work.css`);
+  assert.match(css, /\.sw-arrow \{[^}]*width: 44px;\s*height: 44px;[^}]*border: 0;/);
+  assert.match(css, /\.sw-arrows\[data-fits\] \{\s*visibility: hidden;/, "their space kept");
+  assert.match(css, /\.sw-arrow\[aria-disabled="true"\] \{\s*color: var\(--text-muted\);/);
+  assert.match(css, /transform: translateX\(4px\);/);
+});
+
+test("the drag: more than 6px starts it, it settles on a card, and the click after it is swallowed", () => {
+  assert.equal(DRAG_THRESHOLD, 6);
+  // Cards 400px apart, the row 2000px long: a release near a card settles on it, leaning with the drag.
+  assert.equal(settleLeft(90, 400, 2000, 1), 400, "a third of a card on goes on");
+  assert.equal(settleLeft(90, 400, 2000, -1), 0);
+  assert.equal(settleLeft(1990, 400, 1900, 1), 1900, "never past the end");
+  assert.equal(settleLeft(-20, 400, 1900, -1), 0, "never before the start");
+  const drag = code(`${DIR}/use-row-drag.ts`);
+  assert.match(drag, /if \(e\.pointerType !== "mouse" \|\| e\.button !== 0\) return;/, "touch keeps the native swipe");
+  assert.match(drag, /if \(Math\.abs\(dx\) <= DRAG_THRESHOLD\) return;/);
+  assert.match(drag, /swallow = true;\s*setTimeout\(\(\) => \{ swallow = false; \}, 0\);/);
+  assert.match(drag, /const click = \(e: MouseEvent\) => \{\s*if \(!swallow\) return;\s*e\.preventDefault\(\);\s*e\.stopPropagation\(\);/);
+  assert.match(drag, /row\.addEventListener\("click", click, true\);/);
+  assert.match(drag, /row\.addEventListener\("scrollend", done, \{ once: true \}\);\s*setTimeout\(done, reduced \? 0 : 700\);/, "the snap always comes back");
+  assert.match(drag, /const dragStart = \(e: DragEvent\) => e\.preventDefault\(\);/);
+  const card = code(`${DIR}/HomeWorkCard.tsx`);
+  assert.equal((card.match(/draggable=\{false\}/g) || []).length, 3, "both images and the link");
+  const css = read(`${DIR}/selected-work.css`);
+  assert.match(css, /\.sw-row\[data-dragging\] \{\s*scroll-snap-type: none;/);
+});
+
+test("the track: native scroll with snap, the bleed, Lenis leaving sideways gestures alone, Shift and the wheel", () => {
+  const css = read(`${DIR}/selected-work.css`);
+  assert.match(css, /\.sw-row \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;[^}]*overscroll-behavior-x: contain;[^}]*scrollbar-width: none;/);
+  assert.match(css, /\.sw-card \{[^}]*scroll-snap-align: start;/);
+  assert.match(css, /margin: 16px calc\(-1 \* var\(--page-px\)\) -8px -8px;\s*padding: 8px var\(--page-px\) 8px 8px;/, "to the window's right edge");
+  // 2.5 cards with 24px gaps above 1080px (capped at the 1440 layout), 1.35 with 16px at 1080px and below.
+  assert.match(css, /--sw-card: min\(calc\(\(100cqw - 2 \* var\(--sw-gap\)\) \/ 2\.5\), 465px\);/);
+  assert.match(css, /@media \(max-width: 1080px\) \{[\s\S]*--sw-gap: 16px;\s*--sw-card: calc\(\(100cqw - var\(--sw-gap\)\) \/ 1\.35\);/);
+  const row = code(`${DIR}/HomeWorkRow.tsx`);
+  assert.match(row, /<ul className="sw-row" ref=\{rowRef\} data-lenis-prevent-horizontal="">/);
+  const scroll = code(`${DIR}/use-row-scroll.ts`);
+  assert.match(scroll, /if \(!e\.shiftKey \|\| e\.deltaY === 0\) return;/);
+  assert.match(scroll, /row\.addEventListener\("wheel", onWheel, \{ passive: false \}\);/);
+});
+
+test("keyboard: Tab moves through the card links, and a focused card scrolls fully into view", () => {
+  const card = code(`${DIR}/HomeWorkCard.tsx`);
+  assert.match(card, /if \(card\) onCardFocus\(card\);/);
+  const scroll = code(`${DIR}/use-row-scroll.ts`);
+  assert.match(scroll, /requestAnimationFrame\(\(\) => \{[\s\S]*if \(c\.left >= r\.left - 1 && c\.right <= r\.right \+ 1\) return;\s*row\.scrollTo\(\{ left: row\.scrollLeft \+ c\.left - r\.left - ROOM, behavior \}\);/);
+});
+
+test("the card: one link, the 3:4 frame, the number, the name and label, the one line, lazy images", () => {
+  const card = code(`${DIR}/HomeWorkCard.tsx`);
+  assert.match(card, /export const HOME_CARD_SIZES = "\(max-width: 1080px\) 74vw, 40vw";/);
+  assert.equal((card.match(/<IntentLink/g) || []).length, 1, "the whole card is one link");
+  assert.match(card, /href=\{`\/work\/\$\{item\.slug\}`\}/);
+  assert.match(card, /data-cursor="view"/);
+  assert.match(card, /<h3 className="sw-name" style=\{\{ viewTransitionName: `project-\$\{item\.slug\}` \}\}>/);
+  assert.match(card, /<span className="sw-num" aria-hidden="true">\s*\{String\(position\)\.padStart\(2, "0"\)\}/);
+  assert.doesNotMatch(card, /priority|preload|fetchPriority/, "nothing here competes with the hero image");
+  assert.match(card, /alt=\{first\.alt\} fill sizes=\{HOME_CARD_SIZES\} loading="lazy"/);
+  assert.match(card, /\{flip\.armed &&/, "flip images mount once the card is armed");
+  assert.doesNotMatch(card, /item\.year/);
+  const css = read(`${DIR}/selected-work.css`);
+  assert.match(css, /\.sw-frame \{[^}]*aspect-ratio: 3 \/ 4;[^}]*background: var\(--bg-shift\);/);
+  assert.match(css, /\.sw-num \{[^}]*top: 14px;\s*left: 14px;[^}]*padding: 2px 6px;\s*font-size: 11px;[^}]*color: var\(--bg\);\s*background: var\(--overlay-42\);/);
+  assert.match(css, /\.sw-card-head \{[^}]*margin-top: 14px;/);
+  assert.match(css, /\.sw-name \{[^}]*font-size: 22px;\s*line-height: 28px;\s*font-weight: 500;\s*letter-spacing: -0\.02em;/);
+  assert.match(css, /\.sw-line \{\s*margin: 6px 0 0;\s*font-size: 13px;\s*line-height: 20px;\s*color: var\(--text-secondary\);\s*white-space: nowrap;/);
+  assert.match(css, /-webkit-line-clamp: 2;/);
+  // The label: the business type for client work, else the Grid's type label.
+  const [client, exploration] = ["floreans", "lenta"].map((s) => PORTFOLIO.find((p) => p.slug === s)!);
+  assert.equal(homeCardLabel(client), "Food and drink");
+  assert.equal(homeCardLabel(exploration), "Studio exploration");
+  assert.equal(homeCardLabel({ projectType: "commons", sectorLabel: "Events" }), "Commons");
+  assert.equal(homeCardLabel({ projectType: "parallel", sectorLabel: "" }), "Parallel");
+  // The hover reuses the /work Grid's hook unchanged.
+  assert.match(code(`${DIR}/HomeWorkRow.tsx`), /import \{ useCardFlip \} from "@\/components\/work\/index\/use-card-flip";/);
+});
+
+test("the header and spacing: the h2 is the label, All work to /work, 120px under the hero (56px on phones)", () => {
+  const section = code(`${DIR}/SelectedWorkSection.tsx`);
   assert.doesNotMatch(section, /^"use client"/);
-  assert.match(section, /<EditorialLabel number="01" text="Selected work" \/>/);
-  const island = code("src/components/work/index/HomeWorkIndex.tsx");
-  // At 768px and below the choice starts its own line (the br shows only there, work-index.css).
-  assert.match(island, /<h2 id=\{headingId\} className="hw-sentence">\s*See our work for <br className="wi-br-m" \/>\s*<Choice /);
-  // No full stop after the choice (Dec 2026): "See our work for food and drink".
-  assert.match(island, /choiceRef=\{lists\.refs\.business\} \/>\s*<\/h2>/);
-  assert.doesNotMatch(island, /useRouter|router\.|useSearchParams|history\./, "the choice is page state only");
-  // The closing row holds the link to /work only (owner decision, Nov 2026); the type labels stay.
-  assert.doesNotMatch(island, /Client work first|explorations are marked/);
-  assert.match(island, /<div className="hw-close">\s*<Link href=\{all\.href\} className="hw-all"/);
-  const rows = code("src/components/work/index/WorkRows.tsx");
-  // Home rows: the name and the meta line, no strip; the home window: no frame code (Dec 2026).
-  assert.match(rows, /strip=\{!home\}/);
-  assert.match(rows, /\{strip && <Strip /);
-  // No row shows a year, on the homepage or on /work (Dec 2026); the type label stays where it was.
-  assert.match(rows, /\{item\.typeLabel && \(\s*<span className="wi-year">\s*<span className="editorial-label wi-type">\{item\.typeLabel\}<\/span>/);
-  assert.doesNotMatch(rows, /item\.year/);
-  assert.match(island, /codes=\{false\}/);
-  assert.doesNotMatch(island, /<WorkRows[^>]*armed=/, "no strip, so nothing in the rows waits for intent");
-  const homeCss = read("src/components/work/index/home-work.css");
-  assert.match(homeCss, /\.wi-index--home \.wi-row \{\s*padding: 20px 0;/);
-  assert.match(homeCss, /\.wi-index--home \.wi-meta \{\s*margin-top: 6px;/);
-  assert.match(rows, /<p className="editorial-label wi-other">More from the studio<\/p>/);
-  assert.match(rows, /<h3 className="wi-name" style=\{\{ viewTransitionName: `project-\$\{item\.slug\}` \}\}>/);
-  assert.match(read("src/app/(site)/(home)/page.tsx"), /<SelectedWorkSection projects=\{indexProjects\} types=\{businessTypes\} \/>/);
+  assert.match(section, /<section className="sw-section css-reveal" aria-labelledby=\{HEADING_ID\}>/);
+  assert.match(section, /<h2 id=\{HEADING_ID\} className="editorial-label sw-heading">\s*\(01\) Selected work\s*<\/h2>/);
+  assert.match(section, /allWork=\{homeAllWorkText\(projects\.length\)\}/);
+  assert.equal(homeAllWorkText(8), "All work (08)");
+  assert.equal(homeAllWorkText(12), "All work (12)");
+  const row = code(`${DIR}/HomeWorkRow.tsx`);
+  assert.match(row, /<Link href="\/work" className="sw-all" data-cursor="link">/);
+  const css = read(`${DIR}/selected-work.css`);
+  assert.match(css, /\.sw-section \{\s*padding: 120px var\(--page-px\) 0;/);
+  assert.match(css, /\.sw-controls \{\s*display: flex;\s*align-items: center;\s*gap: 16px;/);
+  assert.match(css, /@media \(max-width: 1080px\) \{\s*\.sw-section \{\s*padding-top: 56px;/);
+  // The cards 24px under the header row: 16px of margin and 8px of the track's padding.
+  assert.match(css, /margin: 16px calc/);
 });
 
-test("one view transition name per project on /: the hero names none", () => {
-  for (const file of readdirSync("src/components/homepage")) {
-    if (!file.endsWith(".tsx")) continue;
-    assert.doesNotMatch(code(`src/components/homepage/${file}`), /viewTransitionName: `project-/, file);
-  }
+test("analytics: home_work_card_click and home_work_scroll once per method; nothing from /work's events", () => {
+  const row = code(`${DIR}/HomeWorkRow.tsx`);
+  assert.match(row, /track\("home_work_card_click", \{ project, position \}\)/);
+  const scroll = code(`${DIR}/use-row-scroll.ts`);
+  assert.match(scroll, /export type ScrollMethod = "arrow" \| "drag" \| "swipe" \| "wheel";/);
+  assert.match(scroll, /if \(reported\.has\(method\)\) return;\s*reported\.add\(method\);\s*track\("home_work_scroll", \{ method \}\);/);
+  for (const m of ["arrow", "swipe", "wheel"]) assert.match(scroll, new RegExp(`reportScroll\\("${m}"\\)`));
+  assert.match(code(`${DIR}/use-row-drag.ts`), /reportScroll\("drag"\)/);
+  for (const f of ["HomeWorkRow.tsx", "HomeWorkCard.tsx"]) assert.doesNotMatch(code(`${DIR}/${f}`), /work_project_click|industry_link_click/, f);
 });
 
-test("the section is named by its heading (aria-labelledby, homepage audit H-19)", () => {
-  const section = readFileSync("src/components/homepage/SelectedWorkSection.tsx", "utf8");
-  assert.match(section, /const HEADING_ID = "selected-work-heading";/);
-  assert.match(section, /<section className="hw-section css-reveal" aria-labelledby=\{HEADING_ID\}>/);
-  assert.match(section, /headingId=\{HEADING_ID\}/);
+test("the page: Selected work takes only the projects, and the hero is 600px above 1080px, 270px image below", () => {
+  assert.match(read("src/app/(site)/(home)/page.tsx"), /<SelectedWorkSection projects=\{indexProjects\} \/>/);
+  const hero = read("src/components/homepage/hero.css");
+  assert.match(hero, /\.hero \{[^}]*min-height: calc\(var\(--header-bar\) \+ 600px\);/);
+  assert.doesNotMatch(hero, /100svh|110vw/);
+  assert.match(hero, /\.hero-media \{\s*height: 270px;/);
 });

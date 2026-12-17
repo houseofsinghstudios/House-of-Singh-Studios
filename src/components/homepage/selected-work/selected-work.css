@@ -1,0 +1,311 @@
+/* The homepage's (01) Selected work (HomeWorkRow): a manual scroll row (owner decision, 16 Dec 2026:
+   no auto rotating carousels; a manual scroll row for work is allowed, and it never moves on its own).
+
+   The header: the label as the section's h2 on the left; on the right the two arrows, then "All work"
+   16px after them. The track starts 24px under it and bleeds to the window's right edge. Above 1080px
+   2.5 cards show across the content width with 24px gaps (each card capped at its 1440 width); at
+   1080px and below 1.35 cards with 16px gaps. Cards snap to their start. */
+
+.sw-section {
+  padding: 120px var(--page-px) 0;
+}
+
+.sw-inner {
+  /* The content width, for the cards' size (cqw). */
+  container-type: inline-size;
+  --sw-gap: 24px;
+  /* (content width minus two gaps) over 2.5 cards; 465px is that width at the 1440 layout. */
+  --sw-card: min(calc((100cqw - 2 * var(--sw-gap)) / 2.5), 465px);
+}
+
+.sw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sw-heading {
+  margin: 0;
+}
+
+.sw-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sw-arrows {
+  display: flex;
+}
+/* Every card fits: no arrows, their space kept so "All work" never moves. */
+.sw-arrows[data-fits] {
+  visibility: hidden;
+}
+
+.sw-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+}
+.sw-arrow:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+.sw-arrow-icon {
+  display: block;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sw-arrow[data-direction="previous"] .sw-arrow-icon {
+  transform: scaleX(-1);
+}
+/* At an end: Marble Ash, still focusable, does nothing. */
+.sw-arrow[aria-disabled="true"] {
+  color: var(--text-muted);
+}
+
+@media (hover: hover) {
+  .sw-arrow[data-direction="next"]:not([aria-disabled="true"]):hover .sw-arrow-icon {
+    transform: translateX(4px);
+  }
+  .sw-arrow[data-direction="previous"]:not([aria-disabled="true"]):hover .sw-arrow-icon {
+    transform: translateX(-4px) scaleX(-1);
+  }
+}
+
+/* "All work (08)": the site's text link, the underline wiping in from the left on hover. 44px tall to
+   the finger by padding with an equal negative margin, so nothing moves. */
+.sw-all {
+  position: relative;
+  display: inline-block;
+  padding: 12px 0;
+  margin: -12px 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sw-all::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  height: 1px;
+  background: var(--text-primary);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) {
+  .sw-all:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* ── The track ── */
+/* 8px of room above, below and on the left so a focused card's outline is never clipped; the cards
+   still start at the content edge (scroll padding). */
+.sw-row {
+  display: flex;
+  gap: var(--sw-gap);
+  list-style: none;
+  margin: 16px calc(-1 * var(--page-px)) -8px -8px;
+  padding: 8px var(--page-px) 8px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 8px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.sw-row::-webkit-scrollbar {
+  display: none;
+}
+/* While a mouse drags the row, it follows the pointer; the snap returns once it settles. */
+.sw-row[data-dragging] {
+  scroll-snap-type: none;
+  user-select: none;
+}
+@media (hover: hover) {
+  .sw-row {
+    cursor: grab;
+  }
+  .sw-row[data-dragging] {
+    cursor: grabbing;
+  }
+}
+
+/* ── A card: the whole card is the link (the h3 link's ::after) ── */
+.sw-card {
+  position: relative;
+  flex: 0 0 var(--sw-card);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.sw-frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--bg-shift);
+}
+.sw-img {
+  transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-user-drag: none;
+}
+.sw-img-flip {
+  opacity: 0;
+}
+.sw-img-flip[data-on] {
+  opacity: 1;
+}
+/* "01" to "06", top left, 14px in. */
+.sw-num {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  padding: 2px 6px;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.12em;
+  color: var(--bg);
+  background: var(--overlay-42);
+}
+/* The flip's progress line along the image's foot, as on the /work Grid. */
+.sw-track-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 2px;
+  background: rgba(247, 246, 245, 0.35);
+  pointer-events: none;
+}
+.sw-fill {
+  display: block;
+  height: 100%;
+  background: var(--bg);
+  transform-origin: left;
+  animation: sw-fill 0.7s linear both;
+}
+@keyframes sw-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* The name and its label on one line when they fit; otherwise the label wraps under the name (a long
+   name on a phone card), never over it. */
+.sw-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-top: 14px;
+}
+.sw-name {
+  min-width: 0;
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  transition: color 0.3s cubic-bezier(0.23, 1, 0.32, 1), letter-spacing 0.5s ease;
+}
+.sw-link {
+  color: inherit;
+  text-decoration: none;
+  -webkit-user-drag: none;
+}
+.sw-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+.sw-link:focus-visible {
+  outline: none;
+}
+.sw-card:has(.sw-link:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 4px;
+}
+.sw-label {
+  flex-shrink: 0;
+}
+/* The one line: one line with an ellipsis above 1080px, up to two lines on phones. */
+.sw-line {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A mouse above 1080px: the image scales, the name turns Gunmetal and loosens. */
+@media (hover: hover) and (min-width: 1081px) {
+  .sw-card:hover .sw-img {
+    transform: scale(1.03);
+  }
+  .sw-card:hover .sw-name {
+    color: var(--text-secondary);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* The phone hint, once a session (use-row-hint): the cards glide 64px left and back. */
+.sw-row[data-hint] .sw-card {
+  animation: sw-hint 1.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes sw-hint {
+  50% { transform: translateX(-64px); }
+}
+
+/* ── 1080px and below: 1.35 cards, 16px gaps, 56px under the hero ── */
+@media (max-width: 1080px) {
+  .sw-section {
+    padding-top: 56px;
+  }
+  .sw-inner {
+    --sw-gap: 16px;
+    --sw-card: calc((100cqw - var(--sw-gap)) / 1.35);
+  }
+  .sw-line {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-arrow-icon,
+  .sw-img,
+  .sw-name,
+  .sw-all::after {
+    transition: none;
+  }
+  .sw-card:hover .sw-img {
+    transform: none;
+  }
+  .sw-track-line {
+    display: none;
+  }
+  .sw-row[data-hint] .sw-card {
+    animation: none;
+  }
+}

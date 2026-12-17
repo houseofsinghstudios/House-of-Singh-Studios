@@ -60,7 +60,7 @@ export default function WorkGrid({ matches, rest, associates, hasChoice, questio
     <div className="wg">
       {noMatch && <p className="wi-empty">Nothing for that combination yet.</p>}
       {matches.length > 0 && <ul className="wg-grid">{matches.map((item) => card(item, false))}</ul>}
-      {matches.length > 0 && question && <Invite question={question} market={market} from="work" />}
+      {matches.length > 0 && question && <Invite question={question} market={market} />}
       {hasChoice && rest.length > 0 && <h2 className="editorial-label wi-other">Other work</h2>}
       <ul className="wg-grid">{rest.map((item) => card(item, hasChoice))}</ul>
       {associates.length > 0 && (

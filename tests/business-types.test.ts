@@ -14,7 +14,6 @@ import {
   businessTypeNameError,
   businessTypeSlugError,
   businessTypeSlugLocked,
-  homeOrders,
   parseWorkParams,
   pluralWordsError,
   questionError,
@@ -124,7 +123,6 @@ test("the words and the projects follow the list given, not a constant", () => {
   assert.equal(project?.sector, "pets");
   assert.equal(project?.sectorLabel, "Pets");
   assert.equal(toIndexProject({ title: "Fern & Form", slug: "fern-and-form", sector: "pets" }, BUSINESS_TYPE_DEFAULTS)?.sector, "other", "a type not in the list reads as Other");
-  assert.deepEqual(Object.keys(homeOrders([], types)), ["all", ...types.map((t) => t.id)]);
   // The short words fit the phone sentence: never longer than the longest measured default.
   for (const t of BUSINESS_TYPE_DEFAULTS) assert.ok(t.short.length <= BUSINESS_TYPE_LIMITS.shortWords, t.short);
 });

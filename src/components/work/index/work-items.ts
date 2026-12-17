@@ -1,4 +1,4 @@
-// What the browser gets for each project in a Living Index (/work and the homepage's Selected work):
+// What the browser gets for each project on /work and in the homepage's Selected work row:
 // finished image URLs (the Studio crop applied), cropped proportions and focal points, and the words
 // already chosen. No case study text. Server only: the image URL builder stays on the server.
 import { heroImageUrl } from "@/lib/sanity/image";

@@ -13,6 +13,7 @@ import ServiceMoreLinks, { type MoreLink } from "@/components/services/ServiceMo
 import RelatedThinking from "@/components/services/RelatedThinking";
 import ServiceQuestions from "@/components/services/ServiceQuestions";
 import ServiceCta from "@/components/services/ServiceCta";
+import MarketSignal from "./MarketSignal";
 import type { ServiceProject } from "@/lib/sanity/projects";
 import type { ArticleCard } from "@/lib/sanity/articles";
 import { startHref, type EntryPlacement } from "@/lib/project-planner/start-links";
@@ -39,6 +40,8 @@ export default function IndustryPage({ slug, page, projects, services, articles,
   const planHref = startHref(page.placement as EntryPlacement, page.plannerService);
   return (
     <>
+      {/* Remembered for the homepage's (02) Your market, which opens on it later in the visit. */}
+      <MarketSignal slug={slug} />
       <section className="svcd-hero" style={{ padding: "var(--hero-pt) var(--page-px) clamp(48px, 6vh, 80px)" }}>
         <ServicePath parts={industryPathParts(slug, page.name)} />
         <h1 className="svcd-headline css-reveal" style={{ marginTop: 24, transitionDelay: "60ms" }}>

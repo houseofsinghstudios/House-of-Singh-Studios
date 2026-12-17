@@ -50,6 +50,14 @@
   line-height: 1.6;
   color: var(--text-muted);
 }
+/* Since 16 Dec 2026: two promises, 20px under the line, in Silver Mist. */
+.hs-promise {
+  margin: 20px 0 0;
+  max-width: 420px;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--bg);
+}
 
 /* The door links: Marble Ash text, the links Silver Mist with a 1px Marble Ash underline. */
 .hs-door {
@@ -264,7 +272,8 @@
   .hs-heading {
     font-size: 34px;
   }
-  .hs-sub {
+  .hs-sub,
+  .hs-promise {
     font-size: 15px;
   }
   /* 8px wider than the text on each side. */

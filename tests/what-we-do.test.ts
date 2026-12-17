@@ -1,4 +1,4 @@
-// The homepage's (02) What we do: interleaving, counts and the heading, the work picked per discipline,
+// The homepage's (03) What we do (it was (02) until 16 Dec 2026): interleaving, counts and the heading, the work picked per discipline,
 // the link builders, the Studio rules, the events and the homepage order. Run with: npm run test
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -178,11 +178,13 @@ test("events: the three names, with their parameters, and no hover events", () =
 
 test("the homepage: What we do replaces The Argument and Capabilities; the sections renumbered", () => {
   const page = read("src/app/(site)/(home)/page.tsx");
-  const order = ["<HeroSection", "<SelectedWorkSection", "<WhatWeDoSection", "<ProofSection", "<StartSection"].map((tag) => page.indexOf(tag));
+  // Since 16 Dec 2026: Hero, (01) Selected work, (02) Your market, (03) What we do, (04) Start.
+  const order = ["<HeroSection", "<SelectedWorkSection", "<YourMarketSection", "<WhatWeDoSection", "<StartSection"].map((tag) => page.indexOf(tag));
   assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])), `order ${order}`);
   assert.doesNotMatch(page, /ArgumentSection|ServicesSection|NextPageLink/);
-  assert.match(read("src/components/homepage/what-we-do/WhatWeDoSection.tsx"), /<EditorialLabel number="02" text="What we do"/);
-  // (03) Proof: tests/proof.test.ts; (04) Start: tests/home-start.test.ts.
+  assert.match(read("src/components/homepage/what-we-do/WhatWeDoSection.tsx"), /<EditorialLabel number="03" text="What we do"/);
+  assert.doesNotMatch(page, /ProofSection/, "(03) Proof is gone: tests/proof.test.ts");
+  // (02) Your market: tests/home-your-market.test.ts; (04) Start: tests/home-start.test.ts.
   // The preview images: next/image at 300px, never priority, and only after the pointer enters.
   const field = read("src/components/homepage/what-we-do/WwdField.tsx");
   assert.match(field, /sizes="300px"/);

@@ -1,10 +1,12 @@
 /* The homepage hero: HeroSection.tsx and its client parts (HeroInteractive, HeroImages, HeroCaption,
    HeroLine, HeroPause).
 
-   Desktop (above 1080px): the hero fills the first screen under the header. The image column runs
-   from 46% of the width to the right edge, full height; the text column runs from the page margin to
-   64px before it, with the label 64px under the header and the caption 44px above the hero's foot.
-   1080px and below: the image first, full width, then the caption, the label and the value line. */
+   Desktop (above 1080px): the hero is 600px tall under the header (since 16 Dec 2026; it filled the
+   first screen), so the top of (01) Selected work shows in the first screen at 1440 by 900. The image
+   column runs from 46% of the width to the right edge, its full 600px; the text column runs from the
+   page margin to 64px before it, with the label 64px under the header and the caption 44px above the
+   hero's foot. 1080px and below: the image first, full width and 270px tall, then the caption, the
+   label and the value line. */
 
 .hero {
   position: relative;
@@ -16,7 +18,7 @@
     ". statement . media"
     ". .         . media"
     ". caption   . media";
-  min-height: 100svh;
+  min-height: calc(var(--header-bar) + 600px);
   padding-top: var(--header-bar);
 }
 
@@ -434,7 +436,7 @@
   }
 
   .hero-media {
-    height: clamp(380px, 110vw, 620px);
+    height: 270px;
   }
 
   .hero--empty .hero-media {

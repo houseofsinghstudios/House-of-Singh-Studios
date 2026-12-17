@@ -407,11 +407,11 @@ test("/work tier: never in the count, the matches, the choices or the homepage; 
   assert.match(read("src/components/work/index/WorkIndex.tsx"), /\[\.\.\.matches, \.\.\.rest, \.\.\.associates\]/, "the window follows the tier");
   const grid = read("src/components/work/index/WorkGrid.tsx");
   assert.match(grid, /\{associates\.length > 0 && \(\s*<Tier>\s*<ul className="wg-grid">\{associates\.map\(\(item\) => card\(item, hasChoice\)\)\}<\/ul>/, "the Grid's tier, last");
-  for (const f of ["src/components/work/index/HomeWorkIndex.tsx", "src/components/homepage/SelectedWorkSection.tsx", "src/app/(site)/(home)/page.tsx"]) {
+  for (const f of ["src/components/homepage/selected-work/SelectedWorkSection.tsx", "src/components/homepage/selected-work/HomeWorkRow.tsx", "src/app/(site)/(home)/page.tsx"]) {
     assert.doesNotMatch(read(f), /associate/i, `${f}: never on the homepage`);
   }
   const rows = read("src/components/work/index/WorkRows.tsx");
-  assert.match(rows, /\{!home && associates\.length > 0 && \(\s*<Tier>\s*<ul className="wi-rows">\{associates\.map\(\(item\) => row\(item, hasChoice\)\)\}<\/ul>/);
+  assert.match(rows, /\{associates\.length > 0 && \(\s*<Tier>\s*<ul className="wi-rows">\{associates\.map\(\(item\) => row\(item, hasChoice\)\)\}<\/ul>/);
   assert.match(read("src/components/work/index/WorkInvite.tsx"), /<h2 className="editorial-label wi-other">\{TIER\.heading\}<\/h2>/);
   assert.ok(rows.indexOf("{rest.map(") < rows.indexOf("<Tier>"), "after Other work");
   // The rows as index rows, numbered on; the type slots and the window line.

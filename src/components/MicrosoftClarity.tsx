@@ -7,12 +7,21 @@
 // a stricter region who has not turned analytics on sends nothing at all, not even a cookieless
 // recording. Turning analytics off stops Clarity; turning them on starts it. The rule lives in
 // src/lib/clarity.ts. Clarity follows client side navigation itself, so there is no page tracking here.
+// On the studio's own browsers (?hos_internal=1) Clarity is tagged traffic_type "internal".
 
 import { useEffect } from "react";
 import { CLARITY_HOST, CLARITY_PROJECT_ID } from "@/lib/constants/clarity";
 import { ANALYTICS_CONSENT_EVENT } from "@/lib/constants/consent";
 import { effectiveState, isStrictRegion, readChoice, type ConsentState } from "@/lib/consent";
-import { followClarity, type ClarityWindow } from "@/lib/clarity";
+import { followClarity, isInternalBrowser, type ClarityWindow } from "@/lib/clarity";
+
+function localStore(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 function loadTag() {
   const src = `https://www.clarity.ms/tag/${CLARITY_PROJECT_ID}`;
@@ -29,7 +38,9 @@ export default function MicrosoftClarity() {
   useEffect(() => {
     if (window.location.hostname !== CLARITY_HOST) return;
     const w = window as unknown as ClarityWindow;
-    const follow = (state: ConsentState) => followClarity(state, w, loadTag);
+    // The studio's own browsers carry traffic_type "internal" once Clarity runs (src/lib/clarity.ts).
+    const internal = isInternalBrowser(window.location.search, localStore());
+    const follow = (state: ConsentState) => followClarity(state, w, loadTag, internal);
     let live = true;
     void isStrictRegion().then((strict) => live && follow(effectiveState(strict, readChoice())));
     const onChange = (e: Event) => follow((e as CustomEvent<ConsentState>).detail);

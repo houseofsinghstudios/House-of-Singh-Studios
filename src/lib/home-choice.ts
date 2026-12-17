@@ -1,20 +1,19 @@
-// The business type chosen in the homepage (01) Selected work, shared with (04) Start, which shows its
-// label on the call brief. Page state only: it lives in memory for this visit to the homepage, never in
-// the address or in storage. Selected work sets it (and clears it when it leaves the page); Start reads
-// it. The label travels with the id, because the business types come from Studio and only Selected
-// work has the list. Two strings, so each snapshot is stable for useSyncExternalStore.
+// The market chosen in the homepage (02) Your market, shared with (04) Start, which shows its name on
+// the call brief's "Market" row (since 16 Dec 2026; it carried the business type chosen in (01)
+// Selected work before). Set only when the visitor picked a market or the session chose one (an
+// industry page or a single market case study seen earlier in the visit), never for the untouched
+// default, so the row never claims a choice nobody made. Page state only: in memory for this visit to
+// the homepage, never in the address. Your market sets it and clears it when it leaves the page; Start
+// reads it. One string, so each snapshot is stable for useSyncExternalStore.
 import { useSyncExternalStore } from "react";
-import type { BusinessTypeId } from "@/lib/work-index";
 
-let sector: BusinessTypeId | undefined;
-let label: string | undefined;
+let market: string | undefined;
 const listeners = new Set<() => void>();
 
-export function setHomeSector(next: BusinessTypeId | undefined, nextLabel?: string) {
-  const nextName = next ? nextLabel : undefined;
-  if (next === sector && nextName === label) return;
-  sector = next;
-  label = nextName;
+// The market's name ("Coffee and tea"), or undefined to clear it.
+export function setHomeMarket(name: string | undefined) {
+  if (name === market) return;
+  market = name;
   listeners.forEach((listener) => listener());
 }
 
@@ -23,8 +22,7 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
-// The chosen business type's label ("Food and drink"), for the call brief's "Business" row. Nothing is
-// chosen on the server, so the first render always matches.
-export function useHomeBusinessLabel(): string | undefined {
-  return useSyncExternalStore(subscribe, () => label, () => undefined);
+// Nothing is chosen on the server, so the first render always matches.
+export function useHomeMarket(): string | undefined {
+  return useSyncExternalStore(subscribe, () => market, () => undefined);
 }

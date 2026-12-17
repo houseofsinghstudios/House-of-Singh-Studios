@@ -4,6 +4,9 @@ import type { ProjectDetail } from "@/data/projectDetails";
 import Button from "@/components/ui/Button";
 import OverviewMeta from "./OverviewMeta";
 import { caseMetaItems } from "./caseMetaItems";
+import MarketSignal from "@/components/industries/MarketSignal";
+import { industriesForCaseStudy } from "@/data/industries";
+import { caseStudyMarket } from "@/lib/home-market";
 import AssociateCredit from "@/components/associates/AssociateCredit";
 import AssociateBand from "@/components/associates/AssociateBand";
 import { NEXT_FROM_ASSOCIATES, type ShownAssociate } from "@/lib/associates";
@@ -44,6 +47,9 @@ export default function CaseStudyTemplate({
   const piece = project.projectType === "associate" ? project.associate : undefined;
   // Client, then Industry (studio work) or Designed by (a piece), Service, Year, Timeline, Credits.
   const metaItems = caseMetaItems(project, associates);
+  // The one market this case study belongs to, for the homepage's (02) Your market; none when several
+  // industries (or none) list it, and never for a Studio Associate piece.
+  const market = piece ? null : caseStudyMarket(industriesForCaseStudy(project.slug));
 
   const metaLine = [
     project.category,
@@ -77,6 +83,7 @@ export default function CaseStudyTemplate({
 
   return (
     <>
+      {market && <MarketSignal slug={market} />}
       {/* ═══ SECTION 1: HERO ═══ */}
       {/* One grid: the head (back link, type, name) and the summary side by side above 1080px, the
           image full width under both; at 1080px and below the image comes straight after the name and
