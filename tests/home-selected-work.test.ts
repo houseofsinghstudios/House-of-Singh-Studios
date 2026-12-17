@@ -11,7 +11,9 @@ import {
   HOME_MAX,
   homeAllWorkText,
   homeCardLabel,
+  homeCardLine,
   homeSelection,
+  gridCardLine,
   sortIndexProjects,
   toIndexProject,
   type IndexProject,
@@ -220,4 +222,24 @@ test("the page: Selected work takes only the projects, and the hero is 600px abo
   assert.match(hero, /\.hero \{[^}]*min-height: calc\(var\(--header-bar\) \+ 600px\);/);
   assert.doesNotMatch(hero, /100svh|110vw/);
   assert.match(hero, /\.hero-media \{\s*height: 270px;/);
+});
+
+// Owner review, 17 Dec 2026: the card's label already names the business type, so the home one line
+// never repeats it. A Studio Grid line shows as written; /work keeps the full line.
+test("the home one line: the deliverables alone, or the Studio Grid line as written; /work unchanged", () => {
+  const deliverables = ["Logo and wordmark", "Brand specifications", "Labels", "Packaging"];
+  assert.equal(homeCardLine(undefined, deliverables), "Logo and wordmark, brand specifications, labels.");
+  assert.equal(gridCardLine(undefined, "Fashion and jewellery", deliverables), "Fashion and jewellery. Logo and wordmark, brand specifications, labels.");
+  assert.equal(homeCardLine("Fashion and jewellery for a new label.", deliverables), "Fashion and jewellery for a new label.", "a Studio line as written");
+  assert.equal(homeCardLine("", []), "", "nothing to show, no line");
+  assert.equal(homeCardLine(undefined, ["TEDx stage graphics", "Signage"]), "TEDx stage graphics, signage.");
+  const kermok = toIndexProject(doc("kermok", { sector: "fashion-and-jewellery", deliverables }), BUSINESS_TYPE_DEFAULTS)!;
+  assert.equal(kermok.homeLine, "Logo and wordmark, brand specifications, labels.");
+  assert.equal(kermok.gridLine, "Fashion and jewellery. Logo and wordmark, brand specifications, labels.");
+  assert.doesNotMatch(kermok.homeLine, new RegExp(kermok.sectorLabel, "i"));
+  const own = toIndexProject(doc("own", { sector: "events", gridLine: "Events. A stage system.", deliverables }), BUSINESS_TYPE_DEFAULTS)!;
+  assert.equal(own.homeLine, "Events. A stage system.");
+  // The homepage card takes homeLine; /work's items keep gridLine.
+  assert.match(code(`${DIR}/SelectedWorkSection.tsx`), /gridLine: project\.homeLine/);
+  assert.match(read("src/components/work/index/work-items.ts"), /gridLine: project\.gridLine,/);
 });

@@ -11,11 +11,12 @@ import { homeAllWorkText, homeCardLabel, homeSelection, type IndexProject } from
 // The section is named by its h2, "(01) Selected work" (aria-labelledby).
 const HEADING_ID = "selected-work-heading";
 
-// A card as the browser gets it: the Grid's item (images, the one line) with the small label on the
-// right of the name, and no blurred placeholders (they would only add weight to the first download).
+// A card as the browser gets it: the Grid's item (images) with the small label on the right of the
+// name, the home one line (homeCardLine: never the business type again, the label names it), and no
+// blurred placeholders (they would only add weight to the first download).
 function cardItem(project: IndexProject, index: number): HomeCardItem {
   const item = toWorkItem(project, index);
-  return { ...item, label: homeCardLabel(project), images: item.images.map((image) => ({ ...image, lqip: undefined })) };
+  return { ...item, label: homeCardLabel(project), gridLine: project.homeLine, images: item.images.map((image) => ({ ...image, lqip: undefined })) };
 }
 
 export default function SelectedWorkSection({ projects }: { projects: IndexProject[] }) {

@@ -11,6 +11,9 @@ export const MARKET_COPY = {
   number: "02",
   label: "Your market",
   heading: "Your market has its own rules. We design inside them.",
+  // Above 1080px each sentence takes its own line (owner review, 17 Dec 2026), so "them." is never
+  // left alone; phones wrap naturally. One h2 either way.
+  headingLines: ["Your market has its own rules.", "We design inside them."],
   line: "Pick yours to see why brands in it look alike, the rules that apply, and our work there.",
   why: "Why so many look the same",
   rule: "The rule that shapes it",

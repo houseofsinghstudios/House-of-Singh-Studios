@@ -31,8 +31,9 @@ export default function YourMarketSection({ projects, types }: { projects: Index
     <section className="ym-section css-reveal" aria-labelledby={HEADING_ID}>
       <div className="ym-header">
         <EditorialLabel number={MARKET_COPY.number} text={MARKET_COPY.label} />
+        {/* One heading: the two sentences are spans in it, each a line of its own above 1080px. */}
         <h2 id={HEADING_ID} className="ym-heading">
-          {MARKET_COPY.heading}
+          <span className="ym-heading-line">{MARKET_COPY.headingLines[0]}</span> <span className="ym-heading-line">{MARKET_COPY.headingLines[1]}</span>
         </h2>
         <p className="ym-line">{MARKET_COPY.line}</p>
       </div>

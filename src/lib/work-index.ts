@@ -175,6 +175,9 @@ export interface IndexProject {
   // The Grid card's one line (gridCardLine): the Studio "Grid line", else "<Business type>. <first
   // three deliverables>.".
   gridLine: string;
+  // The homepage card's one line (homeCardLine): the Studio "Grid line", else the first three
+  // deliverables alone, since the card's label already names the business type.
+  homeLine: string;
   isExploration: boolean;
   // Kept for the order: client work first (projectType), then newest (publishedAt).
   projectType: ProjectType;
@@ -297,12 +300,20 @@ const GRID_DELIVERABLES = 3;
 // Lowered only when the second letter is lower case, so a name or an acronym ("TEDx", "UI") is kept.
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-export function gridCardLine(gridLine: unknown, businessLabel: string, deliverables: unknown): string {
-  const own = asText(gridLine);
-  if (own) return own;
+function deliverablesPhrase(deliverables: unknown): string {
   const list = (Array.isArray(deliverables) ? deliverables : []).map(asText).filter(Boolean).slice(0, GRID_DELIVERABLES);
-  const made = list.length ? upperFirst(list.map((d, i) => (i === 0 ? d : lowerFirst(d))).join(", ")) : "";
-  return [businessLabel, made].filter(Boolean).map((part) => `${part.replace(/[.!?]+$/, "")}.`).join(" ");
+  return list.length ? upperFirst(list.map((d, i) => (i === 0 ? d : lowerFirst(d))).join(", ")) : "";
+}
+const sentences = (parts: string[]) => parts.filter(Boolean).map((part) => `${part.replace(/[.!?]+$/, "")}.`).join(" ");
+export function gridCardLine(gridLine: unknown, businessLabel: string, deliverables: unknown): string {
+  return asText(gridLine) || sentences([businessLabel, deliverablesPhrase(deliverables)]);
+}
+
+// The homepage Selected work card's one line (owner review, 17 Dec 2026): the card's label already
+// names the business type, so the fallback drops it and keeps the deliverables ("Logo and wordmark,
+// brand specifications, labels."). A Studio "Grid line" shows as written. /work keeps gridCardLine.
+export function homeCardLine(gridLine: unknown, deliverables: unknown): string {
+  return asText(gridLine) || sentences([deliverablesPhrase(deliverables)]);
 }
 
 // One case study as the index shows it, or null without a title or slug. types: the business types
@@ -328,6 +339,7 @@ export function toIndexProject(doc: IndexProjectDoc, types: readonly BusinessTyp
     year,
     line: asText(doc.heroLine) || firstSentence(doc.overview),
     gridLine: gridCardLine(doc.gridLine, sectorLabel, doc.deliverables),
+    homeLine: homeCardLine(doc.gridLine, doc.deliverables),
     isExploration: type === "exploration",
     projectType: type,
     publishedAt,

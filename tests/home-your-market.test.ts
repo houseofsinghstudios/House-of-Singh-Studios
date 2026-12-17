@@ -190,3 +190,14 @@ test("analytics: the view once, picks, the industry link and the work links", ()
   assert.match(panel, /sizes="96px" loading="lazy"/);
   assert.match(read("src/app/(site)/(home)/page.tsx"), /<YourMarketSection projects=\{indexProjects\} types=\{businessTypes\} \/>/);
 });
+
+// Owner review, 17 Dec 2026: above 1080px each sentence of the heading on its own line, still one h2.
+test("the heading: one h2, each sentence a line of its own above 1080px, natural wrap on phones", () => {
+  assert.equal(MARKET_COPY.headingLines.join(" "), MARKET_COPY.heading);
+  const section = code(`${DIR}/YourMarketSection.tsx`);
+  assert.match(section, /<h2 id=\{HEADING_ID\} className="ym-heading">\s*<span className="ym-heading-line">\{MARKET_COPY\.headingLines\[0\]\}<\/span> <span className="ym-heading-line">\{MARKET_COPY\.headingLines\[1\]\}<\/span>\s*<\/h2>/);
+  assert.equal((section.match(/<h2\b/g) || []).length, 1);
+  const css = read(`${DIR}/your-market.css`);
+  assert.match(css, /\.ym-heading-line \{\s*display: block;/);
+  assert.match(css, /@media \(max-width: 1080px\) \{[\s\S]*\.ym-heading-line \{\s*display: inline;/);
+});

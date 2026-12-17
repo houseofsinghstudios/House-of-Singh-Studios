@@ -24,6 +24,10 @@
   letter-spacing: -0.03em;
   color: var(--text-primary);
 }
+/* Above 1080px each sentence on its own line (owner review, 17 Dec 2026); phones wrap naturally. */
+.ym-heading-line {
+  display: block;
+}
 .ym-line {
   grid-column: 3 / 11;
   margin: 12px 0 0;
@@ -225,6 +229,9 @@
     margin-top: 16px;
     font-size: 32px;
     line-height: 40px;
+  }
+  .ym-heading-line {
+    display: inline;
   }
   .ym-desk {
     display: none;
