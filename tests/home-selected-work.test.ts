@@ -19,7 +19,7 @@ import {
   type IndexProject,
   type IndexProjectDoc,
 } from "@/lib/work-index";
-import { DRAG_THRESHOLD, settleLeft } from "@/lib/home-work-row";
+import { DRAG_THRESHOLD, arrowTarget, settleLeft } from "@/lib/home-work-row";
 
 const read = (file: string) => readFileSync(file, "utf8");
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -102,16 +102,20 @@ test("the arrows: named Previous projects and Next projects, aria-disabled at an
   assert.match(row, /aria-disabled=\{disabled \|\| undefined\}/);
   assert.doesNotMatch(row, /disabled=\{disabled\}/, "still focusable at an end");
   assert.match(row, /className="sw-arrows needs-js" data-fits=\{ends\.fits \|\| undefined\}/);
-  assert.match(row, /<svg className="sw-arrow-icon" width="22" height="12"[^>]*aria-hidden="true">/);
-  assert.match(row, /strokeWidth="1\.5"/);
+  // Sized to the 11px labels (owner review, 17 Dec 2026): 16 by 9, a 1px stroke.
+  assert.match(row, /<svg className="sw-arrow-icon" width="16" height="9"[^>]*aria-hidden="true">/);
+  assert.match(row, /strokeWidth="1"/);
   const scroll = code(`${DIR}/use-row-scroll.ts`);
-  // At an end an arrow does nothing; otherwise one card, instant with reduced motion.
-  assert.match(scroll, /if \(\(direction < 0 && at\.start\) \|\| \(direction > 0 && at\.end\)\) return;/);
+  // At an end an arrow does nothing (arrowTarget answers null); otherwise onto a card's start, instant
+  // with reduced motion.
+  assert.match(scroll, /if \(target === null\) return;/);
   assert.match(scroll, /const behavior: ScrollBehavior = reduced \? "auto" : "smooth";/);
   const css = read(`${DIR}/selected-work.css`);
   assert.match(css, /\.sw-arrow \{[^}]*width: 44px;\s*height: 44px;[^}]*border: 0;/);
   assert.match(css, /\.sw-arrows\[data-fits\] \{\s*visibility: hidden;/, "their space kept");
   assert.match(css, /\.sw-arrow\[aria-disabled="true"\] \{\s*color: var\(--text-muted\);/);
+  assert.match(css, /\.sw-arrow \{[^}]*color: var\(--text-label\);/, "Accessible Ash at rest");
+  assert.match(css, /\.sw-arrow:not\(\[aria-disabled="true"\]\):hover \{\s*color: var\(--text-primary\);/, "Obsidian on hover");
   assert.match(css, /transform: translateX\(4px\);/);
 });
 
@@ -131,7 +135,7 @@ test("the drag: more than 6px starts it, it settles on a card, and the click aft
   assert.match(drag, /row\.addEventListener\("scrollend", done, \{ once: true \}\);\s*setTimeout\(done, reduced \? 0 : 700\);/, "the snap always comes back");
   assert.match(drag, /const dragStart = \(e: DragEvent\) => e\.preventDefault\(\);/);
   const card = code(`${DIR}/HomeWorkCard.tsx`);
-  assert.equal((card.match(/draggable=\{false\}/g) || []).length, 3, "both images and the link");
+  assert.equal((card.match(/draggable=\{false\}/g) || []).length, 2, "the image and the link");
   const css = read(`${DIR}/selected-work.css`);
   assert.match(css, /\.sw-row\[data-dragging\] \{\s*scroll-snap-type: none;/);
 });
@@ -165,14 +169,15 @@ test("the card: one link, the 3:4 frame, the number, the name and label, the one
   assert.match(card, /href=\{`\/work\/\$\{item\.slug\}`\}/);
   assert.match(card, /data-cursor="view"/);
   assert.match(card, /<h3 className="sw-name" style=\{\{ viewTransitionName: `project-\$\{item\.slug\}` \}\}>/);
-  assert.match(card, /<span className="sw-num" aria-hidden="true">\s*\{String\(position\)\.padStart\(2, "0"\)\}/);
+  // No number badge (owner review, 17 Dec 2026).
+  assert.doesNotMatch(card, /sw-num|padStart/);
   assert.doesNotMatch(card, /priority|preload|fetchPriority/, "nothing here competes with the hero image");
   assert.match(card, /alt=\{first\.alt\} fill sizes=\{HOME_CARD_SIZES\} loading="lazy"/);
-  assert.match(card, /\{flip\.armed &&/, "flip images mount once the card is armed");
+  assert.equal((card.match(/<Image\b/g) || []).length, 1, "one image per card: no flip images");
   assert.doesNotMatch(card, /item\.year/);
   const css = read(`${DIR}/selected-work.css`);
   assert.match(css, /\.sw-frame \{[^}]*aspect-ratio: 3 \/ 4;[^}]*background: var\(--bg-shift\);/);
-  assert.match(css, /\.sw-num \{[^}]*top: 14px;\s*left: 14px;[^}]*padding: 2px 6px;\s*font-size: 11px;[^}]*color: var\(--bg\);\s*background: var\(--overlay-42\);/);
+  assert.doesNotMatch(css, /\.sw-num|\.sw-img-flip|\.sw-track-line|\.sw-fill/);
   assert.match(css, /\.sw-card-head \{[^}]*margin-top: 14px;/);
   assert.match(css, /\.sw-name \{[^}]*font-size: 22px;\s*line-height: 28px;\s*font-weight: 500;\s*letter-spacing: -0\.02em;/);
   assert.match(css, /\.sw-line \{\s*margin: 6px 0 0;\s*font-size: 13px;\s*line-height: 20px;\s*color: var\(--text-secondary\);\s*white-space: nowrap;/);
@@ -183,8 +188,32 @@ test("the card: one link, the 3:4 frame, the number, the name and label, the one
   assert.equal(homeCardLabel(exploration), "Studio exploration");
   assert.equal(homeCardLabel({ projectType: "commons", sectorLabel: "Events" }), "Commons");
   assert.equal(homeCardLabel({ projectType: "parallel", sectorLabel: "" }), "Parallel");
-  // The hover reuses the /work Grid's hook unchanged.
-  assert.match(code(`${DIR}/HomeWorkRow.tsx`), /import \{ useCardFlip \} from "@\/components\/work\/index\/use-card-flip";/);
+});
+
+// Owner review, 17 Dec 2026: no image flip on the homepage. A pointer or keyboard focus scales the image
+// to 1.03 over 0.7s and turns the name Gunmetal over 0.3s (the site's image card rule); no scale with
+// reduced motion; the View cursor stays.
+test("no flip on the homepage: the image card hover and focus, nothing more", () => {
+  for (const f of ["HomeWorkRow.tsx", "HomeWorkCard.tsx", "SelectedWorkSection.tsx"]) {
+    assert.doesNotMatch(code(`${DIR}/${f}`), /useCardFlip|use-card-flip|CardFlip|flip\.|onCycleEnd|onLoaded|sw-track-line/, f);
+  }
+  const css = read(`${DIR}/selected-work.css`);
+  assert.match(css, /\.sw-img \{\s*transition: transform 0\.7s cubic-bezier\(0\.23, 1, 0\.32, 1\);/);
+  assert.match(css, /\.sw-name \{[^}]*transition: color 0\.3s cubic-bezier\(0\.23, 1, 0\.32, 1\);/);
+  assert.match(css, /\.sw-card:has\(\.sw-link:focus-visible\) \.sw-img \{\s*transform: scale\(1\.03\);/);
+  assert.match(css, /\.sw-card:has\(\.sw-link:focus-visible\) \.sw-name \{\s*color: var\(--text-secondary\);/);
+  assert.match(css, /@media \(hover: hover\) \{\s*\.sw-card:hover \.sw-img \{\s*transform: scale\(1\.03\);\s*\}\s*\.sw-card:hover \.sw-name \{\s*color: var\(--text-secondary\);/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.sw-card:hover \.sw-img,\s*\.sw-card:has\(\.sw-link:focus-visible\) \.sw-img \{\s*transform: none;/);
+  assert.match(code(`${DIR}/HomeWorkCard.tsx`), /data-cursor="view"/);
+});
+
+// Owner review, 17 Dec 2026: mandatory snap pulled short or slow trackpad gestures back to the card
+// they started from. A mouse or trackpad scrolls freely; touch screens keep the snap.
+test("no snap on fine pointers, mandatory snap on touch", () => {
+  const css = read(`${DIR}/selected-work.css`);
+  assert.match(css, /\.sw-row \{[^}]*scroll-snap-type: x mandatory;/, "the base, for touch");
+  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\.sw-row \{\s*scroll-snap-type: none;/);
+  assert.ok(css.indexOf("(hover: hover) and (pointer: fine)") > css.indexOf("scroll-snap-type: x mandatory"), "after the base rule, so it wins");
 });
 
 test("the header and spacing: the h2 is the label, All work to /work, 120px under the hero (56px on phones)", () => {
@@ -196,7 +225,22 @@ test("the header and spacing: the h2 is the label, All work to /work, 120px unde
   assert.equal(homeAllWorkText(8), "All work (08)");
   assert.equal(homeAllWorkText(12), "All work (12)");
   const row = code(`${DIR}/HomeWorkRow.tsx`);
-  assert.match(row, /<Link href="\/work" className="sw-all" data-cursor="link">/);
+  // All work in the label's own style (owner review, 17 Dec 2026): editorial-label, Obsidian on hover
+  // with the text link underline wipe; the arrows and the link centred on the label's line.
+  assert.match(row, /<Link href="\/work" className="editorial-label sw-all" data-cursor="link">/);
+  const allCss = read(`${DIR}/selected-work.css`);
+  assert.doesNotMatch(allCss.slice(allCss.indexOf(".sw-all {"), allCss.indexOf(".sw-all::after")), /font-size|font-weight|color: var\(--text-primary\)/, "the label's size and colour at rest");
+  assert.match(allCss, /\.sw-all:hover \{\s*color: var\(--text-primary\);/);
+  assert.match(allCss, /\.sw-all:hover::after \{\s*transform: scaleX\(1\);\s*transform-origin: left;/);
+  assert.match(allCss, /\.sw-head \{\s*display: flex;\s*align-items: center;/);
+  assert.match(allCss, /\.sw-controls \{\s*display: flex;\s*align-items: center;/);
+  // Phones: one line from 375px; the arrows' empty tap padding reaches into the gap before them, never
+  // over the label; on a narrower phone the controls wrap to their own line.
+  const phoneCss = allCss.slice(allCss.indexOf("@media (max-width: 1080px)"));
+  assert.match(phoneCss, /\.sw-head \{\s*flex-wrap: wrap;/);
+  assert.match(phoneCss, /\.sw-heading \{\s*white-space: nowrap;/);
+  assert.match(phoneCss, /\.sw-controls \{\s*gap: 2px;\s*margin-left: auto;/);
+  assert.match(phoneCss, /\.sw-arrows \{\s*margin-left: -15px;/);
   const css = read(`${DIR}/selected-work.css`);
   assert.match(css, /\.sw-section \{\s*padding: 120px var\(--page-px\) 0;/);
   assert.match(css, /\.sw-controls \{\s*display: flex;\s*align-items: center;\s*gap: 16px;/);
@@ -242,4 +286,38 @@ test("the home one line: the deliverables alone, or the Studio Grid line as writ
   // The homepage card takes homeLine; /work's items keep gridLine.
   assert.match(code(`${DIR}/SelectedWorkSection.tsx`), /gridLine: project\.homeLine/);
   assert.match(read("src/components/work/index/work-items.ts"), /gridLine: project\.gridLine,/);
+});
+
+// Owner review, 17 Dec 2026: with no snap on a trackpad the row can stop anywhere; an arrow always lands
+// on a card's start. Next: the first start past the position; Previous: the last start before it;
+// nothing at either end. Six cards 489px apart, a 900px window: the row scrolls to 2045 at most.
+test("arrows land on a card's start from anywhere, the row stopped halfway through a card either way", () => {
+  const starts = [0, 489, 978, 1467, 1956, 2445];
+  const max = 2045;
+  // Halfway through the second card (489 + 244).
+  assert.equal(arrowTarget(733, starts, max, 1), 978, "Next: the third card's start");
+  assert.equal(arrowTarget(733, starts, max, -1), 489, "Previous: the second card's start, not a whole card back");
+  // Halfway through the first card.
+  assert.equal(arrowTarget(244, starts, max, 1), 489);
+  assert.equal(arrowTarget(244, starts, max, -1), 0);
+  // Already on a start: one card either way.
+  assert.equal(arrowTarget(978, starts, max, 1), 1467);
+  assert.equal(arrowTarget(978, starts, max, -1), 489);
+  // Rounding never skips a card: 1px either side of a start counts as on it.
+  assert.equal(arrowTarget(978.6, starts, max, 1), 1467);
+  assert.equal(arrowTarget(977.4, starts, max, -1), 489);
+  // Near the end: the last start (2445) is past the row's end, so Next goes to the end; at the end, nothing.
+  assert.equal(arrowTarget(1800, starts, max, 1), 1956);
+  assert.equal(arrowTarget(1990, starts, max, 1), max);
+  assert.equal(arrowTarget(max, starts, max, 1), null);
+  assert.equal(arrowTarget(max, starts, max, -1), 1956);
+  // At the start: nothing back.
+  assert.equal(arrowTarget(0, starts, max, -1), null);
+  assert.equal(arrowTarget(0.5, starts, max, -1), null);
+  // The drag's release lands on a start too (cards evenly spaced, start i at i times the step).
+  for (const left of [100, 300, 733, 1200]) for (const dir of [1, -1]) assert.ok(starts.includes(settleLeft(left, 489, max, dir)) || settleLeft(left, 489, max, dir) === max);
+  // The hook measures the starts from the cards and scrolls to the target.
+  const scroll = code(`${DIR}/use-row-scroll.ts`);
+  assert.match(scroll, /const target = arrowTarget\(row\.scrollLeft, cardStarts\(row\), row\.scrollWidth - row\.clientWidth, direction\);\s*if \(target === null\) return;\s*row\.scrollTo\(\{ left: target, behavior \}\);/);
+  assert.doesNotMatch(scroll, /scrollBy\(\{ left: direction/);
 });

@@ -47,7 +47,7 @@ test("the homepage, header, drawer and footer link through IntentLink, except th
   assert.match(header, /const NavLink = link\.href === "\/work" && onHome \? Link : IntentLink;/, "Work on sight on the homepage only, the rest on intent");
   assert.match(header, /<IntentLink href="\/start" className="btn-primary header-cta"/);
   assert.match(header, /<IntentLink href="\/" className="header-wordmark">/);
-  assert.match(read("src/components/homepage/selected-work/HomeWorkRow.tsx"), /<Link href="\/work" className="sw-all"/, "All work keeps prefetching on sight");
+  assert.match(read("src/components/homepage/selected-work/HomeWorkRow.tsx"), /<Link href="\/work" className="editorial-label sw-all"/, "All work keeps prefetching on sight");
 });
 
 // Every .tsx file under src.

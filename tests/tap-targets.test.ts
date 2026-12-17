@@ -15,8 +15,8 @@ test("block links: padding and an equal negative margin, underline moved back un
   // (01) Selected work (16 Dec 2026): All work is 44px tall at every width, its underline under the
   // words; the arrows are 44px squares.
   const sw = css("src/components/homepage/selected-work/selected-work.css");
-  assert.match(sw, /\.sw-all \{[^}]*padding: 12px 0;\s*margin: -12px 0;\s*font-size: 14px;\s*line-height: 20px;/);
-  assert.match(sw, /\.sw-all::after \{[^}]*bottom: 10px;/);
+  assert.match(sw, /\.sw-all \{[^}]*padding: 12px 0;\s*margin: -12px 0;\s*line-height: 20px;/);
+  assert.match(sw, /\.sw-all::after \{[^}]*bottom: 14px;/);
   assert.match(sw, /\.sw-arrow \{[^}]*width: 44px;\s*height: 44px;/);
   // (02) Your market: phone rows at least 48px; the foot link 44px to the finger; markets 32px above 1080px.
   const ym = css("src/components/homepage/your-market/your-market.css");
