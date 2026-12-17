@@ -177,8 +177,8 @@ test("copy v2: outside links open in a new tab, and the FAQPage text keeps the w
       ["clothing-apparel", ["https://competition-bureau.canada.ca/en/labelling/textile-labelling/labelling-textile-requirements-nutshell"]],
       ["beauty-cosmetics", ["https://www.canada.ca/en/health-canada/services/cosmetics/cosmetic-advertising-labelling-ingredients.html"]],
       ["dental-clinics", ["https://rcdso.org/standards-guidelines-resources/standards-guidelines-advisories/advertising-guidelines"]],
-      // The Law Society link waits until lso.ca can be checked (unreachable from the build session, 11 Dec 2026).
-      ["law-firms", []],
+      // The Law Society's chapter 4 (owner checked rules 4.2-0, 4.2-1 and 4.3-1 against the copy, 17 Dec 2026).
+      ["law-firms", ["https://lso.ca/about-lso/legislation-rules/rules-of-professional-conduct/chapter-4"]],
       ["construction-trades", ["https://www.toronto.ca/services-payments/permits-licences-bylaws/building-renovators/"]],
     ]
   );
@@ -200,17 +200,22 @@ test("batch 5: dental clinics, law firms, construction and trades", () => {
     return [p.name, p.title, p.h1, p.hubGroup, p.linkPhrase, p.plannerService, p.placement, p.caseStudies, p.linkedFrom, p.sections.length, p.faqs.length];
   };
   assert.deepEqual(["dental-clinics", "law-firms", "construction-trades"].map(pin), [
-    ["Dental clinics", "Dental Branding and Logo Design | House of Singh Studios", "Dental branding, logos and websites for dental clinics", undefined, "dental clinics", "identity", "industry_dental-clinics", ["oradelle-dentistry"], [], 6, 5],
-    ["Law firms", "Law Firm Branding and Logo Design | House of Singh Studios", "Law firm branding, logos and websites", "Professional services", "law firms", "identity", "industry_law-firms", [], [], 6, 5],
-    ["Construction and trades", "Construction and Trades Branding | House of Singh Studios", "Branding and logos for construction companies and trades", "Construction and trades", "construction companies and trades", "identity", "industry_construction-trades", [], [], 6, 5],
+    ["Dental clinics", "Dental Branding and Logo Design | House of Singh Studios", "Dental branding, logos and websites for dental clinics", undefined, "dental clinics", "identity", "industry_dental-clinics", ["oradelle-dentistry"], ["dental-clinic-branding-ontario-2027"], 6, 5],
+    ["Law firms", "Law Firm Branding and Logo Design | House of Singh Studios", "Law firm branding, logos and websites", "Professional services", "law firms", "identity", "industry_law-firms", [], ["law-firm-branding-ontario-2027"], 6, 5],
+    ["Construction and trades", "Construction and Trades Branding | House of Singh Studios", "Branding and logos for construction companies and trades", "Construction and trades", "construction companies and trades", "identity", "industry_construction-trades", [], ["construction-trades-branding-ontario"], 6, 5],
   ]);
   assert.deepEqual(INDUSTRIES["dental-clinics"].services, ["/services/brand-identity", "/services/brand-identity/logo-design", "/services/digital-design", "/services/visual-media"]);
   assert.deepEqual(INDUSTRIES["law-firms"].services, ["/services/brand-identity", "/services/brand-identity/logo-design", "/services/digital-design", "/services/creative-strategy"]);
   assert.deepEqual(INDUSTRIES["construction-trades"].services, ["/services/brand-identity/logo-design", "/services/brand-identity", "/services/digital-design", "/services/brand-identity/brand-guidelines"]);
-  assert.deepEqual(INDUSTRIES["construction-trades"].insights, ["how-much-does-a-logo-cost-in-canada", "how-much-does-a-website-cost-in-canada", "brand-guidelines-what-to-include"]);
-  for (const slug of ["dental-clinics", "law-firms"]) assert.deepEqual(INDUSTRIES[slug].insights, ["how-much-does-a-logo-cost-in-canada", "how-much-does-a-website-cost-in-canada", "rebrand-or-refresh-how-established-businesses-should-decide"]);
-  // The law page's chapter 4 sentence stays plain until the Law Society page is checked.
-  assert.match(INDUSTRIES["law-firms"].faqs[2].answer, /Check the rules in chapter 4 of the Rules of Professional Conduct before you approve any wording\.$/);
+  // Each market's own Insights guide first (published 17 Dec 2026), then two of the earlier three.
+  // Related thinking shows every published slug in the list, three to a row, so each list stays at three.
+  assert.deepEqual(INDUSTRIES["dental-clinics"].insights, ["dental-clinic-branding-ontario-2027", "how-much-does-a-logo-cost-in-canada", "how-much-does-a-website-cost-in-canada"]);
+  assert.deepEqual(INDUSTRIES["law-firms"].insights, ["law-firm-branding-ontario-2027", "how-much-does-a-logo-cost-in-canada", "how-much-does-a-website-cost-in-canada"]);
+  assert.deepEqual(INDUSTRIES["construction-trades"].insights, ["construction-trades-branding-ontario", "how-much-does-a-logo-cost-in-canada", "how-much-does-a-website-cost-in-canada"]);
+  // The law page's chapter 4 words link to the Law Society's chapter 4 (17 Dec 2026); the words are unchanged.
+  const law = INDUSTRIES["law-firms"].faqs[2].answer;
+  assert.ok(law.endsWith("Check the rules in [chapter 4 of the Rules of Professional Conduct](https://lso.ca/about-lso/legislation-rules/rules-of-professional-conduct/chapter-4) before you approve any wording."), law);
+  assert.ok(plainText(law).endsWith("Check the rules in chapter 4 of the Rules of Professional Conduct before you approve any wording."));
 });
 
 test("an industry page exists only from its entry; anything else is the 404", () => {
