@@ -111,7 +111,7 @@ export default function AboutClient({ aboutData, networkMembers = [], associates
 
         <h1
           data-hero-heading
-          className="reveal-text font-[var(--sans)] font-medium tracking-[-0.02em] text-[color:var(--text-primary)] mt-4 max-w-[800px] overflow-hidden"
+          className="font-[var(--sans)] font-medium tracking-[-0.02em] text-[color:var(--text-primary)] mt-4 max-w-[800px] overflow-hidden"
           style={{ fontSize: "clamp(32px, 4vw, 56px)", lineHeight: 1.15 }}
         >
           Design should be structured, intentional, and commercially effective.
