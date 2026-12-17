@@ -105,7 +105,11 @@ test("/services: the line is gone; the (Industries) section after the blocks, be
   assert.ok(section > page.indexOf("<ServiceBlocks") && section < page.indexOf("<ServiceQuestions"));
   const comp = read("src/components/industries/IndustriesSection.tsx");
   assert.match(comp, /INDUSTRIES_HEADING = "Branding by industry\."/);
-  assert.match(comp, /INDUSTRIES_LINE =\s*"We write an industry page only where we have done real client work in it: the work, how customers choose in that market, and the questions owners ask us most\."/);
+  // The line is the hub's own intro, imported, never retyped (the old "only where we have done real
+  // client work" line stopped being true on 11 Dec 2026).
+  assert.match(comp, /export const INDUSTRIES_LINE = HUB\.intro;/);
+  assert.match(comp, /import \{ HUB \} from "@\/data\/industries";/);
+  assert.doesNotMatch(comp, /only where we have done real client work/);
   assert.match(comp, /\(Industries\)/);
   assert.match(comp, /<IntentLink href="\/industries" className="ind-all-link">All industries<\/IntentLink>/);
   // Thumbnails: decorative, lazy, through the Sanity loader at 48 by 36; none on phones.

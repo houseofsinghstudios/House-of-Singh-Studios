@@ -2,7 +2,7 @@
 // A client component: the careers page's open roles (each a RoleCard that opens and closes) and the
 // apply form, which sends to /api/careers, with its optional "keep on file" consent.
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Button from "@/components/ui/Button";
 import NextPageLink from "@/components/layout/NextPageLink";
 import { STUDIO_EMAIL } from "@/lib/constants/contact";
@@ -10,6 +10,8 @@ import { trackOnce } from "@/lib/analytics";
 import { createSubmissionKeeper } from "@/lib/submission-id";
 import { usePointerFocusFlag } from "@/lib/use-pointer-focus";
 import { KEEP_ON_FILE_CONFIRMATION, KEEP_ON_FILE_LABEL } from "@/lib/careers";
+import { useHeldHeight } from "@/lib/use-held-height";
+import { SwapLabel } from "@/components/forms/FormAnswer";
 import RoleCard, { type Role } from "./RoleCard";
 import "./careers.css";
 import AssociatesLine from "./AssociatesLine";
@@ -21,7 +23,9 @@ interface CareersClientProps {
 }
 
 export default function CareersClient({ roles, associatesLine = false }: CareersClientProps) {
-  const [expandedRole, setExpandedRole] = useState<string | null>(null);
+  // Each role opens and closes on its own, so opening one never closes another above it and moves it
+  // up the page (one at a time moved the second role's header 1,892px at 390, Dec 2026).
+  const [openRoles, setOpenRoles] = useState<ReadonlySet<string>>(() => new Set());
   const inFlight = useRef(false);
   // The submission id: the same for retries of the same application, so n8n can drop a duplicate.
   const [submission] = useState(() => createSubmissionKeeper());
@@ -45,9 +49,21 @@ export default function CareersClient({ roles, associatesLine = false }: Careers
   // Keyboard focus shows a 2px rule on each field; a mouse or touch press holds it back (careers.css).
   const formRef = useRef<HTMLFormElement>(null);
   usePointerFocusFlag(formRef, formState);
+  // The form's box keeps the height it had when sent, so the answer never moves the page below it; the
+  // thank you then takes focus, and after an answer that could not be confirmed the button gets it back.
+  const [boxRef, boxStyle, holdBox] = useHeldHeight<HTMLDivElement>();
+  const answerRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (formState === "success") answerRef.current?.focus();
+    else if (formState === "error" && document.activeElement === document.body) formRef.current?.querySelector<HTMLButtonElement>(".careers-submit-btn")?.focus({ preventScroll: true });
+  }, [formState]);
 
   function toggleRole(slug: string) {
-    setExpandedRole((prev) => (prev === slug ? null : slug));
+    setOpenRoles((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(slug)) next.add(slug);
+      return next;
+    });
   }
 
   function handleApplyClick(roleTitle: string) {
@@ -68,6 +84,7 @@ export default function CareersClient({ roles, associatesLine = false }: Careers
     inFlight.current = true;
     const id = submission.idFor({ ...formData, keepOnFile, honeypot });
 
+    holdBox();
     setFormState("submitting");
     try {
       const res = await fetch("/api/careers", {
@@ -192,7 +209,7 @@ export default function CareersClient({ roles, associatesLine = false }: Careers
               <RoleCard
                 key={role._id}
                 role={role}
-                isOpen={expandedRole === role.slug.current}
+                isOpen={openRoles.has(role.slug.current)}
                 onToggle={() => toggleRole(role.slug.current)}
                 onApply={() => handleApplyClick(role.title)}
               />
@@ -291,10 +308,13 @@ export default function CareersClient({ roles, associatesLine = false }: Careers
         </p>
         {associatesLine && <AssociatesLine />}
 
-        <div style={{ marginTop: 48, maxWidth: 600 }}>
+        <div ref={boxRef} style={{ marginTop: 48, maxWidth: 600, ...boxStyle }}>
           {formState === "success" ? (
             <div>
               <h3
+                ref={answerRef}
+                tabIndex={-1}
+                className="form-answer"
                 style={{
                   fontFamily: "var(--sans)",
                   fontWeight: 500,
@@ -455,15 +475,12 @@ export default function CareersClient({ roles, associatesLine = false }: Careers
                 className="careers-submit-btn"
                 disabled={formState === "submitting"}
               >
-                {formState === "submitting"
-                  ? "Sending..."
-                  : "Submit application"}
+                <SwapLabel busy={formState === "submitting"} idle="Submit application" busyLabel="Sending..." />
               </button>
+              {/* Under the button, only when it happens: rare, so no space is kept for it at rest
+                  (owner decision, Dec 2026), and it pushes what is below it down. */}
               {formState === "error" && (
-                <p
-                  role="alert"
-                  className="form-error"
-                >
+                <p role="alert" className="form-error">
                   We could not confirm your application. If a confirmation email reaches you in the next few
                   minutes, it arrived safely. If not, please try again, or email us at {STUDIO_EMAIL}.
                 </p>

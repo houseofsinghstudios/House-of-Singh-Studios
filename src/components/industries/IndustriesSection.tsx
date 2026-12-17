@@ -5,10 +5,13 @@ import IntentLink from "@/components/IntentLink";
 import IndustryRows from "./IndustryRows";
 import { showIndustrySection } from "@/data/industry-index";
 import type { IndustryRow } from "@/lib/industry-rows";
+import { HUB } from "@/data/industries";
 
 export const INDUSTRIES_HEADING = "Branding by industry.";
-export const INDUSTRIES_LINE =
-  "We write an industry page only where we have done real client work in it: the work, how customers choose in that market, and the questions owners ask us most.";
+// The hub's own intro (/industries), read from one place so the two never drift apart. The old line
+// promised a page only where the studio had client work in the market, which stopped being true on
+// 11 Dec 2026, when pages for markets without client work went live.
+export const INDUSTRIES_LINE = HUB.intro;
 
 export default function IndustriesSection({ rows }: { rows: IndustryRow[] }) {
   if (!showIndustrySection(rows.length)) return null;
