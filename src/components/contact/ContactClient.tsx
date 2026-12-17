@@ -147,7 +147,7 @@ export default function ContactClient({ initialService = "" }: { initialService?
 
         <h1
           data-hero-heading
-          className="reveal-text font-[var(--sans)] font-medium tracking-[-0.02em] text-[color:var(--text-primary)] mt-4 overflow-hidden max-w-[800px]"
+          className="font-[var(--sans)] font-medium tracking-[-0.02em] text-[color:var(--text-primary)] mt-4 overflow-hidden max-w-[800px]"
           style={{ fontSize: "clamp(32px, 4vw, 56px)", lineHeight: 1.15 }}
         >
           Start a conversation.
@@ -161,7 +161,8 @@ export default function ContactClient({ initialService = "" }: { initialService?
           Whether you are building a new brand or refining an existing one, the first step is the same. Tell us about your project.
         </p>
 
-        <p className="font-[var(--sans)] font-normal text-[14px] leading-[1.65] text-[color:var(--text-secondary)] mt-4">
+        {/* data-hero-sub: it moves with the intro above it (move only), so the two never touch mid entrance. */}
+        <p data-hero-sub className="font-[var(--sans)] font-normal text-[14px] leading-[1.65] text-[color:var(--text-secondary)] mt-4">
           {PLACEMENTS.contactLead}{" "}
           <IntentLink href={startHref("contact")} className="underline underline-offset-4">{PLACEMENTS.contactLink}</IntentLink>
         </p>

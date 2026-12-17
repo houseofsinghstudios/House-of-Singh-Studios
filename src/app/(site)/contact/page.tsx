@@ -1,36 +1,10 @@
-import type { Metadata } from "next";
-import { DEFAULT_SHARE_IMAGE, WEBSITE_OG } from "@/lib/seo";
-import ContactClient from "@/components/contact/ContactClient";
-import BreadcrumbSchema from "@/components/BreadcrumbSchema";
-import { contactServiceFromQuery } from "@/lib/partners/forms";
-import { PAGE_DESCRIPTIONS } from "@/lib/page-descriptions";
+import ContactPageBody, { CONTACT_METADATA } from "./contact-page";
 
-export const metadata: Metadata = {
-  title: 'Contact',
-  description: PAGE_DESCRIPTIONS.contact,
-  alternates: { canonical: 'https://studios.houseofsingh.com/contact' },
-  openGraph: {
-    ...WEBSITE_OG,
-    title: 'Contact | House of Singh Studios',
-    description: PAGE_DESCRIPTIONS.contact,
-    url: 'https://studios.houseofsingh.com/contact',
-    images: [DEFAULT_SHARE_IMAGE],
-  },
-};
+export const metadata = CONTACT_METADATA;
 
-type Props = { searchParams: Promise<{ service?: string | string[] }> };
-
-// ?service=parallel or ?service=commons preselects a nomination, ?service=introduction or
-// ?service=partnership a partner enquiry; anything else is ignored.
-export default async function ContactPage({ searchParams }: Props) {
-  const { service } = await searchParams;
-  return (
-    <>
-      <BreadcrumbSchema items={[
-        { name: 'Home', url: 'https://studios.houseofsingh.com' },
-        { name: 'Contact', url: 'https://studios.houseofsingh.com/contact' },
-      ]} />
-      <ContactClient initialService={contactServiceFromQuery(service)} />
-    </>
-  );
+// Built once (since 17 Dec 2026; it was rendered on every request to read ?service=). A ?service=
+// value that preselects the form is served by /contact/[service] through the rewrite in
+// next.config.ts; any other value lands here, on the plain form, as before.
+export default function ContactPage() {
+  return <ContactPageBody initialService="" />;
 }

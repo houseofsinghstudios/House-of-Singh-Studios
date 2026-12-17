@@ -103,8 +103,24 @@ const nextConfig: NextConfig = {
   // The sitemap's route lives at /site-urls.xml (src/app/site-urls.xml/route.ts): at src/app/sitemap.xml
   // Next.js treats it as a metadata route, and Vercel never rebuilt it (16 Dec 2026). The public
   // address stays /sitemap.xml, the one robots.txt and Search Console know.
+  //
+  // /contact is built once (since 17 Dec 2026). Its four ?service= values (two nominations, an
+  // introduction and a partnership; contactServiceFromQuery) are served by their own prebuilt pages,
+  // /contact/<service>, so a visit with one still arrives with the form preselected in the HTML, with
+  // or without JavaScript, and nothing moves. beforeFiles, because /contact itself is a route. Any other
+  // value falls through to /contact, as it did. The address in the browser never changes.
   async rewrites() {
-    return [{ source: "/sitemap.xml", destination: "/site-urls.xml" }];
+    return {
+      beforeFiles: [
+        {
+          source: "/contact",
+          has: [{ type: "query", key: "service", value: "(?<service>parallel|commons|introduction|partnership)" }],
+          destination: "/contact/:service",
+        },
+      ],
+      afterFiles: [{ source: "/sitemap.xml", destination: "/site-urls.xml" }],
+      fallback: [],
+    };
   },
   async headers() {
     return [
