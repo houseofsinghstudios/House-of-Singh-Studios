@@ -193,6 +193,13 @@ test("articles: Related industries under Related services, for the owner approve
   assert.deepEqual(industriesForArticle("packaging-design-trends-2027").map((i) => i.name), ["Coffee and tea", "Ice cream and gelato", "Jewellery", "Beauty and cosmetics"]);
   assert.deepEqual(industriesForArticle("how-much-does-a-logo-cost-in-canada").map((i) => i.name), ["Restaurants and cafés", "Ice cream and gelato", "Clothing and apparel"]);
   assert.deepEqual(industriesForArticle("how-to-name-a-business-in-canada").map((i) => i.name), ["Clothing and apparel"]);
+  // Each market's own Insights guide (owner decision, 17 Dec 2026; the guides published 17 Dec 2026).
+  assert.deepEqual(INDUSTRIES["dental-clinics"].linkedFrom, ["dental-clinic-branding-ontario-2027"]);
+  assert.deepEqual(INDUSTRIES["law-firms"].linkedFrom, ["law-firm-branding-ontario-2027"]);
+  assert.deepEqual(INDUSTRIES["construction-trades"].linkedFrom, ["construction-trades-branding-ontario"]);
+  assert.deepEqual(industriesForArticle("dental-clinic-branding-ontario-2027").map((i) => i.name), ["Dental clinics"]);
+  assert.deepEqual(industriesForArticle("law-firm-branding-ontario-2027").map((i) => i.name), ["Law firms"]);
+  assert.deepEqual(industriesForArticle("construction-trades-branding-ontario").map((i) => i.name), ["Construction and trades"]);
   const mod = read("src/components/insights/RelatedWork.tsx");
   assert.ok(mod.indexOf(">Related services<") > 0 && mod.indexOf(">Related services<") < mod.indexOf(">Related industries<"));
   assert.match(read("src/app/(site)/insights/[slug]/page.tsx"), /industries=\{industriesForArticle\(post\.slug\.current\)\.map/);
@@ -200,14 +207,16 @@ test("articles: Related industries under Related services, for the owner approve
 
 // Markets without client work (owner decision, 11 Dec 2026): law firms, construction and trades
 // (dental clinics left the group on 16 Dec 2026, with Oradelle Dentistry). No case studies, no Related work or work link, no thumbnails or count in their rows, no
-// /work business type and no "(Your market)" link, and nothing on the page names a client.
+// /work business type and no "(Your market)" link, and nothing on the page names a client. linkedFrom
+// may name only the market's own Insights guide (owner decision, 17 Dec 2026).
 test("markets without client work: no case studies, no work link, no /work type, no client named", () => {
   const WITHOUT = ["law-firms", "construction-trades"];
+  const OWN_GUIDE: Record<string, string> = { "law-firms": "law-firm-branding-ontario-2027", "construction-trades": "construction-trades-branding-ontario" };
   assert.deepEqual(allIndustries().filter(({ page }) => page.caseStudies.length === 0).map((i) => i.slug), WITHOUT);
   for (const slug of WITHOUT) {
     const page = INDUSTRIES[slug];
     assert.equal(page.businessType, undefined, slug);
-    assert.deepEqual(page.linkedFrom, [], slug);
+    assert.deepEqual(page.linkedFrom, [OWN_GUIDE[slug]], `${slug}: only its own guide`);
     assert.equal(industryWorkLink(page), null, `${slug}: no "All <type> work" link`);
     const text = [page.title, page.description, page.h1, page.opening, ...page.sections.flatMap((s) => [s.heading, s.body ?? "", ...(s.list ?? []), s.after ?? ""]), ...page.faqs.flatMap((f) => [f.question, f.answer])].join(" ");
     assert.doesNotMatch(text, /Kave|Tairn|Bruno Bakehouse|Floreans|Lenta|Trilokchand|KERMOK|THREE|Christmas Carnival|TEDx|\/work\//, `${slug}: names no client`);

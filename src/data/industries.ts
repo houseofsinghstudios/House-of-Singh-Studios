@@ -41,6 +41,7 @@ export type Industry = {
   // The words after "How we work with" in the invitation row ("coffee and tea brands").
   linkPhrase: string;
   // Insights article slugs whose Related work module lists this industry (owner approved, per page).
+  // A market without client work names only its own Insights guide (owner decision, 17 Dec 2026).
   linkedFrom: string[];
   faqs: { question: string; answer: string }[];
   // The planner's service for "Plan your project".
@@ -636,13 +637,13 @@ export const INDUSTRIES: Industries = {
       "/services/visual-media",
     ],
     insights: [
+      "dental-clinic-branding-ontario-2027",
       "how-much-does-a-logo-cost-in-canada",
       "how-much-does-a-website-cost-in-canada",
-      "rebrand-or-refresh-how-established-businesses-should-decide",
     ],
     businessType: "health-and-wellness",
     linkPhrase: "dental clinics",
-    linkedFrom: [],
+    linkedFrom: ["dental-clinic-branding-ontario-2027"],
     faqs: [
       {
         question: "What does dental branding include?",
@@ -724,13 +725,13 @@ export const INDUSTRIES: Industries = {
       "/services/creative-strategy",
     ],
     insights: [
+      "law-firm-branding-ontario-2027",
       "how-much-does-a-logo-cost-in-canada",
       "how-much-does-a-website-cost-in-canada",
-      "rebrand-or-refresh-how-established-businesses-should-decide",
     ],
     hubGroup: "Professional services",
     linkPhrase: "law firms",
-    linkedFrom: [],
+    linkedFrom: ["law-firm-branding-ontario-2027"],
     faqs: [
       {
         question: "What does law firm branding include?",
@@ -745,7 +746,7 @@ export const INDUSTRIES: Industries = {
       {
         question: "Does the Law Society regulate a law firm's logo?",
         answer:
-          "In Ontario, the Rules of Professional Conduct define marketing to include firm names, letterhead, business cards and logos, so they must be demonstrably true, accurate and verifiable and must not mislead. A lawyer may advertise as a specialist only when certified by the Law Society. Check the rules in chapter 4 of the Rules of Professional Conduct before you approve any wording.",
+          "In Ontario, the Rules of Professional Conduct define marketing to include firm names, letterhead, business cards and logos, so they must be demonstrably true, accurate and verifiable and must not mislead. A lawyer may advertise as a specialist only when certified by the Law Society. Check the rules in [chapter 4 of the Rules of Professional Conduct](https://lso.ca/about-lso/legislation-rules/rules-of-professional-conduct/chapter-4) before you approve any wording.",
       },
       {
         question: "Do you design law firm websites?",
@@ -813,13 +814,13 @@ export const INDUSTRIES: Industries = {
       "/services/brand-identity/brand-guidelines",
     ],
     insights: [
+      "construction-trades-branding-ontario",
       "how-much-does-a-logo-cost-in-canada",
       "how-much-does-a-website-cost-in-canada",
-      "brand-guidelines-what-to-include",
     ],
     hubGroup: "Construction and trades",
     linkPhrase: "construction companies and trades",
-    linkedFrom: [],
+    linkedFrom: ["construction-trades-branding-ontario"],
     faqs: [
       {
         question: "What does construction branding include?",
