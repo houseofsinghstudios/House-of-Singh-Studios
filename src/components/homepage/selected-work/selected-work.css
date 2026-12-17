@@ -4,7 +4,10 @@
    The header: the label as the section's h2 on the left; on the right the two arrows, then "All work"
    16px after them. The track starts 24px under it and bleeds to the window's right edge. Above 1080px
    2.5 cards show across the content width with 24px gaps (each card capped at its 1440 width); at
-   1080px and below 1.35 cards with 16px gaps. Cards snap to their start. */
+   1080px and below 1.35 cards with 16px gaps. On touch screens the cards snap to their start; with a
+   mouse or trackpad the row scrolls freely (owner review, 17 Dec 2026: mandatory snap pulled short or
+   slow trackpad gestures back to the card they started from), and the arrows and the drag settle on a
+   card themselves. */
 
 .sw-section {
   padding: 120px var(--page-px) 0;
@@ -43,6 +46,7 @@
   visibility: hidden;
 }
 
+/* The arrows, sized to the 11px labels (16 by 9, a 1px stroke): Accessible Ash, Obsidian on hover. */
 .sw-arrow {
   display: grid;
   place-items: center;
@@ -51,7 +55,8 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text-primary);
+  color: var(--text-label);
+  transition: color 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .sw-arrow:focus-visible {
   outline: 2px solid var(--text-primary);
@@ -70,6 +75,9 @@
 }
 
 @media (hover: hover) {
+  .sw-arrow:not([aria-disabled="true"]):hover {
+    color: var(--text-primary);
+  }
   .sw-arrow[data-direction="next"]:not([aria-disabled="true"]):hover .sw-arrow-icon {
     transform: translateX(4px);
   }
@@ -78,26 +86,26 @@
   }
 }
 
-/* "All work (08)": the site's text link, the underline wiping in from the left on hover. 44px tall to
-   the finger by padding with an equal negative margin, so nothing moves. */
+/* "All work (13)": the label's own style (editorial-label: 11px, uppercase, 0.12em, Accessible Ash),
+   so the row's two sides match (owner review, 17 Dec 2026). On hover it turns Obsidian and the site's
+   text link underline wipes in from the left. 44px tall to the finger by padding with an equal
+   negative margin, so nothing moves. */
 .sw-all {
   position: relative;
   display: inline-block;
   padding: 12px 0;
   margin: -12px 0;
-  font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
-  color: var(--text-primary);
   text-decoration: none;
   white-space: nowrap;
+  transition: color 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .sw-all::after {
   content: "";
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: 10px;
+  right: 0.12em;
+  bottom: 14px;
   height: 1px;
   background: var(--text-primary);
   transform: scaleX(0);
@@ -105,6 +113,9 @@
   transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
 @media (hover: hover) {
+  .sw-all:hover {
+    color: var(--text-primary);
+  }
   .sw-all:hover::after {
     transform: scaleX(1);
     transform-origin: left;
@@ -130,13 +141,16 @@
 .sw-row::-webkit-scrollbar {
   display: none;
 }
-/* While a mouse drags the row, it follows the pointer; the snap returns once it settles. */
+/* While a mouse drags the row, it follows the pointer. */
 .sw-row[data-dragging] {
   scroll-snap-type: none;
   user-select: none;
 }
-@media (hover: hover) {
+/* A mouse or trackpad: no snap, so short and slow gestures scroll freely both ways (owner review,
+   17 Dec 2026). Touch screens keep the mandatory snap. */
+@media (hover: hover) and (pointer: fine) {
   .sw-row {
+    scroll-snap-type: none;
     cursor: grab;
   }
   .sw-row[data-dragging] {
@@ -161,48 +175,6 @@
   transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
   -webkit-user-drag: none;
 }
-.sw-img-flip {
-  opacity: 0;
-}
-.sw-img-flip[data-on] {
-  opacity: 1;
-}
-/* "01" to "06", top left, 14px in. */
-.sw-num {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  z-index: 2;
-  padding: 2px 6px;
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.12em;
-  color: var(--bg);
-  background: var(--overlay-42);
-}
-/* The flip's progress line along the image's foot, as on the /work Grid. */
-.sw-track-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  height: 2px;
-  background: rgba(247, 246, 245, 0.35);
-  pointer-events: none;
-}
-.sw-fill {
-  display: block;
-  height: 100%;
-  background: var(--bg);
-  transform-origin: left;
-  animation: sw-fill 0.7s linear both;
-}
-@keyframes sw-fill {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
 /* The name and its label on one line when they fit; otherwise the label wraps under the name (a long
    name on a phone card), never over it. */
 .sw-card-head {
@@ -221,7 +193,7 @@
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--text-primary);
-  transition: color 0.3s cubic-bezier(0.23, 1, 0.32, 1), letter-spacing 0.5s ease;
+  transition: color 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .sw-link {
   color: inherit;
@@ -255,14 +227,20 @@
   text-overflow: ellipsis;
 }
 
-/* A mouse above 1080px: the image scales, the name turns Gunmetal and loosens. */
-@media (hover: hover) and (min-width: 1081px) {
+/* The site's image card rule (owner review, 17 Dec 2026; no flip on the homepage): a pointer or
+   keyboard focus scales the image to 1.03 over 0.7s and turns the name Gunmetal over 0.3s. */
+.sw-card:has(.sw-link:focus-visible) .sw-img {
+  transform: scale(1.03);
+}
+.sw-card:has(.sw-link:focus-visible) .sw-name {
+  color: var(--text-secondary);
+}
+@media (hover: hover) {
   .sw-card:hover .sw-img {
     transform: scale(1.03);
   }
   .sw-card:hover .sw-name {
     color: var(--text-secondary);
-    letter-spacing: -0.01em;
   }
 }
 
@@ -279,6 +257,25 @@
   .sw-section {
     padding-top: 56px;
   }
+  /* The header on one line at 390 (owner review, 17 Dec 2026): the label never wraps, the arrows'
+     empty tap padding (14px each side of the icon) reaches 15px into the 16px gap before them, which
+     holds no control, and 2px separate them from All work, so the text sits 16px from each icon. It fits on
+     one line from 375px; on a narrower phone the controls drop to their own line, on the right. Every
+     tap area stays 44px. */
+  .sw-head {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .sw-heading {
+    white-space: nowrap;
+  }
+  .sw-controls {
+    gap: 2px;
+    margin-left: auto;
+  }
+  .sw-arrows {
+    margin-left: -15px;
+  }
   .sw-inner {
     --sw-gap: 16px;
     --sw-card: calc((100cqw - var(--sw-gap)) / 1.35);
@@ -293,17 +290,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sw-arrow,
   .sw-arrow-icon,
   .sw-img,
   .sw-name,
+  .sw-all,
   .sw-all::after {
     transition: none;
   }
-  .sw-card:hover .sw-img {
+  .sw-card:hover .sw-img,
+  .sw-card:has(.sw-link:focus-visible) .sw-img {
     transform: none;
-  }
-  .sw-track-line {
-    display: none;
   }
   .sw-row[data-hint] .sw-card {
     animation: none;

@@ -6,23 +6,22 @@
 // cards and returns them (use-row-hint). The arrows need JavaScript (.needs-js); without it the track
 // still scrolls natively and every card is a plain link.
 
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import { Link } from "next-view-transitions";
 import { track } from "@/lib/analytics";
 import { useMediaQuery, REDUCED_MOTION } from "@/lib/use-media-query";
-import type { CardFlip } from "@/components/work/index/WorkCard";
-import { useCardFlip } from "@/components/work/index/use-card-flip";
 import HomeWorkCard, { type HomeCardItem } from "./HomeWorkCard";
 import { useRowScroll } from "./use-row-scroll";
 import { useRowDrag } from "./use-row-drag";
 import { useRowHint } from "./use-row-hint";
 import "./selected-work.css";
 
-// The arrow: 22 by 12, a 1.5px stroke in the text colour, pointing right (turned for "Previous").
+// The arrow: 16 by 9, a 1px stroke in the current colour, pointing right (turned for "Previous"),
+// sized to sit beside the 11px labels (owner review, 17 Dec 2026).
 function Arrow() {
   return (
-    <svg className="sw-arrow-icon" width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true">
-      <path d="M0 6h20.5M15.5 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" />
+    <svg className="sw-arrow-icon" width="16" height="9" viewBox="0 0 16 9" fill="none" aria-hidden="true">
+      <path d="M0 4.5h15M11 0.5l4 4-4 4" stroke="currentColor" strokeWidth="1" />
     </svg>
   );
 }
@@ -38,8 +37,6 @@ interface Props {
 export default function HomeWorkRow({ cards, allWork, heading }: Props) {
   const reduced = useMediaQuery(REDUCED_MOTION);
   const rowRef = useRef<HTMLUListElement>(null);
-  const items = useMemo(() => cards, [cards]);
-  const flip = useCardFlip(items, reduced);
   const { ends, step, reveal } = useRowScroll(rowRef, reduced);
   useRowDrag(rowRef, reduced);
   useRowHint(rowRef, reduced);
@@ -68,35 +65,21 @@ export default function HomeWorkRow({ cards, allWork, heading }: Props) {
             {arrow(1, "Next projects", ends.end)}
           </div>
           {/* /work prefetches on sight on the homepage (owner decision): it adds no stylesheet here. */}
-          <Link href="/work" className="sw-all" data-cursor="link">
+          <Link href="/work" className="editorial-label sw-all" data-cursor="link">
             {allWork}
           </Link>
         </div>
       </div>
       <ul className="sw-row" ref={rowRef} data-lenis-prevent-horizontal="">
-        {cards.map((item, i) => {
-          const state: CardFlip = {
-            image: flip.slug === item.slug ? flip.image : 0,
-            step: flip.step,
-            cycling: flip.cycling && flip.slug === item.slug,
-            armed: flip.armed.has(item.slug),
-          };
-          return (
-            <HomeWorkCard
-              key={item.slug}
-              item={item}
-              position={i + 1}
-              flip={state}
-              onEnter={flip.enter}
-              onFocus={flip.focus}
-              onLeave={flip.leave}
-              onCycleEnd={flip.onCycleEnd}
-              onLoaded={flip.onLoaded}
-              onCardFocus={reveal}
-              onCardClick={(project, position) => track("home_work_card_click", { project, position })}
-            />
-          );
-        })}
+        {cards.map((item, i) => (
+          <HomeWorkCard
+            key={item.slug}
+            item={item}
+            position={i + 1}
+            onCardFocus={reveal}
+            onCardClick={(project, position) => track("home_work_card_click", { project, position })}
+          />
+        ))}
       </ul>
     </div>
   );
