@@ -127,7 +127,8 @@ test("analytics: work_view_switch and work_project_click from /work only, never 
   assert.match(views, /track\("work_project_click", \{ project: slug, view \}\)/);
   assert.match(read(`${DIR}/WorkCard.tsx`), /onClick=\{onProjectClick \? \(\) => onProjectClick\(item\.slug\) : undefined\}/);
   assert.match(read(`${DIR}/WorkRows.tsx`), /onClick=\{onProjectClick \? \(\) => onProjectClick\(item\.slug\) : undefined\}/);
-  assert.doesNotMatch(read(`${DIR}/HomeWorkIndex.tsx`), /onProjectClick/, "the homepage rows send nothing new");
+  // The homepage row sends its own home_work_card_click (tests/home-selected-work.test.ts).
+  assert.doesNotMatch(read("src/components/homepage/selected-work/HomeWorkRow.tsx"), /work_project_click|onProjectClick/);
 });
 
 test("the Index: no year on any row; the type label of non client work stays on the right", () => {
@@ -136,11 +137,10 @@ test("the Index: no year on any row; the type label of non client work stays on 
   assert.match(rows, /<span className="editorial-label wi-type">\{item\.typeLabel\}<\/span>/);
 });
 
-test("phones: a choice never breaks across lines, on /work and the homepage", () => {
+test("phones: a choice never breaks across lines on /work", () => {
   const sentence = read(`${DIR}/WorkSentence.tsx`);
   assert.match(sentence, /Work for <br className="wi-br-m" \/>\s*<Choice/, "a break before the first choice");
   assert.match(sentence, /<br className="wi-br" \/> in\{" "\}/, "and before the second");
-  assert.match(read(`${DIR}/HomeWorkIndex.tsx`), /See our work for <br className="wi-br-m" \/>\s*<Choice/);
   const css = read(`${DIR}/work-index.css`);
   const phone = css.slice(css.lastIndexOf("@media (max-width: 768px)"));
   assert.match(phone, /\.wi-br-m \{\s*display: inline;/);
@@ -152,5 +152,4 @@ test("phones: a choice never breaks across lines, on /work and the homepage", ()
   assert.match(phone, /\.wi-chev \{\s*width: 0\.26em;\s*height: 0\.26em;[^}]*border-width: 0 0\.075em 0\.075em 0;/);
   assert.ok(css.lastIndexOf("@media (max-width: 768px)") > css.lastIndexOf("@media (max-width: 1080px)"), "after the 1080px rules, so it wins");
   assert.match(css, /\.wi-br-m \{\s*display: none;/, "no break above 768px");
-  assert.match(read(`${DIR}/home-work.css`), /@media \(max-width: 768px\) \{\s*\.hw-sentence \{\s*font-size: min\(32px, calc\(\(100vw - 2 \* var\(--page-px\)\) \/ 10\.3\)\);\s*letter-spacing: -0\.035em;\s*line-height: 1\.25;/);
 });

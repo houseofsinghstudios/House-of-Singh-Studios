@@ -1,6 +1,6 @@
 "use client";
-// A client component (its links send industry_link_click): the parts both /work views and the homepage
-// share around the project lists. The invitation row under the matches (the question, "(Your market)"
+// A client component (its links send industry_link_click): the parts both /work views share around
+// the project lists. The invitation row under the matches (the question, "(Your market)"
 // industry links and "Plan your project"), and the Studio Associates tier's head ("From Studio
 // Associates", its line and "Who they are"), followed by whichever rows or cards the view draws.
 
@@ -11,7 +11,7 @@ import type { IndustryLink } from "@/data/industries";
 import "@/components/associates/associates.css";
 
 // "(Your market)": the industry pages for the chosen business type, under the invitation's question.
-function Market({ market, from }: { market: IndustryLink[]; from: "work" | "home" }) {
+function Market({ market }: { market: IndustryLink[] }) {
   if (market.length === 0) return null;
   return (
     <div className="wi-market">
@@ -19,7 +19,7 @@ function Market({ market, from }: { market: IndustryLink[]; from: "work" | "home
       <ul className="wi-market-links">
         {market.map((m) => (
           <li key={m.slug}>
-            <IntentLink href={`/industries/${m.slug}`} className="wi-market-link" data-cursor="link" onClick={() => track("industry_link_click", { industry: m.slug, from })}>
+            <IntentLink href={`/industries/${m.slug}`} className="wi-market-link" data-cursor="link" onClick={() => track("industry_link_click", { industry: m.slug, from: "work" })}>
               <span className="wi-market-text">How we work with {m.linkPhrase}</span>
             </IntentLink>
           </li>
@@ -31,12 +31,12 @@ function Market({ market, from }: { market: IndustryLink[]; from: "work" | "home
 
 // The invitation row: the business type's question (else the discipline's), its market links and
 // "Plan your project" to /start.
-export function Invite({ question, market, from }: { question: string; market: IndustryLink[]; from: "work" | "home" }) {
+export function Invite({ question, market }: { question: string; market: IndustryLink[] }) {
   return (
     <div className="wi-invite">
       <div className="wi-invite-main">
         <p className="wi-invite-question">{question}</p>
-        <Market market={market} from={from} />
+        <Market market={market} />
       </div>
       <IntentLink href="/start" className="wi-invite-link" data-cursor="link">
         Plan your project

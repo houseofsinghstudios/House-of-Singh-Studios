@@ -1,7 +1,7 @@
 "use client";
-// Client hooks and helpers shared by the two Living Indexes: /work (WorkIndex) and the homepage's
-// Selected work (HomeWorkIndex). The list options with their counts and thumbnails, which list is
-// open, and the image window wired to the pointer, focus or (at 1080px and below) scroll.
+// Client hooks and helpers for the /work Living Index (WorkIndex) and its views. The list options with
+// their counts and thumbnails, which list is open, and the image window wired to the pointer, focus or
+// (at 1080px and below) scroll.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMediaQuery, REDUCED_MOTION } from "@/lib/use-media-query";

@@ -1,7 +1,6 @@
 "use client";
 // A client component: the two choices in "Work for [your kind of business] in [every discipline]"
-// (no comma, no full stop) open and close their lists from the keyboard as well as the pointer. Choice
-// is shared with the homepage's Selected work ("See our work for [your kind of business]").
+// (no comma, no full stop) open and close their lists from the keyboard as well as the pointer.
 //
 // Each choice is a span with role="button", not a <button>: a button cannot break across lines, and
 // at 76px "your kind of business" has to wrap with the sentence. Its words carry one continuous 2px
@@ -23,7 +22,7 @@ interface ChoiceProps {
   choiceRef: React.RefObject<HTMLSpanElement | null>;
 }
 
-export function Choice({ words, open, controls, onToggle, choiceRef }: ChoiceProps) {
+function Choice({ words, open, controls, onToggle, choiceRef }: ChoiceProps) {
   const parts = words.split(" ");
   const last = parts.pop();
   const lead = parts.join(" ");
@@ -62,7 +61,7 @@ interface Props {
 
 export default function WorkSentence({ words, open, onToggle, refs, ids }: Props) {
   return (
-    // The page's one visible heading under its hidden H1 (site audit S-07), as on the homepage.
+    // The page's one visible heading under its hidden H1 (site audit S-07).
     <h2 className="wi-sentence">
       Work for <br className="wi-br-m" />
       <Choice words={words.business} open={open === "business"} controls={ids.business} onToggle={() => onToggle("business")} choiceRef={refs.business} />

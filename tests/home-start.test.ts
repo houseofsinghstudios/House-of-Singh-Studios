@@ -119,15 +119,28 @@ test("structure: a labelled section, pressed chips, a live line, the links and t
   assert.match(sheet, /track\("home_start_chip", \{ service: id, selected: next\.includes\(id\) \}\)/);
   assert.match(sheet, /track\("home_start_plan_click", \{ services_count: selected\.length \}\)/);
   assert.deepEqual([...sheet.matchAll(/track\("([a-z_]+)"/g)].map((m) => m[1]), ["home_start_chip", "home_start_plan_click"]);
-  // The Selected work choice: page state only, nothing in the address.
-  assert.match(sheet, /const business = useHomeBusinessLabel\(\);/);
-  assert.match(read("src/components/work/index/HomeWorkIndex.tsx"), /useEffect\(\(\) => setHomeSector\(sector, types\.find\(\(t\) => t\.id === sector\)\?\.label\), \[sector, types\]\);/);
+  // The market from (02) Your market (since 16 Dec 2026): page state only, nothing in the address.
+  assert.match(sheet, /const market = useHomeMarket\(\);/);
+  assert.match(sheet, /<span className="hs-row-label">\{START_COPY\.market\}<\/span>\s*<span>\{market\}<\/span>/);
+  assert.equal(START_COPY.market, "Market");
+  assert.doesNotMatch(sheet, /useHomeBusinessLabel|START_COPY\.business/);
   assert.doesNotMatch(read("src/lib/home-choice.ts"), /sessionStorage|localStorage|history\.|URLSearchParams/);
+  // Your market sets it only for a pick or the session's market, never for the untouched default.
+  const market = read("src/components/homepage/your-market/use-your-market.ts");
+  assert.equal((market.match(/setHomeMarket\(nameOf\(slug\)\)/g) || []).length, 2);
+  assert.match(market, /useEffect\(\(\) => \(\) => setHomeMarket\(undefined\), \[\]\);/);
+  assert.doesNotMatch(market, /setHomeMarket\(nameOf\(first\)\)/);
+  // The second line under the sub line (16 Dec 2026): Silver Mist, 20px under it.
+  assert.equal(START_COPY.promise, "One senior contact, from the first call to the final file. First concepts within two weeks.");
+  assert.match(section, /<p className="hs-sub">\{START_COPY\.sub\}<\/p>\s*<p className="hs-promise">\{START_COPY\.promise\}<\/p>/);
+  const css = read("src/components/homepage/start/start.css");
+  assert.match(css, /\.hs-promise \{\s*margin: 20px 0 0;\s*max-width: 420px;\s*font-size: 16px;\s*line-height: 26px;\s*color: var\(--bg\);/);
+  assert.match(css, /\.hs-sub,\s*\.hs-promise \{\s*font-size: 15px;/);
 });
 
 test("the homepage ends with (04) Start; Two ways to start and the dark call to action are gone", () => {
   const page = read("src/app/(site)/(home)/page.tsx");
-  assert.match(page, /<ProofSection chapters=\{proofChapters\} \/>\s*<StartSection \/>\s*<\/>/);
+  assert.match(page, /<WhatWeDoSection work=\{whatWeDoWork\} \/>\s*<StartSection \/>\s*<\/>/);
   assert.doesNotMatch(page, /ToolBand|CtaSection/);
   for (const gone of ["ToolBand.tsx", "ToolBandSwitch.tsx", "CtaSection.tsx"]) assert.equal(existsSync(`src/components/homepage/${gone}`), false, gone);
   // The band styles the Initiatives and Partners take part bands use, and only those, now beside them.

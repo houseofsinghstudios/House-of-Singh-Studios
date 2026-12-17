@@ -1,7 +1,9 @@
-// The homepage (03) Proof: the copy, the coded testimonials, the light's rules and the section's
-// structure. Run with: npm run test
+// The testimonial rules in src/lib/proof.ts (the copy, the coded testimonials, the light's rules), which
+// the Sanity testimonial schema still reads. The homepage (03) Proof section that showed them was
+// removed on 16 Dec 2026 (its Sanity fields stay for later use). Run with: npm run test
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { TESTIMONIALS } from "@/lib/constants/homepage-data";
 import {
@@ -87,53 +89,15 @@ test("the light: the last chapter past the line, 55% down; 01 before any", () =>
   assert.equal(countText(1, 4), "02 / 04");
 });
 
-test("the structure: a labelled section, an ordered list of chapters, a figure per quote", () => {
-  const section = read("src/components/homepage/proof/ProofSection.tsx");
-  assert.match(section, /<section className="proof" aria-labelledby=\{HEADING_ID\}>/);
-  assert.match(section, /<h2 id=\{HEADING_ID\}/);
-  assert.match(section, /<ol className="proof-list">/);
-  assert.match(section, /<h3 className="proof-promise">/);
-  assert.match(section, /<figure className="proof-figure">\s*<blockquote className="proof-quote">/);
-  assert.match(section, /<figcaption className="proof-caption">\{captionText\(chapter\.quote\)\}<\/figcaption>/);
-  assert.match(section, /<span className="proof-band">\{phrase\}<\/span>/);
-  assert.doesNotMatch(section, /"use client"/, "a server component shell");
-  const light = read("src/components/homepage/proof/ProofLight.tsx");
-  assert.match(light, /^"use client";/);
-  assert.match(light, /<ol className="proof-index needs-js" aria-label="Our promises">/);
-  assert.match(light, /aria-current=\{i === lit \? "step" : undefined\}/);
-  assert.match(light, /className="proof-bar-shell" aria-hidden="true"/);
-  assert.match(light, /new IntersectionObserver/);
-  assert.doesNotMatch(light, /addEventListener\("scroll"/, "no scroll listeners");
-  // The server's first state is the island's: chapter 01 lit.
-  assert.match(light, /useState\(0\)/);
-});
-
-test("analytics: one event, on desktop index clicks only", () => {
-  const light = read("src/components/homepage/proof/ProofLight.tsx");
-  assert.deepEqual([...light.matchAll(/track\("([a-z_]+)"/g)].map((m) => m[1]), ["proof_index_click"]);
-  assert.match(light, /track\("proof_index_click", \{ promise: p\.id \}\)/);
-});
-
-test("the light in CSS: colour only, the band, and reduced motion", () => {
-  const css = read("src/components/homepage/proof/proof.css");
-  assert.match(css, /--proof-ink: var\(--text-label\)/);
-  assert.match(css, /background-position: 0 0\.14em/);
-  assert.match(css, /background-size: var\(--proof-band\) 0\.9em/);
-  assert.match(css, /box-decoration-break: clone/);
-  assert.match(css, /transition: background-size 0\.7s var\(--proof-ease\) 0\.12s/);
-  assert.doesNotMatch(css, /opacity:\s*0\.\d/, "rest is colour, never opacity");
-  assert.match(css, /top: calc\(var\(--header-edge\) \+ 48px\)/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
-});
-
-test("the homepage: (03) Proof replaces the testimonials carousel and the counters; (04) Start closes it", () => {
+test("the homepage: (03) Proof is gone since 16 Dec 2026; its section, light, styles and event with it", () => {
   const page = read("src/app/(site)/(home)/page.tsx");
-  const order = ["<HeroSection", "<SelectedWorkSection", "<WhatWeDoSection", "<ProofSection", "<StartSection"].map((tag) => page.indexOf(tag));
-  assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])), `order ${order}`);
-  assert.doesNotMatch(page, /TestimonialsSection/);
+  assert.doesNotMatch(page, /ProofSection|getProofChapters|proofChapters|TestimonialsSection/);
+  assert.equal(existsSync("src/components/homepage/proof"), false);
   assert.equal(existsSync("src/components/homepage/TestimonialsSection.tsx"), false);
   assert.equal(existsSync("src/components/homepage/ProofSection.tsx"), false, "the counters are gone");
-  // (04) Start: tests/home-start.test.ts.
+  // proof_index_click is sent from nowhere now.
+  const sources = execSync("grep -rl proof_index_click src || true", { encoding: "utf8" }).trim();
+  assert.equal(sources, "");
 });
 
 test("no dashes, numbers, prices or exit lines in the Proof copy", () => {
@@ -218,11 +182,12 @@ test("Studio: the testimonial fields, listed as Testimonials", () => {
   assert.doesNotMatch(structure, /HIDDEN_TYPES = \[[^\]]*"testimonial"/);
 });
 
-test("the homepage reads the testimonials through the resilience helper", () => {
+test("the homepage no longer reads the testimonials; the service pages still do, by id", () => {
   const reader = read("src/lib/sanity/testimonials.ts");
-  assert.match(reader, /readSanity\(\s*"proof testimonials",[\s\S]*?\(\) => proofChapters\(\),?\s*\)/);
-  assert.match(reader, /_type == "testimonial" && defined\(promise\) && !\(_id in path\("drafts\.\*\*"\)\)/);
-  assert.match(read("src/app/(site)/(home)/page.tsx"), /getProofChapters\(\)/);
+  assert.doesNotMatch(reader, /getProofChapters|proofChapters|@\/lib\/proof/);
+  assert.match(reader, /export async function getServiceTestimonial\(/);
+  // The schema keeps Excerpt, Key phrase and Promise for later use: its rules still live in src/lib/proof.ts.
+  assert.match(read("sanity/schemas/testimonial.ts"), /from "\.\.\/\.\.\/src\/lib\/proof"/);
 });
 
 test("publishing a testimonial refreshes the homepage: the webhook refreshes the whole site, whatever the type", async () => {

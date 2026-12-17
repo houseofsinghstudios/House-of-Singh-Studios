@@ -814,7 +814,7 @@ export async function getProjectsByType(types: ProjectType[]): Promise<Record<Pr
   );
 }
 
-// ── Homepage (02) What we do: the real work behind each discipline ──
+// ── Homepage (03) What we do: the real work behind each discipline ──
 
 // Projects with at least one "What we do" entry. Ordered and filtered in code (src/lib/what-we-do.ts).
 const whatWeDoQuery = `*[${STUDIO_CASE} && defined(slug.current) && count(whatWeDo) > 0 && ${PUBLISHED}] {

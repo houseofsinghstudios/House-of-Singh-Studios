@@ -22,13 +22,16 @@ export const START_COPY = {
   label: "Start",
   heading: "Tell us about your business. We come to the call prepared.",
   sub: `${countWord(QUESTION_TOTAL)} quick questions, then pick a time. A ${DISCOVERY_CALL_MINUTES} minute call with the studio. No pitch, no obligation.`,
+  // Since 16 Dec 2026: two of the promises the (03) Proof section made, kept here when it was removed.
+  promise: "One senior contact, from the first call to the final file. First concepts within two weeks.",
   pulseLead: "Not sure what needs work?",
   pulseLink: "Take the Brand Pulse",
   pulseTail: "One minute, free.",
   callLead: "Rather skip the questions?",
   callLink: "Book a discovery call",
   sheetTitle: "Your call brief",
-  business: "Business",
+  // The market picked in (02) Your market, or the one this visit looked at (src/lib/home-choice.ts).
+  market: "Market",
   then: "Then",
   thenText: `${ACTIONS.book}.`,
   button: "Plan your project",

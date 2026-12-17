@@ -12,9 +12,17 @@ test("block links: padding and an equal negative margin, underline moved back un
   const hero = phone(css("src/components/homepage/hero.css"));
   assert.match(hero, /\.hero-caption-link \{[^}]*margin-top: -12px;\s*margin-bottom: -12px;\s*padding: 12px 0;/);
   assert.match(hero, /\.hero-caption-link::after \{\s*bottom: 10px;/, "was -2px below a 0 padding box");
-  const home = phone(css("src/components/work/index/home-work.css"));
-  assert.match(home, /\.hw-all \{\s*margin: -12px 0;\s*padding: 12px 0;/);
-  assert.match(home, /\.hw-all::after \{\s*bottom: 9px;/, "was -3px");
+  // (01) Selected work (16 Dec 2026): All work is 44px tall at every width, its underline under the
+  // words; the arrows are 44px squares.
+  const sw = css("src/components/homepage/selected-work/selected-work.css");
+  assert.match(sw, /\.sw-all \{[^}]*padding: 12px 0;\s*margin: -12px 0;\s*font-size: 14px;\s*line-height: 20px;/);
+  assert.match(sw, /\.sw-all::after \{[^}]*bottom: 10px;/);
+  assert.match(sw, /\.sw-arrow \{[^}]*width: 44px;\s*height: 44px;/);
+  // (02) Your market: phone rows at least 48px; the foot link 44px to the finger; markets 32px above 1080px.
+  const ym = css("src/components/homepage/your-market/your-market.css");
+  assert.match(phone(ym), /\.ym-acc-row \{[^}]*min-height: 48px;/);
+  assert.match(phone(ym), /\.ym-foot \.as-link \{\s*padding: 10px 0;\s*margin: -10px 0;/);
+  assert.match(ym, /\.ym-market \{[^}]*font-size: 20px;\s*line-height: 32px;/);
   const wwd = phone(css("src/components/homepage/what-we-do/wwd.css"));
   assert.match(wwd, /\.wwd-panel-phone \.wwd-detail \{\s*margin-top: 14px;\s*margin-bottom: -10px;\s*padding: 10px 0;/, "24px gap less 10px");
   assert.match(wwd, /\.wwd-panel-phone \.wwd-detail::after \{\s*bottom: 10px;/);
@@ -27,7 +35,6 @@ test("block links: padding and an equal negative margin, underline moved back un
 });
 
 test("inline links get vertical padding only, which never moves a line; Pause gets an invisible layer", () => {
-  assert.match(phone(css("src/components/work/index/home-work.css")), /\.wi-index--home \.wi-name-link \{\s*padding: 5px 0;/);
   assert.match(phone(css("src/components/homepage/start/start.css")), /\.hs-door-link \{\s*padding: 2px 0;/);
   assert.match(phone(css("src/components/homepage/hero.css")), /\.hero-pause::before \{\s*content: "";\s*position: absolute;\s*inset: -7px;/, "32px square, 46px to the finger");
 });

@@ -127,20 +127,21 @@ test("invitation row: (Your market) for the chosen business type only; the islan
   assert.deepEqual(marketFor(links, "food-and-drink").map((l) => l.slug), ["bakeries", "coffee-roasters"]);
   assert.deepEqual(marketFor(links, "events"), [], "a type without a page");
   assert.deepEqual(marketFor(links, undefined), [], "a discipline only");
-  for (const f of ["WorkRows", "WorkIndex", "HomeWorkIndex"]) {
+  for (const f of ["WorkRows", "WorkIndex"]) {
     const src = read(`src/components/work/index/${f}.tsx`);
     assert.doesNotMatch(src, /import \{[^}]*\} from "@\/data\/industries"/, `${f}: type imports only`);
   }
-  // The invitation row is shared by the Index, the Grid and the homepage (WorkInvite, since Dec 2026).
+  // The invitation row is shared by the Index and the Grid (WorkInvite, since Dec 2026); the homepage's
+  // market links live in (02) Your market since 16 Dec 2026.
   const invite = read("src/components/work/index/WorkInvite.tsx");
   assert.match(invite, /<p className="editorial-label wi-market-label">\(Your market\)<\/p>/);
   assert.match(invite, /<span className="wi-market-text">How we work with \{m\.linkPhrase\}<\/span>/);
-  assert.match(invite, /track\("industry_link_click", \{ industry: m\.slug, from \}\)/);
-  assert.match(invite, /<Market market=\{market\} from=\{from\} \/>/);
-  assert.match(read("src/components/work/index/WorkRows.tsx"), /<Invite question=\{question\} market=\{market\} from=\{home \? "home" : "work"\} \/>/);
-  assert.match(read("src/components/work/index/WorkGrid.tsx"), /<Invite question=\{question\} market=\{market\} from="work" \/>/);
+  assert.match(invite, /track\("industry_link_click", \{ industry: m\.slug, from: "work" \}\)/);
+  assert.match(invite, /<Market market=\{market\} \/>/);
+  assert.match(read("src/components/work/index/WorkRows.tsx"), /<Invite question=\{question\} market=\{market\} \/>/);
+  assert.match(read("src/components/work/index/WorkGrid.tsx"), /<Invite question=\{question\} market=\{market\} \/>/);
   assert.match(read("src/app/(site)/work/page.tsx"), /const industries = industryLinks\(\);/);
-  assert.match(read("src/components/homepage/SelectedWorkSection.tsx"), /industries=\{industryLinks\(\)\}/);
+  assert.match(read("src/components/homepage/your-market/YourMarketPanel.tsx"), /track\("industry_link_click", \{ industry: market\.slug, from: "home" \}\)/);
   const css = read("src/components/work/index/work-index.css");
   assert.match(css, /@media \(max-width: 1080px\) \{\s*\.wi-market-links \{\s*gap: 0;\s*\}\s*\.wi-market-link \{\s*display: block;\s*padding: 11px 0;/);
   // The underline follows the words onto every line, never the box (a long phrase wraps).

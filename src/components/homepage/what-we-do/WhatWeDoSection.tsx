@@ -1,4 +1,4 @@
-// (02) What we do: the four services and their thirty disciplines, approved on the canvas (desktop
+// (03) What we do: the four services and their thirty disciplines, approved on the canvas (desktop
 // WWDSideBySide, phone WWDPhoneM1). A server component: the label, the heading and the intro line are in
 // the page source as they are; the keyword field and the service rows (WhatWeDo) are a client island,
 // server rendered too, so every word, row and panel is in the HTML.
@@ -31,7 +31,7 @@ export default function WhatWeDoSection({ work }: { work: Record<string, WwdWork
   return (
     <section className="wwd" aria-labelledby="wwd-heading">
       <div className="wwd-head">
-        <EditorialLabel number="02" text="What we do" className="wwd-label" />
+        <EditorialLabel number="03" text="What we do" className="wwd-label" />
         <div className="wwd-intro">
           <h2 id="wwd-heading" className="wwd-heading">{wwdHeading(list)}</h2>
           <p className="wwd-line wwd-line--desktop">

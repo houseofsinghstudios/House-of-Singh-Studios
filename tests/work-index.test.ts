@@ -137,26 +137,12 @@ test("rankProjects: a discipline, both together, neither, and a combination with
   assert.deepEqual(slugs(empty.rest), slugs(projects), "with no matches, everything stays, in order");
 });
 
-test("homeSelection without a business type: Show on Homepage projects by Homepage order, then the index order, six at most", () => {
+test("homeSelection: Show on Homepage projects by Homepage order, then the index order, six at most", () => {
   const six = homeSelection(projects);
   assert.equal(six.length, HOME_MAX);
   // homeOrder 1, 2, 3, 4 first; then the unnumbered featured ones in index order.
   assert.deepEqual(slugs(six), ["nivora", "the-floreans", "tairn-and-co", "studio-notes", "marell-studio", "three"]);
   assert.ok(six.every((p) => p.featured));
-});
-
-test("homeSelection with a business type: every match from the whole portfolio first, then the usual six fill to six", () => {
-  const food = homeSelection(projects, "food-and-drink");
-  assert.equal(food.length, HOME_MAX);
-  // Bruno Bakehouse is not on the homepage, but it is food and drink: it comes in.
-  assert.deepEqual(slugs(food).slice(0, 3), ["the-floreans", "bruno-bakehouse", "tairn-and-co"]);
-  assert.ok(slugs(food).includes("bruno-bakehouse"));
-  // Then the usual six, in their order, without repeats.
-  assert.deepEqual(slugs(food).slice(3), ["nivora", "studio-notes", "marell-studio"]);
-  assert.equal(new Set(slugs(food)).size, HOME_MAX);
-  // A business type with more than six matches still returns six, all matches.
-  const many = Array.from({ length: 8 }, (_, i) => toIndexProject(doc(`events-${i}`, { sector: "events" }), BUSINESS_TYPE_DEFAULTS)!);
-  assert.deepEqual(homeSelection([...projects, ...many], "events").map((p) => p.sector), Array(HOME_MAX).fill("events"));
 });
 
 test("image fallback: the Index images when set, otherwise the featured image then the page blocks, each asset once, six at most", () => {

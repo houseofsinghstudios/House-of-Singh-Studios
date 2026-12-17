@@ -1,7 +1,7 @@
 "use client";
 // A client component: the call brief in the homepage (04) Start. It holds the chosen services (up to
-// three, as in the planner), reads the business type chosen in (01) Selected work (page state, never the
-// address), writes the started date in Toronto time after mount (so the server HTML never differs), and
+// three, as in the planner), reads the market picked in (02) Your market (page state, never the
+// address; shown only when the visitor or the session chose it, never for the untouched default), writes the started date in Toronto time after mount (so the server HTML never differs), and
 // plays the entrance once: the sheet wipes open from the top, then its hairlines draw from the left.
 // "Plan your project" carries the choices into the planner, which opens on question 02.
 
@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useInBrowser } from "@/lib/use-in-browser";
 import IntentLink from "@/components/IntentLink";
 import { track } from "@/lib/analytics";
-import { useHomeBusinessLabel } from "@/lib/home-choice";
+import { useHomeMarket } from "@/lib/home-choice";
 import { CHIP_SERVICES, FIRST_QUESTION, START_COPY, chipAnnouncement, chipLabel, countText, laterQuestions, planHref, startedText, toggleChip } from "@/lib/home-start";
 import type { ServiceId } from "@/lib/project-planner/types";
 
@@ -85,9 +85,9 @@ export default function StartSheet() {
   const [selected, setSelected] = useState<ServiceId[]>([]);
   const [live, setLive] = useState("");
   const started = useStarted();
-  const business = useHomeBusinessLabel();
+  const market = useHomeMarket();
   const { ref, armed, entered } = useEntrance();
-  const first = business ? 1 : 0;
+  const first = market ? 1 : 0;
 
   const choose = (id: ServiceId) => {
     const next = toggleChip(selected, id);
@@ -105,10 +105,10 @@ export default function StartSheet() {
           <p className="hs-count">{countText(selected)}</p>
         </div>
         <p className="hs-started">{started || "\u00a0"}</p>
-        {business && (
+        {market && (
           <p className="hs-row hs-line" style={at(0)}>
-            <span className="hs-row-label">{START_COPY.business}</span>
-            <span>{business}</span>
+            <span className="hs-row-label">{START_COPY.market}</span>
+            <span>{market}</span>
           </p>
         )}
         <QuestionOne selected={selected} onChoose={choose} line={first} />

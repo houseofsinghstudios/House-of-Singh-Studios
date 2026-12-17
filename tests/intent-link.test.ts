@@ -28,6 +28,10 @@ test("the homepage, header, drawer and footer link through IntentLink, except th
     "src/components/homepage/what-we-do/WwdPhoneWords.tsx",
     "src/components/homepage/start/StartSheet.tsx",
     "src/components/homepage/start/StartSection.tsx",
+    "src/components/homepage/selected-work/HomeWorkCard.tsx",
+    "src/components/homepage/your-market/YourMarketPanel.tsx",
+    "src/components/homepage/your-market/MarketDesk.tsx",
+    "src/components/homepage/your-market/MarketAccordion.tsx",
     "src/components/work/index/WorkRows.tsx",
     "src/components/work/index/WorkChoicePanel.tsx",
     "src/components/layout/Footer.tsx",
@@ -43,7 +47,7 @@ test("the homepage, header, drawer and footer link through IntentLink, except th
   assert.match(header, /const NavLink = link\.href === "\/work" && onHome \? Link : IntentLink;/, "Work on sight on the homepage only, the rest on intent");
   assert.match(header, /<IntentLink href="\/start" className="btn-primary header-cta"/);
   assert.match(header, /<IntentLink href="\/" className="header-wordmark">/);
-  assert.match(read("src/components/work/index/HomeWorkIndex.tsx"), /<Link href=\{all\.href\} className="hw-all"/, "All work keeps prefetching on sight");
+  assert.match(read("src/components/homepage/selected-work/HomeWorkRow.tsx"), /<Link href="\/work" className="sw-all"/, "All work keeps prefetching on sight");
 });
 
 // Every .tsx file under src.
@@ -60,9 +64,9 @@ test("site wide: no direct Link to a site page outside the agreed exceptions", (
   const transitionLink = sourceFiles().filter((f) => /import \{[^}]*\bLink\b[^}]*\} from "next-view-transitions";/.test(read(f)));
   assert.deepEqual(transitionLink.sort(), [
     path.join("src/components/IntentLink.tsx"),
+    path.join("src/components/homepage/selected-work/HomeWorkRow.tsx"),
     path.join("src/components/layout/Header.tsx"),
-    path.join("src/components/work/index/HomeWorkIndex.tsx"),
-  ]);
+  ].sort());
   // next/link only in global-error, which renders outside the site shell (no transition provider),
   // and there with prefetch off.
   const nextLink = sourceFiles().filter((f) => /from "next\/link"/.test(read(f)));
@@ -70,7 +74,7 @@ test("site wide: no direct Link to a site page outside the agreed exceptions", (
   const globalError = read("src/app/global-error.tsx");
   for (const m of globalError.matchAll(/<Link\b[^>]*>/g)) assert.match(m[0], /prefetch=\{false\}/, m[0]);
   // The two exceptions keep their one direct Link each.
-  assert.equal((read("src/components/work/index/HomeWorkIndex.tsx").match(/<Link\b/g) || []).length, 1);
+  assert.equal((read("src/components/homepage/selected-work/HomeWorkRow.tsx").match(/<Link\b/g) || []).length, 1);
 });
 
 test("the shared pieces: Button and NextPageLink link through IntentLink", () => {

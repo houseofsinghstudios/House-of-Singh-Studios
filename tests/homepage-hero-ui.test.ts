@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { DEFAULT_WORD, IMAGE_HOLD_MS, heroLinkTopic, heroObjectPosition, heroWordFor, VIEW_PROJECT } from "@/lib/homepage-hero";
 
 const read = (file: string) => readFileSync(file, "utf8");
@@ -52,7 +52,7 @@ test("HeroSection: a server component with the hidden H1 unchanged, the label, o
   assert.match(src, /heroWord: project\.heroWord,/, "the word for each project's turn");
   assert.doesNotMatch(src, /heroField/, "the homepage does not read the field");
   const page = read("src/app/(site)/(home)/page.tsx");
-  assert.match(page, /Promise\.all\(\[\s*getHeroProjects\(\),\s*getBusinessTypes\(\)\.then\(async \(types\) => \[types, await getIndexProjects\(types\)\] as const\),\s*getWhatWeDoWork\(\),\s*getProofChapters\(\),\s*\]\)/);
+  assert.match(page, /Promise\.all\(\[\s*getHeroProjects\(\),\s*getBusinessTypes\(\)\.then\(async \(types\) => \[types, await getIndexProjects\(types\)\] as const\),\s*getWhatWeDoWork\(\),\s*\]\)/);
   assert.match(page, /export const revalidate = 60;/);
 });
 
@@ -142,14 +142,16 @@ test("hero.css: every grid-area a part asks for exists in each layout (desktop a
   for (const template of templates) for (const area of used) assert.ok(template.has(area), `${area} is in ${[...template].join(" ")}`);
 });
 
-test("Selected work never competes with the hero image: nothing priority, the window waits for intent", () => {
-  for (const file of ["src/components/homepage/SelectedWorkSection.tsx", "src/components/work/index/HomeWorkIndex.tsx", "src/components/work/index/WorkRows.tsx", "src/components/work/index/WorkChoicePanel.tsx", "src/components/work/index/WorkWindow.tsx"]) {
-    const src = read(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-    assert.doesNotMatch(src, /\bpriority\b|fetchPriority|<link[^>]+preload/, file);
+test("Selected work and Your market never compete with the hero image: nothing priority or preloaded", () => {
+  const dirs = ["src/components/homepage/selected-work", "src/components/homepage/your-market"];
+  for (const dir of dirs) {
+    for (const f of readdirSync(dir).filter((f) => /\.tsx?$/.test(f))) {
+      const src = read(`${dir}/${f}`).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+      assert.doesNotMatch(src, /\bpriority\b|fetchPriority|preload|<link[^>]+preload/, f);
+      // Every image waits until it nears the screen; only flip images, mounted on intent, load at once.
+      for (const m of src.matchAll(/loading="(\w+)"/g)) assert.ok(m[1] === "lazy" || /sw-img-flip/.test(src), `${f}: ${m[0]}`);
+    }
   }
-  // The window's image (loading eager on /work) only renders once armed; the homepage arms it on intent.
-  assert.match(read("src/components/work/index/WorkWindow.tsx"), /\{shown && armed && \(/);
-  assert.match(read("src/components/work/index/HomeWorkIndex.tsx"), /armed=\{armed\}/);
 });
 
 // Homepage audit H-06 (22 Nov 2026): the word, its band and the caption change only once the next image

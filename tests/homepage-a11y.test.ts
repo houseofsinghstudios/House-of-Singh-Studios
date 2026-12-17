@@ -1,5 +1,5 @@
 // Homepage accessibility: the hidden descriptive text for each service (protected) now follows the
-// visible text of its "<Service name> in detail" link in (02) What we do, so the link's name starts
+// visible text of its "<Service name> in detail" link in (03) What we do, so the link's name starts
 // with what it shows (WCAG 2.5.3). The Studio fieldset text stays as decided. Run with: npm run test
 import { test } from "node:test";
 import assert from "node:assert/strict";

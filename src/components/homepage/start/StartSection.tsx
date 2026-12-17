@@ -1,6 +1,7 @@
 // The homepage (04) Start: "Tell us about your business. We come to the call prepared." Approved on the
 // canvas (desktop HomeStart2, phone HomeStart2Phone). It closes the homepage and replaced both "Two ways
-// to start" and the dark call to action. A server component: the label, heading, line and the two door
+// to start" and the dark call to action. Since 16 Dec 2026 a second line, in Silver Mist, carries two of
+// the promises (03) Proof made. A server component: the label, heading, lines and the two door
 // links are in the page source; the call brief (StartSheet) is a small client island, server rendered too.
 //
 // The discovery call link is tracked by the site wide discovery_call_click listener
@@ -21,6 +22,7 @@ export default function StartSection() {
           {START_COPY.heading}
         </h2>
         <p className="hs-sub">{START_COPY.sub}</p>
+        <p className="hs-promise">{START_COPY.promise}</p>
       </div>
       <StartSheet />
       <div className="hs-doors">

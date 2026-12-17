@@ -610,7 +610,7 @@ html:not([data-js]) .wi-chev {
    chevron (9.59em plus 0.6em in Inter 500 at -0.035em; "your kind of business" is 9.49em), fits the
    text column at 320px: the column (the page padding is 24px here) over 10.3em, at most 34px (26.4px
    at 320, 30.3px at 360, 33.2px at 390). Line height 1.25, so a line's 2px rule never crowds the
-   next; the chevron grows with the text. Shared with the homepage heading (home-work.css). */
+   next; the chevron grows with the text. */
 @media (max-width: 768px) {
   .wi-br-m {
     display: inline;

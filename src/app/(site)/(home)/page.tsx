@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import HeroSection from "@/components/homepage/HeroSection";
-import SelectedWorkSection from "@/components/homepage/SelectedWorkSection";
+import SelectedWorkSection from "@/components/homepage/selected-work/SelectedWorkSection";
+import YourMarketSection from "@/components/homepage/your-market/YourMarketSection";
 import WhatWeDoSection from "@/components/homepage/what-we-do/WhatWeDoSection";
-import ProofSection from "@/components/homepage/proof/ProofSection";
 import StartSection from "@/components/homepage/start/StartSection";
 import { getHeroProjects, getIndexProjects, getWhatWeDoWork } from "@/lib/sanity/projects";
 import { WEBSITE_OG } from "@/lib/seo";
-import { getProofChapters } from "@/lib/sanity/testimonials";
 import { getBusinessTypes } from "@/lib/sanity/business-types";
 
 export const revalidate = 60;
@@ -28,20 +27,19 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  // The business types are read once, for the projects' labels and Selected work's list.
-  const [heroProjects, [businessTypes, indexProjects], whatWeDoWork, proofChapters] = await Promise.all([
+  // The business types are read once, for the projects' labels and Your market's groups.
+  const [heroProjects, [businessTypes, indexProjects], whatWeDoWork] = await Promise.all([
     getHeroProjects(),
     getBusinessTypes().then(async (types) => [types, await getIndexProjects(types)] as const),
     getWhatWeDoWork(),
-    getProofChapters(),
   ]);
 
   return (
     <>
       <HeroSection projects={heroProjects} />
-      <SelectedWorkSection projects={indexProjects} types={businessTypes} />
+      <SelectedWorkSection projects={indexProjects} />
+      <YourMarketSection projects={indexProjects} types={businessTypes} />
       <WhatWeDoSection work={whatWeDoWork} />
-      <ProofSection chapters={proofChapters} />
       <StartSection />
     </>
   );
