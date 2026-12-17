@@ -27,6 +27,8 @@ test("needs-js: every control that only works with JavaScript carries it", () =>
     ["src/components/insights/InsightsClient.tsx", /className="content-filter-sticky needs-js"/],
     ["src/components/brand-pulse/PulseIntro.tsx", /className="bp-intro-actions needs-js"/],
     ["src/components/project-planner/PlannerStep.tsx", /className="pp-step-actions needs-js"/],
+    // The planner's answers: without JavaScript nothing could move on from them.
+    ["src/components/project-planner/PlannerStep.tsx", /<fieldset className="pp-fieldset needs-js" aria-labelledby=/],
     ["src/components/partners/IntroductionBox.tsx", /className="pt-intro-actions needs-js"/],
     ["src/components/careers/RoleCard.tsx", /className="apply-role-btn needs-js"/],
     ["src/components/approach/StackDemo.tsx", /className="ap-stack-btn needs-js"/],

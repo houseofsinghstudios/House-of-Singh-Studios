@@ -142,7 +142,9 @@ export default function PlannerStep({ step, index, total, draft, onNeeds, onPrim
       {/* Read with the question, before an answer is chosen: VoiceOver and TalkBack taps move on too. */}
       {auto && <p id={`pp-auto-${step}`} className="sr-only">{FLOW.autoAdvance}</p>}
       <p id={`pp-help-${step}`} className="pp-helper">{helper}</p>
-      <fieldset className="pp-fieldset" aria-labelledby={`pp-q-${step}`}>
+      {/* The answers only work with JavaScript (Continue is .needs-js too), so without it they are hidden
+          and the question, its notes and the links under it (all plain links) still read. */}
+      <fieldset className="pp-fieldset needs-js" aria-labelledby={`pp-q-${step}`}>
         <OptionList
           name={`pp-${step}`}
           type={multi ? "checkbox" : "radio"}
