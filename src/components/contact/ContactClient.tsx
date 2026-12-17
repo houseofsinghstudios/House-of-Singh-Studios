@@ -15,6 +15,8 @@ import { contactEvent, trackOnce } from "@/lib/analytics";
 import { createSubmissionKeeper } from "@/lib/submission-id";
 import { NOMINATION_SERVICES, isNomination } from "@/lib/initiatives/nominations";
 import { FORM_COPY, PARTNER_SERVICES, contactThanks, isIntroduction, isPartnership, messageOptional, messagePlaceholder } from "@/lib/partners/forms";
+import { useHeldHeight } from "@/lib/use-held-height";
+import { ReservedMessage, SwapLabel } from "@/components/forms/FormAnswer";
 import HearAboutFields from "./HearAboutFields";
 import { IntroductionFields, PartnershipFields } from "./ReferralFields";
 import "./contact.css";
@@ -35,6 +37,21 @@ export default function ContactClient({ initialService = "" }: { initialService?
   const inFlight = useRef(false);
   // The submission id: the same for retries of the same content, so n8n can drop a duplicate.
   const [submission] = useState(() => createSubmissionKeeper());
+  // The form's box keeps the height it had when sent, so the thank you that replaces the form never
+  // moves the page below it; the thank you then takes focus.
+  const [boxRef, boxStyle, holdBox] = useHeldHeight<HTMLDivElement>();
+  const answerRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (submitted !== null) answerRef.current?.focus();
+  }, [submitted]);
+  // After a send that could not be confirmed, the disabled button has dropped focus: give it back, so
+  // the keyboard carries on from the button and not from the top of the page.
+  useEffect(() => {
+    if (error && !submitting && document.activeElement === document.body) {
+      formRef.current?.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus({ preventScroll: true });
+    }
+  }, [error, submitting]);
 
   // Browsers match :focus-visible on text fields and selects even after a mouse click. The focus
   // ring is for keyboard users, so a pointer press holds it back until the next Tab.
@@ -64,6 +81,7 @@ export default function ContactClient({ initialService = "" }: { initialService?
     }
     if (inFlight.current) return;
     inFlight.current = true;
+    holdBox();
     setSubmitting(true);
     setError(false);
     const data = {
@@ -152,26 +170,18 @@ export default function ContactClient({ initialService = "" }: { initialService?
       {/* ── TWO-COLUMN LAYOUT ── */}
       <section className="contact-columns px-[var(--page-px)] pb-20">
         {/* LEFT: Form */}
-        <div className="contact-col-left">
+        <div className="contact-col-left" ref={boxRef} style={boxStyle}>
           {submitted !== null ? (
             <p
-              className="font-[var(--sans)] font-normal text-[16px] leading-[1.75] text-[color:var(--text-primary)]"
+              ref={answerRef}
+              tabIndex={-1}
+              className="form-answer font-[var(--sans)] font-normal text-[16px] leading-[1.75] text-[color:var(--text-primary)]"
               style={{ opacity: 0.7 }}
             >
               {contactThanks(submitted)}
             </p>
           ) : (
             <>
-              {error && (
-                <p role="alert" className="form-error form-error--lead">
-                  We could not confirm your message arrived. Please try again; it will not reach us twice. Or
-                  email us directly at{" "}
-                  <a href={`mailto:${STUDIO_EMAIL}`} className="underline">
-                    {STUDIO_EMAIL}
-                  </a>
-                  .
-                </p>
-              )}
               {/* post to /api/lead: a submit before JavaScript loads can never fall back to GET and put details in the URL */}
               <form ref={formRef} method="post" action="/api/lead" onSubmit={handleSubmit} className="flex flex-col gap-8" data-clarity-mask="True">
                 <div>
@@ -262,8 +272,17 @@ export default function ContactClient({ initialService = "" }: { initialService?
                 </div>
                 <div>
                   <Button type="submit" variant="primary" disabled={submitting}>
-                    {submitting ? "Sending..." : "Send message"}
+                    <SwapLabel busy={submitting} idle="Send message" busyLabel="Sending..." />
                   </Button>
+                  {/* Under the button, its space always kept, so it never pushes the page down. */}
+                  <ReservedMessage show={error}>
+                    We could not confirm your message arrived. Please try again; it will not reach us twice. Or
+                    email us directly at{" "}
+                    <a href={`mailto:${STUDIO_EMAIL}`} className="underline">
+                      {STUDIO_EMAIL}
+                    </a>
+                    .
+                  </ReservedMessage>
                 </div>
               </form>
             </>

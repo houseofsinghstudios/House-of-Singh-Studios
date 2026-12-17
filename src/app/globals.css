@@ -1319,9 +1319,31 @@ form:not([data-pointer-focus]) .contact-input:focus-visible + .focus-line {
 .form-error a {
   color: inherit;
 }
-/* A message that opens a form, above its first field. */
-.form-error--lead {
-  margin: 0 0 24px;
+/* A form's answer never moves the page (Dec 2026; ReservedMessage and SwapLabel,
+   src/components/forms/FormAnswer.tsx). A message's space is kept by an invisible copy in the same grid
+   cell as the live one; a button's two labels share one cell, so "Sending..." keeps the button's size. */
+.form-reserve {
+  display: grid;
+}
+.form-reserve > * {
+  grid-area: 1 / 1;
+}
+.form-reserve > [data-ghost] {
+  visibility: hidden;
+}
+.label-swap {
+  display: inline-grid;
+}
+.label-swap > * {
+  grid-area: 1 / 1;
+}
+.label-swap > [data-on="false"] {
+  visibility: hidden;
+}
+/* The thank you takes focus after a send (so a screen reader reads it and the keyboard carries on from
+   there); it is not a control, so no focus ring. */
+.form-answer:focus {
+  outline: none;
 }
 
 /* "Who recommended us?" opens under "How did you hear about us?" over 250ms, at once with reduced
