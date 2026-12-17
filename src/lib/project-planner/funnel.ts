@@ -20,7 +20,9 @@ export interface FunnelEvent {
   params: EventParams;
 }
 
-// How the planner opened: the intro, question 1 (?begin=1), or question 2 (?begin=1 with services).
+// How the planner opened: question 1, or question 2 when services came with the link. "intro" stays in
+// the type so older Google Analytics data still reads; it no longer occurs since Dec 2026, when every
+// entry began to open on question 1.
 export function openedOn(screen: "intro" | "step", stepIndex: number): "intro" | "step_1" | "step_2" {
   if (screen === "intro") return "intro";
   return stepIndex >= 1 ? "step_2" : "step_1";

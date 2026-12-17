@@ -215,7 +215,7 @@ The result is always recomputed on the server; whatever result the browser sends
 
   | Event | Status rank | Carries the visitor's details | Sent when |
   |---|---|---|---|
-  | `started` | 1 | no | a brief is begun (from the intro, or a link that skips it) |
+  | `started` | 1 | no | a brief is begun: the first answer or Continue on /start, or on load for a link with `?begin=1` (since 17 Dec 2026 there is no intro screen; until then, its start button). Owner decision, 17 Dec 2026: never on every page load, so a visit that only looks adds no row |
   | `viewed` | 2 | no | the brief is shown |
   | `call_clicked` | none | no | the booking link is clicked; an intention, never a booked call |
   | `sent` | 3 | yes | the brief is sent with contact details |

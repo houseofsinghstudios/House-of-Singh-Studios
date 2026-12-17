@@ -44,9 +44,9 @@ For each row: do the action once, then find the event in DebugView, open it, and
 | 21 | Homepage (03) Proof above 1080px wide, a promise in the index | `proof_index_click` | `promise` |
 | 22 | Homepage (04) Start, a chip, twice | `home_start_chip` | `service` the planner id, `selected` true, then false |
 | 23 | Homepage (04) Start, "Plan your project" | `home_start_plan_click` | `services_count` |
-| 24 | /start?from=home_start (the planner opens on its intro) | `planner_view` | `entry_placement` home_start, `preselected_count` 0, `opened_on` intro |
+| 24 | /start?from=home_start (the planner opens on question 1) | `planner_view` | `entry_placement` home_start, `preselected_count` 0, `opened_on` step_1 |
 | 25 | /start?service=identity,website&begin=1 | `planner_view` | `entry_placement` direct, `preselected_count` 2, `opened_on` step_2 |
-| 26 | /start, Start, then each question in turn | `planner_step_view` | `step_number` 1 to 5, `step_id` needs, start, goal, priorities, timing, `total_steps` 5 (4, without priorities, when "I need help defining the work" is chosen) |
+| 26 | /start, each question in turn | `planner_step_view` | `step_number` 1 to 5, `step_id` needs, start, goal, priorities, timing, `total_steps` 5 (4, without priorities, when "I need help defining the work" is chosen) |
 | 27 | /start, Continue on each question | `planner_step_answer` | `step_number` and `step_id` of the question just answered |
 | 28 | /start, the finished brief | `planner_brief_view` | `primary_service` the main service id (for example identity) |
 | 29 | The brief, "Choose a time for your call" | `planner_call_click` | `primary_service` |
@@ -70,6 +70,10 @@ In the browser's developer tools, Network, filter by `collect`. Each hit is a re
 - [ ] A `page_view` hit **without** `ep.content_group` is not the site's: it is GA's own history page view. Turn off "Page changes based on browser history events" (see Before you start).
 
 ## The planner funnel
+
+Since 17 Dec 2026 the planner has no intro screen: every entry opens on question 1, or on question 2 when
+services came with the link, so `opened_on` reads `step_1` or `step_2`. `intro` appears only in data from
+before that date.
 
 Rows 24 to 31 are Google Analytics only: nothing about them goes to n8n. Each counts once per brief: go
 Back to a question and forward again, and DebugView shows no second `planner_step_view` or

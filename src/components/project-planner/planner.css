@@ -18,7 +18,6 @@
 }
 
 /* ── Type ── */
-.pp-eyebrow,
 .pp-label {
   margin: 0 0 16px;
   font-size: 11px;
@@ -27,7 +26,6 @@
   letter-spacing: 0.12em;
   color: var(--text-secondary);
 }
-.pp-heading,
 .pp-headline {
   font-size: clamp(30px, 4.4vw, 52px);
   font-weight: 500;
@@ -41,13 +39,6 @@
 .pp-question:focus,
 .pp-send-heading:focus {
   outline: none;
-}
-.pp-lead {
-  font-size: clamp(16px, 1.4vw, 18px);
-  line-height: 1.6;
-  color: var(--text-secondary);
-  margin: 0 0 16px;
-  max-width: 640px;
 }
 .pp-text {
   font-size: 15px;
@@ -112,8 +103,8 @@
   outline-offset: 3px;
 }
 
-/* ── Intro ── */
-.pp-intro-links {
+/* ── Under question 1: the trust and privacy lines and the other ways in (PlannerFirstNotes) ── */
+.pp-first-notes {
   margin-top: 40px;
   padding-top: 24px;
   border-top: 1px solid var(--border);

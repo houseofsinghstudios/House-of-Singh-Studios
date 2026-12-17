@@ -58,16 +58,18 @@ export function parseService(value: unknown): ServiceId[] {
   const named = known.filter((s) => s !== "unsure");
   return (named.length ? named : known).slice(0, MAX_NEEDS);
 }
-// ?begin=1 skips the intro and opens the first question.
+// ?begin=1: the link already counts as starting a brief, so the planner's started event goes on load
+// (homepage (04) Start). Without it, started goes with the visitor's first answer or Continue, the tap
+// that replaced the intro's button (Dec 2026). It no longer changes where the planner opens.
 export function parseBegin(value: unknown): boolean {
   return first(value) === "1";
 }
 
-// How the planner opens for these links. Preselected services fill question 01 (the first is the main
-// focus); with ?begin=1 as well, that question is answered, so the planner opens on question 02.
-export function plannerOpening(services: ServiceId[], begin: boolean): { screen: "intro" | "step"; stepIndex: number; draft: Draft } {
+// Every entry opens on question 01 (there is no intro screen since Dec 2026). Preselected services fill
+// question 01 (the first is the main focus), so it is answered and the planner opens on question 02.
+export function plannerOpening(services: ServiceId[]): { screen: "step"; stepIndex: number; draft: Draft } {
   const draft: Draft = services.length ? { needs: services, primary: services[0] } : { needs: [] };
-  return { screen: begin ? "step" : "intro", stepIndex: begin && services.length ? 1 : 0, draft };
+  return { screen: "step", stepIndex: services.length ? 1 : 0, draft };
 }
 
 const SERVICE_FOR_DELIVERED: Record<DeliveredId, ServiceId | null> = {

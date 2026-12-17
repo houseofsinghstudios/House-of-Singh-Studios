@@ -22,17 +22,26 @@ test("service: up to three known codes, comma separated, in order; unknown and r
   assert.deepEqual(parseService(",,"), []);
 });
 
-test("preselection: chosen services answer question 01, so a begin link opens on question 02", () => {
-  assert.deepEqual(plannerOpening(["identity", "website"], true), { screen: "step", stepIndex: 1, draft: { needs: ["identity", "website"], primary: "identity" } });
-  assert.deepEqual(plannerOpening([], true), { screen: "step", stepIndex: 0, draft: { needs: [] } }, "no services: question 01");
-  assert.deepEqual(plannerOpening(["video"], false), { screen: "intro", stepIndex: 0, draft: { needs: ["video"], primary: "video" } }, "without begin: the intro, with the choice kept");
-  // From the address, as the homepage (04) Start sends it.
-  const open = plannerOpening(parseService("identity,website"), parseBegin("1"));
+test("opening: every entry opens on question 01, or on question 02 when services came with it; never an intro", () => {
+  assert.deepEqual(plannerOpening(["identity", "website"]), { screen: "step", stepIndex: 1, draft: { needs: ["identity", "website"], primary: "identity" } });
+  assert.deepEqual(plannerOpening([]), { screen: "step", stepIndex: 0, draft: { needs: [] } }, "no services: question 01");
+  assert.deepEqual(plannerOpening(["video"]), { screen: "step", stepIndex: 1, draft: { needs: ["video"], primary: "video" } }, "services without begin: question 02 too");
+  // Every combination of the address, old ?begin=1 links included: begin never changes where it opens.
+  for (const service of [undefined, "", "identity", "identity,website", "website,photo,video,strategy", "unsure", "unsure,website", "nope"]) {
+    for (const begin of [undefined, "1", "0", "true"]) {
+      const services = parseService(service);
+      const open = plannerOpening(services);
+      assert.equal(open.screen, "step", `${service} ${begin}`);
+      assert.equal(open.stepIndex, services.length ? 1 : 0, `${service} ${begin}`);
+    }
+  }
+  // As the homepage (04) Start sends it: /start?service=identity,website&begin=1 opens on question 02.
+  const open = plannerOpening(parseService("identity,website"));
   assert.equal(open.stepIndex, 1);
   assert.equal(open.draft.primary, "identity");
 });
 
-test("begin: only exactly 1 skips the intro", () => {
+test("begin: only exactly 1 says the link started the brief", () => {
   assert.equal(parseBegin("1"), true);
   assert.equal(parseBegin(["1"]), true);
   for (const bad of [undefined, null, "", "0", "true", "yes", "01", 1]) assert.equal(parseBegin(bad), false, String(bad));
