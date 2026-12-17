@@ -19,7 +19,7 @@ import {
   type IndexProject,
   type IndexProjectDoc,
 } from "@/lib/work-index";
-import { DRAG_THRESHOLD, settleLeft } from "@/lib/home-work-row";
+import { DRAG_THRESHOLD, arrowTarget, settleLeft } from "@/lib/home-work-row";
 
 const read = (file: string) => readFileSync(file, "utf8");
 const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -106,8 +106,9 @@ test("the arrows: named Previous projects and Next projects, aria-disabled at an
   assert.match(row, /<svg className="sw-arrow-icon" width="16" height="9"[^>]*aria-hidden="true">/);
   assert.match(row, /strokeWidth="1"/);
   const scroll = code(`${DIR}/use-row-scroll.ts`);
-  // At an end an arrow does nothing; otherwise one card, instant with reduced motion.
-  assert.match(scroll, /if \(\(direction < 0 && at\.start\) \|\| \(direction > 0 && at\.end\)\) return;/);
+  // At an end an arrow does nothing (arrowTarget answers null); otherwise onto a card's start, instant
+  // with reduced motion.
+  assert.match(scroll, /if \(target === null\) return;/);
   assert.match(scroll, /const behavior: ScrollBehavior = reduced \? "auto" : "smooth";/);
   const css = read(`${DIR}/selected-work.css`);
   assert.match(css, /\.sw-arrow \{[^}]*width: 44px;\s*height: 44px;[^}]*border: 0;/);
@@ -285,4 +286,38 @@ test("the home one line: the deliverables alone, or the Studio Grid line as writ
   // The homepage card takes homeLine; /work's items keep gridLine.
   assert.match(code(`${DIR}/SelectedWorkSection.tsx`), /gridLine: project\.homeLine/);
   assert.match(read("src/components/work/index/work-items.ts"), /gridLine: project\.gridLine,/);
+});
+
+// Owner review, 17 Dec 2026: with no snap on a trackpad the row can stop anywhere; an arrow always lands
+// on a card's start. Next: the first start past the position; Previous: the last start before it;
+// nothing at either end. Six cards 489px apart, a 900px window: the row scrolls to 2045 at most.
+test("arrows land on a card's start from anywhere, the row stopped halfway through a card either way", () => {
+  const starts = [0, 489, 978, 1467, 1956, 2445];
+  const max = 2045;
+  // Halfway through the second card (489 + 244).
+  assert.equal(arrowTarget(733, starts, max, 1), 978, "Next: the third card's start");
+  assert.equal(arrowTarget(733, starts, max, -1), 489, "Previous: the second card's start, not a whole card back");
+  // Halfway through the first card.
+  assert.equal(arrowTarget(244, starts, max, 1), 489);
+  assert.equal(arrowTarget(244, starts, max, -1), 0);
+  // Already on a start: one card either way.
+  assert.equal(arrowTarget(978, starts, max, 1), 1467);
+  assert.equal(arrowTarget(978, starts, max, -1), 489);
+  // Rounding never skips a card: 1px either side of a start counts as on it.
+  assert.equal(arrowTarget(978.6, starts, max, 1), 1467);
+  assert.equal(arrowTarget(977.4, starts, max, -1), 489);
+  // Near the end: the last start (2445) is past the row's end, so Next goes to the end; at the end, nothing.
+  assert.equal(arrowTarget(1800, starts, max, 1), 1956);
+  assert.equal(arrowTarget(1990, starts, max, 1), max);
+  assert.equal(arrowTarget(max, starts, max, 1), null);
+  assert.equal(arrowTarget(max, starts, max, -1), 1956);
+  // At the start: nothing back.
+  assert.equal(arrowTarget(0, starts, max, -1), null);
+  assert.equal(arrowTarget(0.5, starts, max, -1), null);
+  // The drag's release lands on a start too (cards evenly spaced, start i at i times the step).
+  for (const left of [100, 300, 733, 1200]) for (const dir of [1, -1]) assert.ok(starts.includes(settleLeft(left, 489, max, dir)) || settleLeft(left, 489, max, dir) === max);
+  // The hook measures the starts from the cards and scrolls to the target.
+  const scroll = code(`${DIR}/use-row-scroll.ts`);
+  assert.match(scroll, /const target = arrowTarget\(row\.scrollLeft, cardStarts\(row\), row\.scrollWidth - row\.clientWidth, direction\);\s*if \(target === null\) return;\s*row\.scrollTo\(\{ left: target, behavior \}\);/);
+  assert.doesNotMatch(scroll, /scrollBy\(\{ left: direction/);
 });

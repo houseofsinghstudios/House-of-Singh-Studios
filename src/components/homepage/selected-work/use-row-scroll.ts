@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { track } from "@/lib/analytics";
+import { arrowTarget } from "@/lib/home-work-row";
 
 // The room the row keeps on its left for a focused card's outline (selected-work.css, scroll-padding-left).
 const ROOM = 8;
@@ -25,7 +26,13 @@ export interface RowEnds {
   fits: boolean;
 }
 
-// One card and the gap after it: the arrows' step and the drag's snap unit.
+// Each card's start in the row's scroll position (past the 8px of room on its left): where the arrows land.
+function cardStarts(row: HTMLElement): number[] {
+  const r = row.getBoundingClientRect();
+  return Array.from(row.children, (c) => row.scrollLeft + c.getBoundingClientRect().left - r.left - ROOM);
+}
+
+// One card and the gap after it: the drag's snap unit.
 export function cardStep(row: HTMLElement): number {
   const [a, b] = row.children as HTMLCollectionOf<HTMLElement>;
   if (!a) return row.clientWidth;
@@ -84,13 +91,14 @@ export function useRowScroll(rowRef: React.RefObject<HTMLUListElement | null>, r
 
   const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
 
-  // An arrow: one card, back or on. Nothing at an end.
+  // An arrow: onto the next or previous card's start (arrowTarget), wherever a trackpad left the row.
+  // Nothing at an end.
   const step = useCallback((direction: 1 | -1) => {
     const row = rowRef.current;
     if (!row) return;
-    const at = readEnds(row);
-    if ((direction < 0 && at.start) || (direction > 0 && at.end)) return;
-    row.scrollBy({ left: direction * cardStep(row), behavior });
+    const target = arrowTarget(row.scrollLeft, cardStarts(row), row.scrollWidth - row.clientWidth, direction);
+    if (target === null) return;
+    row.scrollTo({ left: target, behavior });
     reportScroll("arrow");
   }, [rowRef, behavior]);
 
