@@ -16,7 +16,7 @@ import { createSubmissionKeeper } from "@/lib/submission-id";
 import { NOMINATION_SERVICES, isNomination } from "@/lib/initiatives/nominations";
 import { FORM_COPY, PARTNER_SERVICES, contactThanks, isIntroduction, isPartnership, messageOptional, messagePlaceholder } from "@/lib/partners/forms";
 import { useHeldHeight } from "@/lib/use-held-height";
-import { ReservedMessage, SwapLabel } from "@/components/forms/FormAnswer";
+import { SwapLabel } from "@/components/forms/FormAnswer";
 import HearAboutFields from "./HearAboutFields";
 import { IntroductionFields, PartnershipFields } from "./ReferralFields";
 import "./contact.css";
@@ -274,15 +274,18 @@ export default function ContactClient({ initialService = "" }: { initialService?
                   <Button type="submit" variant="primary" disabled={submitting}>
                     <SwapLabel busy={submitting} idle="Send message" busyLabel="Sending..." />
                   </Button>
-                  {/* Under the button, its space always kept, so it never pushes the page down. */}
-                  <ReservedMessage show={error}>
-                    We could not confirm your message arrived. Please try again; it will not reach us twice. Or
-                    email us directly at{" "}
-                    <a href={`mailto:${STUDIO_EMAIL}`} className="underline">
-                      {STUDIO_EMAIL}
-                    </a>
-                    .
-                  </ReservedMessage>
+                  {/* Under the button, only when it happens: rare, so no space is kept for it at rest
+                      (owner decision, Dec 2026), and it pushes what is below it down. */}
+                  {error && (
+                    <p role="alert" className="form-error">
+                      We could not confirm your message arrived. Please try again; it will not reach us twice. Or
+                      email us directly at{" "}
+                      <a href={`mailto:${STUDIO_EMAIL}`} className="underline">
+                        {STUDIO_EMAIL}
+                      </a>
+                      .
+                    </p>
+                  )}
                 </div>
               </form>
             </>

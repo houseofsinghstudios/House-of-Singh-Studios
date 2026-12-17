@@ -11,7 +11,7 @@ import { createSubmissionKeeper } from "@/lib/submission-id";
 import { usePointerFocusFlag } from "@/lib/use-pointer-focus";
 import { KEEP_ON_FILE_CONFIRMATION, KEEP_ON_FILE_LABEL } from "@/lib/careers";
 import { useHeldHeight } from "@/lib/use-held-height";
-import { ReservedMessage, SwapLabel } from "@/components/forms/FormAnswer";
+import { SwapLabel } from "@/components/forms/FormAnswer";
 import RoleCard, { type Role } from "./RoleCard";
 import "./careers.css";
 import AssociatesLine from "./AssociatesLine";
@@ -477,11 +477,14 @@ export default function CareersClient({ roles, associatesLine = false }: Careers
               >
                 <SwapLabel busy={formState === "submitting"} idle="Submit application" busyLabel="Sending..." />
               </button>
-              {/* Its space always kept, so the message never pushes the page down. */}
-              <ReservedMessage show={formState === "error"}>
-                We could not confirm your application. If a confirmation email reaches you in the next few
-                minutes, it arrived safely. If not, please try again, or email us at {STUDIO_EMAIL}.
-              </ReservedMessage>
+              {/* Under the button, only when it happens: rare, so no space is kept for it at rest
+                  (owner decision, Dec 2026), and it pushes what is below it down. */}
+              {formState === "error" && (
+                <p role="alert" className="form-error">
+                  We could not confirm your application. If a confirmation email reaches you in the next few
+                  minutes, it arrived safely. If not, please try again, or email us at {STUDIO_EMAIL}.
+                </p>
+              )}
             </form>
           )}
         </div>

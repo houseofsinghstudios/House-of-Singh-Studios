@@ -41,10 +41,7 @@ test("the careers and contact forms say when a send could not be confirmed", () 
   for (const f of ["src/components/careers/CareersClient.tsx", "src/components/contact/ContactClient.tsx"]) {
     const src = read(f);
     assert.doesNotMatch(src, /Something went wrong/, f);
-    // Announced and styled by the shared ReservedMessage, which keeps its space (Dec 2026).
-    assert.match(src, /<ReservedMessage show=\{/, f);
+    assert.match(src, /role="alert"/, f);
+    assert.match(src, /className="form-error/, f);
   }
-  const answer = read("src/components/forms/FormAnswer.tsx");
-  assert.match(answer, /role="alert"/);
-  assert.match(answer, /className = "form-error"/);
 });

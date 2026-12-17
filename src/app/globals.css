@@ -1319,18 +1319,8 @@ form:not([data-pointer-focus]) .contact-input:focus-visible + .focus-line {
 .form-error a {
   color: inherit;
 }
-/* A form's answer never moves the page (Dec 2026; ReservedMessage and SwapLabel,
-   src/components/forms/FormAnswer.tsx). A message's space is kept by an invisible copy in the same grid
-   cell as the live one; a button's two labels share one cell, so "Sending..." keeps the button's size. */
-.form-reserve {
-  display: grid;
-}
-.form-reserve > * {
-  grid-area: 1 / 1;
-}
-.form-reserve > [data-ghost] {
-  visibility: hidden;
-}
+/* "Sending..." keeps the button's size (Dec 2026; SwapLabel, src/components/forms/FormAnswer.tsx): the
+   button's two labels share one grid cell. */
 .label-swap {
   display: inline-grid;
 }
