@@ -17,9 +17,10 @@ export const metadata: Metadata = {
 
 type Props = { searchParams: Promise<{ service?: string | string[]; begin?: string | string[] }> };
 
-// Related work is read on the server and handed to the planner (it shows no prices). ?service= preselects
-// up to three known services (comma separated) and ?begin=1 skips the intro: to question 02 when
-// services came with it, else to question 01. Anything else is ignored.
+// Related work is read on the server and handed to the planner (it shows no prices). Every entry opens on
+// question 01; ?service= preselects up to three known services (comma separated) and opens on question
+// 02. ?begin=1 only says the link itself started the brief (the started event goes on load). Anything
+// else is ignored.
 export default async function StartPage({ searchParams }: Props) {
   const { service, begin } = await searchParams;
   const initialServices = parseService(service);

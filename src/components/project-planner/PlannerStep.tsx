@@ -2,7 +2,8 @@
 // One Project Planner question. Client component: it holds the step's validation message, moves
 // focus to the step heading when it appears, and on the three single answer questions moves on by
 // itself 300ms after an answer is tapped or clicked (never on the arrow keys or Space: a radio group's
-// keyboard behaviour stays as it is). Continue stays on every question.
+// keyboard behaviour stays as it is). Continue stays on every question; Back on every question but the
+// first. Question 1 also carries the notes the intro screen used to show (PlannerFirstNotes).
 
 import { useEffect, useRef, useState } from "react";
 import IntentLink from "@/components/IntentLink";
@@ -12,6 +13,7 @@ import { FLOW, GOAL, NEEDS, PRIORITIES, SERVICE_LABELS, START, TIMING } from "@/
 import { priorityOptions, toggleMulti, type Draft } from "@/lib/project-planner/engine";
 import { GOAL_IDS, HELP, MAX_NEEDS, MAX_PRIORITIES, SERVICE_IDS, START_IDS, TIMING_IDS, type ServiceId } from "@/lib/project-planner/types";
 import OptionList, { type Option } from "./OptionList";
+import PlannerFirstNotes from "./PlannerFirstNotes";
 
 export type StepKey = "needs" | "start" | "goal" | "priorities" | "timing";
 
@@ -24,7 +26,8 @@ interface Props {
   onPrimary: (primary: ServiceId) => void;
   onChange: (patch: Partial<Draft>) => void;
   onContinue: () => void;
-  onBack: () => void;
+  // Back to the previous question; none on the first.
+  onBack?: () => void;
   // "Rather talk now? Book a discovery call" was followed from this question.
   onTalk: () => void;
   isLast: boolean;
@@ -160,14 +163,16 @@ export default function PlannerStep({ step, index, total, draft, onNeeds, onPrim
           </p>
         </>
       )}
-      <div className="pp-step-actions">
+      {/* Only works with JavaScript, so hidden until the page runs (the first question is in the page source). */}
+      <div className="pp-step-actions needs-js">
         <button type="button" className="btn-primary pp-btn" onClick={next}>{isLast ? FLOW.seeBrief : FLOW.continue}</button>
-        <button type="button" className="pp-quiet" onClick={onBack}>{FLOW.back}</button>
+        {onBack && <button type="button" className="pp-quiet" onClick={onBack}>{FLOW.back}</button>}
       </div>
       <p className="pp-small pp-talk">
         {FLOW.talkLead}{" "}
         <a href={DISCOVERY_CALL_URL} className="pp-link" target="_blank" rel="noopener noreferrer" onClick={onTalk}>{FLOW.talkLink}</a>
       </p>
+      {index === 0 && <PlannerFirstNotes />}
     </div>
   );
 }

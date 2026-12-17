@@ -147,15 +147,16 @@ test("wiring: each event in its place; the lead and the four n8n events unchange
   const planner = code("src/components/project-planner/ProjectPlanner.tsx");
   assert.match(planner, /sendFunnel\(plannerView\(loadId\.current, placement, initialServices\.length, openedOn\(opening\.screen, opening\.stepIndex\)\)\);/);
   assert.match(planner, /if \(screen !== "step" \|\| !s\) return;\s*sendFunnel\(stepView\(/);
-  assert.match(planner, /function continueFrom\(\) \{\s*if \(session\.current\) sendFunnel\(stepAnswer\(/);
+  // The brief's started event first (the first Continue counts as starting it), then the step event.
+  assert.match(planner, /function continueFrom\(\) \{\s*sendStarted\(\);\s*if \(session\.current\) sendFunnel\(stepAnswer\(/);
   assert.match(planner, /void sendEvent\(s, \{ event: "viewed", answers \}\);\s*sendFunnel\(briefView\(s\.briefId, answers\.primary\)\);/);
   assert.match(planner, /sendFunnel\(callClick\(session\.current\.briefId, answers\.primary\)\)/);
   assert.match(planner, /sendFunnel\(sendOpen\(session\.current\.briefId\)\);\s*setShowSend\(true\);/);
-  // The begin link's session exists before the first step view: the begin effect comes first.
-  assert.ok(planner.indexOf('void sendEvent(session.current, { event: "started" });\n  }, [begin]);') < planner.indexOf("sendFunnel(stepView("));
+  // The session exists before the first step view: the session effect comes first.
+  assert.ok(planner.indexOf("if (begin) sendStarted();\n  }, [begin]);") < planner.indexOf("sendFunnel(stepView("));
   // Protected: generate_lead and the n8n events are as they were.
   assert.match(planner, /trackOnce\("generate_lead", session\.current\.briefId, leadParams\("project_planner", answers\.primary, session\.current\.attribution\.referralCode\)\)/);
-  assert.deepEqual((planner.match(/sendEvent\([^,]+, \{ event: "(\w+)"/g) ?? []).map((m) => m.match(/"(\w+)"/)![1]), ["started", "started", "viewed", "call_clicked", "sent"]);
+  assert.deepEqual((planner.match(/sendEvent\([^,]+, \{ event: "(\w+)"/g) ?? []).map((m) => m.match(/"(\w+)"/)![1]), ["started", "viewed", "call_clicked", "sent"]);
   // The funnel only builds events: no network, no n8n.
   const funnel = code("src/lib/project-planner/funnel.ts");
   assert.doesNotMatch(funnel, /fetch|sendEvent|n8n|api\//);

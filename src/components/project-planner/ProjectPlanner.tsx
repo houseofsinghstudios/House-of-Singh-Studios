@@ -1,8 +1,11 @@
 "use client";
-// The Project Planner flow: intro, five questions (four when unsure), then the brief.
+// The Project Planner flow: five questions (four when unsure), then the brief. Every entry opens on
+// question 1, or on question 2 when services came with the link; there is no intro screen (Dec 2026).
 // Client component: it holds the draft in memory only (never stored in the browser), recomputes the
 // brief as answers change and sends the four events. The brief comes from the same rule based
-// engine the server uses. No AI is involved, and nothing is sent until the visitor starts.
+// engine the server uses. No AI is involved, and nothing is sent until the visitor starts: the started
+// event goes with the first answer or Continue, or on load for a ?begin=1 link, as when the intro's button
+// started a brief.
 // Google Analytics also sees the funnel (src/lib/project-planner/funnel.ts): the planner's view, each
 // question shown and answered, the brief, the call click and the send form, once per brief through
 // trackOnce, anonymous, and never to n8n.
@@ -17,7 +20,6 @@ import { parsePlacement, plannerOpening } from "@/lib/project-planner/start-link
 import { briefView, callClick, funnelSender, openedOn, plannerView, sendOpen, skipToCall, stepAnswer, stepView } from "@/lib/project-planner/funnel";
 import { FLOW, INTRO } from "@/lib/project-planner/content";
 import type { ActionId, Optional, ServiceId } from "@/lib/project-planner/types";
-import PlannerIntro from "./PlannerIntro";
 import PlannerStep, { type StepKey } from "./PlannerStep";
 import PlannerBrief, { type CaseStudyLink } from "./PlannerBrief";
 import PlannerSendForm from "./PlannerSendForm";
@@ -31,11 +33,11 @@ interface Props {
   related: CaseStudyLink[];
   // ?service=: up to three services, preselected in order; the first is the main focus.
   initialServices: ServiceId[];
-  // ?begin=1: skip the intro. With services already chosen, question 01 is answered, so it opens on 02.
+  // ?begin=1: the link itself started the brief, so the started event goes on load.
   begin?: boolean;
 }
 
-type Screen = "intro" | "step" | "brief";
+type Screen = "step" | "brief";
 
 // A funnel event to Google Analytics, once for its key (trackOnce); one that comes before the
 // tracker has read the visitor's consent waits until it has (funnelSender).
@@ -51,7 +53,7 @@ function scrollToTop(el: HTMLElement | null) {
 }
 
 export default function ProjectPlanner({ related, initialServices, begin = false }: Props) {
-  const [opening] = useState(() => plannerOpening(initialServices, begin));
+  const [opening] = useState(() => plannerOpening(initialServices));
   const [screen, setScreen] = useState<Screen>(opening.screen);
   const [stepIndex, setStepIndex] = useState(opening.stepIndex);
   const [draft, setDraft] = useState<Draft>(opening.draft);
@@ -63,6 +65,8 @@ export default function ProjectPlanner({ related, initialServices, begin = false
   const [announcement, setAnnouncement] = useState("");
   const [briefId, setBriefId] = useState("");
   const session = useRef<Session | null>(null);
+  // Whether this brief's started event has gone (once per brief).
+  const startSent = useRef(false);
   const viewedFor = useRef<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   // This page load's id for planner_view: once per load, even when React runs the effect twice.
@@ -80,19 +84,19 @@ export default function ProjectPlanner({ related, initialServices, begin = false
     requestAnimationFrame(() => scrollToTop(rootRef.current));
   }
 
-  function start() {
-    session.current = startSession();
-    setBriefId(session.current.briefId);
-    viewedFor.current = null;
+  // The started event, once per brief: on load for a ?begin=1 link, otherwise with the first answer or
+  // Continue, the tap that replaced the intro's button. So n8n gets no row for a visit that only looks.
+  function sendStarted() {
+    if (startSent.current || !session.current) return;
+    startSent.current = true;
     void sendEvent(session.current, { event: "started" });
-    go("step", 0);
   }
 
-  // A begin link skips the intro, so the session starts here, with the same started event.
+  // The brief's id exists from the first screen, so the funnel can count each question shown.
   useEffect(() => {
-    if (!begin || session.current) return;
+    if (session.current) return;
     session.current = startSession();
-    void sendEvent(session.current, { event: "started" });
+    if (begin) sendStarted();
   }, [begin]);
 
   // planner_view: where the visit came from, the services chosen before arriving, where it opened.
@@ -102,8 +106,8 @@ export default function ProjectPlanner({ related, initialServices, begin = false
     sendFunnel(plannerView(loadId.current, placement, initialServices.length, openedOn(opening.screen, opening.stepIndex)));
   }, [initialServices, opening]);
 
-  // planner_step_view: each question as it shows, once per brief (declared after the begin effect,
-  // so a begin link's session exists by now).
+  // planner_step_view: each question as it shows, once per brief (declared after the session effect,
+  // so the session exists by now).
   const stepKey = steps.join(",");
   useEffect(() => {
     const s = session.current;
@@ -122,6 +126,7 @@ export default function ProjectPlanner({ related, initialServices, begin = false
   }
 
   function continueFrom() {
+    sendStarted();
     if (session.current) sendFunnel(stepAnswer(session.current.briefId, steps, stepIndex));
     const firstMissing = steps.findIndex((s, i) => i > stepIndex && !isAnswered(s, draft));
     if (editing && answers && firstMissing === -1) {
@@ -175,33 +180,40 @@ export default function ProjectPlanner({ related, initialServices, begin = false
     return ok;
   }
 
+  // A new brief: a new id, back to question 1; its started event goes with its first answer.
   function startAgain() {
     setDraft({ needs: [] });
     setOptional({});
     setShowSend(false);
     setEditing(false);
-    session.current = null;
-    go("intro", 0);
+    session.current = startSession();
+    startSent.current = false;
+    viewedFor.current = null;
+    go("step", 0);
+  }
+
+  // An answer on any question counts as starting the brief.
+  function answer(update: (d: Draft) => Draft) {
+    sendStarted();
+    setDraft(update);
   }
 
   return (
     <div ref={rootRef} className="pp-root" data-moved={moved ? "" : undefined}>
-      {/* The page's main heading lives in the intro. Whenever the intro is not on screen (?begin=1,
-          or a flow already under way), the same words stay as a visually hidden h1. */}
-      {screen !== "intro" && <h1 className="sr-only">{INTRO.heading}</h1>}
+      {/* The page's one h1, visually hidden: the words the intro screen showed until Dec 2026. */}
+      <h1 className="sr-only">{INTRO.heading}</h1>
       <div key={screen === "step" ? `s${stepIndex}` : screen} className="pp-screen">
-        {screen === "intro" && <PlannerIntro onStart={start} />}
         {screen === "step" && (
           <PlannerStep
             step={steps[stepIndex]}
             index={stepIndex}
             total={steps.length}
             draft={draft}
-            onNeeds={(needs) => setDraft((d) => withNeeds(d, needs))}
-            onPrimary={(p) => setDraft((d) => withPrimary(d, p))}
-            onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))}
+            onNeeds={(needs) => answer((d) => withNeeds(d, needs))}
+            onPrimary={(p) => answer((d) => withPrimary(d, p))}
+            onChange={(patch) => answer((d) => ({ ...d, ...patch }))}
             onContinue={continueFrom}
-            onBack={() => (stepIndex === 0 ? go("intro", 0) : go("step", stepIndex - 1))}
+            onBack={stepIndex === 0 ? undefined : () => go("step", stepIndex - 1)}
             onTalk={onTalk}
             isLast={stepIndex === steps.length - 1}
           />

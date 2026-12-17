@@ -12,15 +12,14 @@ export const PAGE = {
   description: "Plan your project in two minutes: services, timing and budget range. We come to the call prepared, so the first meeting moves fast.",
 };
 
+// What the intro screen said until every entry began to open on question 1 (Dec 2026): the heading is the
+// page's visually hidden h1, the rest sits under question 1 (PlannerFirstNotes), word for word.
 export const INTRO = {
-  eyebrow: "Plan your project",
   heading: "A clearer brief. A better starting point.",
-  text: "Tell us what you're building and what matters most. We'll organize your priorities into a practical first phase brief you can keep, edit or send to the studio.",
   trust: "Free to use. No account required. Your contact details are only collected if you choose to send your brief.",
   // Small print under the button. Never claim nothing is sent: completed selections are kept without contact details.
   privacy: "Project selections may be recorded without contact details when a brief is completed, to improve this service.",
   privacyLink: "Privacy policy",
-  button: "Build my project brief",
   writeLead: "Prefer to write to us?",
   writeLink: "Send a message.",
   pulseLead: "Not sure what needs improving?",
