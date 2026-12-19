@@ -9,11 +9,13 @@
 // screen readers.
 // While open, everything else is inert (the rest of the header included), so the page behind cannot
 // be reached by keyboard or screen reader, and it does not scroll (Lenis is paused too). Focus goes
-// to the menu button, and Tab wraps between it and the drawer's links. Always rendered, so the menu
+// to the menu button, and Tab wraps between it and the drawer's links and its "Plan your project"
+// (since 18 Dec 2026, under the links: phones carry the main action here). Always rendered, so the menu
 // button's aria-controls always points at it; inert while closed.
 
 import IntentLink from "@/components/IntentLink";
 import { useEffect, useRef } from "react";
+import { track } from "@/lib/analytics";
 import EditorialLabel from "@/components/ui/EditorialLabel";
 import { DRAWER_MORE_LINKS, SITE_LINKS } from "./site-links";
 import TorontoTime from "./TorontoTime";
@@ -23,6 +25,8 @@ const DRAWER_LINKS = [...SITE_LINKS, { label: "Contact", href: "/contact" }];
 // Under them, a quieter second group (Industries while shown, Initiatives, Partners, Careers), entering
 // with the same stagger, after the main links.
 const MORE_LINKS = DRAWER_MORE_LINKS.map((link, i) => ({ ...link, i: DRAWER_LINKS.length + i }));
+// Then the main action (owner decision, 18 Dec 2026): it joins the stagger after the last link.
+const CTA_INDEX = DRAWER_LINKS.length + MORE_LINKS.length;
 
 // Everything outside the drawer that can take focus, except the menu button. Inert while open.
 const OUTSIDE = "header.site-header > :not(.header-mobile-hamburger), main, footer, .ft-reveal, .skip-link";
@@ -162,6 +166,19 @@ export default function MenuDrawer({ id, open, onClose, toggleRef }: Props) {
             </IntentLink>
           ))}
         </nav>
+        {/* The main action, full width under the links; inside the Tab loop, and it closes the drawer
+            as the links do. */}
+        <IntentLink
+          href="/start?from=drawer"
+          className="btn-primary menu-drawer-cta"
+          onClick={() => {
+            track("header_cta_click", { location: "drawer" });
+            onClose();
+          }}
+          style={{ "--i": CTA_INDEX } as React.CSSProperties}
+        >
+          Plan your project
+        </IntentLink>
         <DrawerFoot open={open} />
       </div>
     </>

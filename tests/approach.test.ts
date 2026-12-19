@@ -69,7 +69,8 @@ test("the sameness demo renders only behind APPROACH_DEMO_LIVE, on since 9 Dec 2
 test("the demo's six files are in /public/approach before the flag can be turned on", () => {
   assert.equal(APPROACH_DEMO_IMAGES.length, 6);
   for (const image of APPROACH_DEMO_IMAGES) {
-    assert.match(image.src, /^\/approach\/[a-z0-9-]+\.(png|jpg|webp)$/, image.src);
+    // WebP at the size they are shown (18 Dec 2026): resized and re-encoded, never edited.
+    assert.match(image.src, /^\/approach\/[a-z0-9-]+\.webp$/, image.src);
     assert.ok(image.alt.trim().length > 0, image.src);
     if (!APPROACH_DEMO_LIVE) continue;
     // /public files pass through the image loader unchanged: they are served as they are.

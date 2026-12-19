@@ -83,8 +83,10 @@ export default function InsightArticle({ post, endCta, midCta, relatedWork }: { 
           All insights
         </IntentLink>
 
-        <div className="art-hero-content css-reveal">
-          <div className="ins-meta" style={{ marginTop: 24 }}>
+        {/* The meta lines keep the fade; the title paints at once (data-hero-heading: it enters by
+            moving only, never from opacity 0). */}
+        <div className="art-hero-content">
+          <div className="ins-meta css-reveal" style={{ marginTop: 24 }}>
             {post.category && <span>{post.category}</span>}
             {post.category && post.publishedAt && (
               <span className="ins-meta-dot">&middot;</span>
@@ -100,16 +102,16 @@ export default function InsightArticle({ post, endCta, midCta, relatedWork }: { 
             )}
           </div>
           {/* Two separate links side by side, never one inside the other. */}
-          <p className="ins-meta art-meta-line">
+          <p className="ins-meta art-meta-line css-reveal">
             By{" "}
             <IntentLink href="/about" className="art-byline" data-cursor="link">
               Maninder Singh
             </IntentLink>{" "}
             <RgdLink />, Creative Director
           </p>
-          {updated && <p className="ins-meta art-meta-line">{updated}</p>}
+          {updated && <p className="ins-meta art-meta-line css-reveal">{updated}</p>}
 
-          <h1 className="art-title">{post.title}</h1>
+          <h1 className="art-title" data-hero-heading>{post.title}</h1>
         </div>
       </section>
 

@@ -3,14 +3,15 @@
 // Rendered inside HeroSection's grid: its pieces are grid items of the section.
 //
 // One clock: the images, one per project, 5s each, the whole image a link to the project on screen.
-// The value line's word follows the image (heroWordFor): "businesses" for the first image on the
-// first pass, then each project's field word. Pause, a pointer, keyboard focus or a finger on the
-// image hold the image and its word together. Reduced motion: nothing moves, the first image and
-// "businesses" only, no Pause.
+// The image, the caption and the value line's word all read one index (heroFrame): "businesses" for the
+// first image on the first pass, then each project's field word. Pause, a pointer, keyboard focus or a
+// finger on the image hold all three together. Reduced motion: nothing moves, the first image and
+// "businesses" only, no Pause. Under the value line, the hero's one action: "Plan your project".
 
+import IntentLink from "@/components/IntentLink";
 import { useCallback, useState } from "react";
 import { track } from "@/lib/analytics";
-import { DEFAULT_WORD, heroWordFor, type HeroEntry } from "@/lib/homepage-hero";
+import { HERO_PLAN, heroFrame, type HeroEntry } from "@/lib/homepage-hero";
 import { REDUCED_MOTION, useMediaQuery } from "@/lib/use-media-query";
 import HeroCaption from "./HeroCaption";
 import HeroImages from "./HeroImages";
@@ -57,9 +58,8 @@ export default function HeroInteractive({ entries }: { entries: HeroEntry[] }) {
   const rotation = useRotation(entries.length);
   // Nothing moves with reduced motion or with fewer than two projects, so there is nothing to pause.
   const moving = !reduceMotion && entries.length > 1;
-  const index = moving ? rotation.index : 0;
+  const { index, word } = heroFrame(entries, rotation.index, rotation.looped, moving);
   const entry = entries[index];
-  const word = moving ? heroWordFor(entries, index, rotation.looped) : DEFAULT_WORD;
 
   return (
     <>
@@ -77,9 +77,12 @@ export default function HeroInteractive({ entries }: { entries: HeroEntry[] }) {
         )}
         {moving && <HeroPause paused={paused} onToggle={() => setPaused((p) => !p)} />}
       </div>
-      {entry && <HeroCaption entry={entry} reduceMotion={reduceMotion} onOpen={openProject("caption")} />}
+      {entry && <HeroCaption entries={entries} index={index} onOpen={openProject("caption")} />}
       <div className="hero-statement">
         <HeroLine word={word} reduceMotion={reduceMotion} />
+        <IntentLink href={HERO_PLAN.href} className="as-link hero-plan" data-cursor="link" onClick={() => track("header_cta_click", { location: "hero" })}>
+          <span className="as-link-text">{HERO_PLAN.label}</span>
+        </IntentLink>
       </div>
     </>
   );

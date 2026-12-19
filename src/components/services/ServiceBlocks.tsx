@@ -113,8 +113,10 @@ export default function ServiceBlocks({ projectsByCategory }: Props) {
         >
           (Services)
         </p>
+        {/* The heading and its lines paint at once: they enter by moving only (data-hero-heading,
+            data-hero-sub); the label keeps its fade. */}
         <h1
-          className="svc-hero-stagger"
+          data-hero-heading
           style={{
             fontFamily: "var(--sans)",
             fontWeight: 500,
@@ -129,7 +131,7 @@ export default function ServiceBlocks({ projectsByCategory }: Props) {
           We solve brand problems for businesses that have outgrown their brand.
         </h1>
         <p
-          className="svc-hero-stagger"
+          data-hero-sub
           style={{
             fontFamily: "var(--sans)",
             fontSize: 15,
@@ -142,7 +144,7 @@ export default function ServiceBlocks({ projectsByCategory }: Props) {
           Four capabilities. Find the one that sounds like yours.
         </p>
         <p
-          className="svc-hero-stagger"
+          data-hero-sub
           style={{
             fontFamily: "var(--sans)",
             fontSize: 15,

@@ -1956,6 +1956,29 @@ body.nav-open {
     color: var(--text-primary);
   }
 }
+/* The main action (owner decision, 18 Dec 2026): "Plan your project" as the primary button, full width
+   and 48px tall, 32px under the last link and above the foot. It enters with the links, after them in
+   the stagger (its --i continues). */
+.menu-drawer-cta {
+  flex: none;
+  height: 48px;
+  margin-top: 32px;
+  padding: 0 24px;
+  font-size: 14px;
+  opacity: 0;
+  transform: translateX(24px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.menu-drawer[data-open="true"] .menu-drawer-cta {
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: calc(0.16s + var(--i, 0) * 50ms);
+}
+.menu-drawer-cta:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
 .menu-drawer-foot {
   margin-top: auto;
   padding-top: 32px;
@@ -1991,8 +2014,21 @@ body.nav-open {
     /* 768px to 1080px: the crest still ended at 163px here, the bar at 56px, so 107px less. */
     --hero-pt: clamp(173px, calc(24vw - 107px), 233px);
   }
+  /* The links go; "Plan your project" stays from 768px up (owner decision, 18 Dec 2026), left of the
+     menu button with 16px between the button and the menu's lines (the menu button's box starts 10px
+     before them). */
+  .header-desktop-nav .header-nav-link {
+    display: none;
+  }
   .header-desktop-nav {
-    display: none !important;
+    margin-right: 6px;
+  }
+  /* 44px to the finger: a 4px transparent border above and below, outside the painted box
+     (background-clip), so the button shows 36px in the 56px bar. */
+  .header-cta {
+    padding: 10px 16px;
+    border-block: 4px solid transparent;
+    background-clip: padding-box;
   }
   .header-mobile-hamburger {
     display: flex;
@@ -2011,6 +2047,11 @@ body.nav-open {
   :root {
     /* Below 768px: the crest ended at 128px, the bar at 56px, so 72px less. */
     --hero-pt: clamp(128px, calc(28vw - 72px), 188px);
+  }
+  /* Below 768px the header is the studio's name and the menu button only: the drawer carries the
+     main action. */
+  .header-desktop-nav {
+    display: none;
   }
 }
 
@@ -2661,7 +2702,9 @@ html:not([data-js]) .needs-js {
     transition: opacity 0.3s ease;
   }
   .mobile-nav-link,
-  .menu-drawer[data-open="true"] .mobile-nav-link {
+  .menu-drawer[data-open="true"] .mobile-nav-link,
+  .menu-drawer-cta,
+  .menu-drawer[data-open="true"] .menu-drawer-cta {
     opacity: 1;
     transform: none;
     transition: none;

@@ -9,8 +9,9 @@ export function ApproachHero() {
   return (
     <section className="ap-hero">
       <p className="editorial-label svc-hero-stagger">{HERO.label}</p>
-      <h1 className="ap-hero-heading svc-hero-stagger">{HERO.heading}</h1>
-      <p className="ap-hero-intro svc-hero-stagger">{HERO.intro}</p>
+      {/* The heading and the intro paint at once: they enter by moving only; the label keeps its fade. */}
+      <h1 className="ap-hero-heading" data-hero-heading>{HERO.heading}</h1>
+      <p className="ap-hero-intro" data-hero-sub>{HERO.intro}</p>
     </section>
   );
 }

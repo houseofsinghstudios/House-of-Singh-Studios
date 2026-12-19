@@ -36,8 +36,8 @@ export default async function IndustriesPage() {
       <BreadcrumbSchema items={[{ name: "Home", url: SITE }, { name: "Industries", url: URL }]} />
       <section style={{ padding: "var(--hero-pt) var(--page-px) clamp(48px, 6vw, 80px)" }}>
         <p className="editorial-label css-reveal" style={{ margin: "0 0 16px" }}>(Industries)</p>
-        <h1 className="svcd-headline css-reveal" style={{ transitionDelay: "60ms" }}>{HUB.h1}</h1>
-        <p className="svcd-hero-body css-reveal" style={{ transitionDelay: "120ms" }}>{HUB.intro}</p>
+        <h1 className="svcd-headline" data-hero-heading>{HUB.h1}</h1>
+        <p className="svcd-hero-body" data-hero-sub>{HUB.intro}</p>
       </section>
       <section aria-label="Industries" className="css-reveal" style={{ padding: "0 var(--page-px) clamp(64px, 8vw, 120px)" }}>
         <IndustryRows groups={groups} size="hub" />

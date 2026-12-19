@@ -1,7 +1,8 @@
 "use client";
 // The site header: one fixed bar, 72px on desktop and 56px at 1080px and below. The studio's name,
 // as live text in the nav's type, is the home link at every width. Above 1080px: five links and "Plan your project".
-// At 1080px and below: the menu button, which opens the drawer (MenuDrawer.tsx).
+// At 1080px and below: the menu button, which opens the drawer (MenuDrawer.tsx), with "Plan your
+// project" left of it from 768px up (owner decision, 18 Dec 2026); below 768px the drawer carries it.
 //
 // A client component because it follows the scroll (the line under the bar once scrolled, hiding on
 // the way down and showing on the way up, src/lib/header-scroll.ts) and owns the drawer's open
@@ -22,8 +23,8 @@ const DRAWER_ID = "site-menu-drawer";
 // The drawer only exists at these widths: past them an open drawer closes.
 const DRAWER_WIDTHS = "(max-width: 1080px)";
 
-// Above 1080px: the five links, then "Plan your project" (hidden at 1080px and below, where the
-// drawer's Contact covers it). Every link prefetches on intent (IntentLink), except Work on the
+// Above 1080px: the five links, then "Plan your project". At 1080px and below the links are hidden and
+// "Plan your project" stays from 768px up (globals.css). Every link prefetches on intent (IntentLink), except Work on the
 // homepage, which prefetches on sight: /work adds no stylesheet the homepage lacks there, while on any
 // other page it preloaded work-index.css unused, one console warning per page (site audit S-06).
 function DesktopNav() {

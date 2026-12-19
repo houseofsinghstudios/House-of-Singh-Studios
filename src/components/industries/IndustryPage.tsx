@@ -44,10 +44,10 @@ export default function IndustryPage({ slug, page, projects, services, articles,
       <MarketSignal slug={slug} />
       <section className="svcd-hero" style={{ padding: "var(--hero-pt) var(--page-px) clamp(48px, 6vh, 80px)" }}>
         <ServicePath parts={industryPathParts(slug, page.name)} />
-        <h1 className="svcd-headline css-reveal" style={{ marginTop: 24, transitionDelay: "60ms" }}>
+        <h1 className="svcd-headline" data-hero-heading style={{ marginTop: 24 }}>
           {page.h1}
         </h1>
-        <p className="svcd-hero-body css-reveal" style={{ transitionDelay: "120ms" }}>
+        <p className="svcd-hero-body" data-hero-sub>
           {page.opening}
         </p>
       </section>

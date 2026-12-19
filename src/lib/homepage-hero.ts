@@ -126,6 +126,18 @@ export function heroWordFor(entries: readonly Pick<HeroEntry, "heroWord">[], ind
   return entries[index]?.heroWord.trim() || DEFAULT_WORD;
 }
 
+// What the hero shows on this tick of the one clock: the image, the caption and the word all read this
+// one index (18 Dec 2026: the caption used to keep its own copy and swap on its own 250ms timer, so it
+// showed the next project while the old image still filled the frame). Nothing moves with reduced
+// motion or fewer than two projects: the first project and "businesses".
+export function heroFrame(entries: readonly Pick<HeroEntry, "heroWord">[], rotationIndex: number, looped: boolean, moving: boolean): { index: number; word: string } {
+  if (!moving) return { index: 0, word: DEFAULT_WORD };
+  return { index: rotationIndex, word: heroWordFor(entries, rotationIndex, looped) };
+}
+
+// The homepage hero's one action, under the value line (owner decision, 18 Dec 2026).
+export const HERO_PLAN = { label: "Plan your project", href: "/start?from=home_hero" } as const;
+
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const percent = (n: number) => `${Math.round(clamp01(n) * 1000) / 10}%`;
 
