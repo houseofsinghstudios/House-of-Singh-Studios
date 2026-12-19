@@ -1,9 +1,9 @@
 "use client";
 // A client component (its links send analytics): one market's panel in the homepage's (02) Your
-// market. Its four blocks (why brands look alike, the rule that shapes it, what we design, our work
-// there) and "How we work with <linkPhrase>" to the industry page. On desktop it opens with the group
-// name and the market's name (an h3); in the phone accordion the row above is the heading, so it starts
-// at the first block. A market without client or Commons work says so in place of the projects.
+// market. On desktop: the group name and the market's name (an h3), then four blocks (why brands look
+// alike, the rule that shapes it, what we design, our work there) and "How we work with <linkPhrase>"
+// to the industry page. In the phone accordion the row above is the heading, and the panel keeps only
+// why, our work and the link (18 Dec 2026), with or without JavaScript. A market without client or Commons work says so in place of the projects.
 
 import Image from "next/image";
 import IntentLink from "@/components/IntentLink";
@@ -31,15 +31,21 @@ export default function YourMarketPanel({ market, phone }: { market: MarketView;
         <p className="editorial-label">{MARKET_COPY.why}</p>
         <p className="ym-text">{market.why}</p>
       </div>
-      <div className="ym-block">
-        <p className="editorial-label">{MARKET_COPY.rule}</p>
-        <p className="ym-rule-heading">{market.ruleHeading}</p>
-        <p className="ym-rule-line">{market.ruleLine}</p>
-      </div>
-      <div className="ym-block">
-        <p className="editorial-label">{MARKET_COPY.design}</p>
-        <p className="ym-text">{market.design}</p>
-      </div>
+      {/* Desktop only: on phones the panel is shorter (owner decision, 18 Dec 2026), why, our work and
+          the link; the rule and what we design stay on desktop and on the industry page. */}
+      {!phone && (
+        <>
+          <div className="ym-block">
+            <p className="editorial-label">{MARKET_COPY.rule}</p>
+            <p className="ym-rule-heading">{market.ruleHeading}</p>
+            <p className="ym-rule-line">{market.ruleLine}</p>
+          </div>
+          <div className="ym-block">
+            <p className="editorial-label">{MARKET_COPY.design}</p>
+            <p className="ym-text">{market.design}</p>
+          </div>
+        </>
+      )}
       <div className="ym-block ym-work">
         <p className="editorial-label">{MARKET_COPY.work}</p>
         {market.work.length === 0 ? (

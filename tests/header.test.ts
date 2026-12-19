@@ -106,7 +106,10 @@ test("drawer: a disclosure the menu button controls, six links including Contact
   // The same pages as the header, then Contact.
   assert.match(drawer, /const DRAWER_LINKS = \[\.\.\.SITE_LINKS, \{ label: "Contact", href: "\/contact" \}\];/);
   assert.doesNotMatch(drawer, /label: "(Services|Work|Approach|About|Insights)"/, "no second copy of the pages");
-  assert.doesNotMatch(drawer, /Plan your project|\/start/);
+  // The main action (owner decision, 18 Dec 2026): one "Plan your project", after the links and before
+  // the foot, closing the drawer like a link (tests/conversion-review.test.ts has the rest).
+  assert.equal(code.match(/Plan your project/g)?.length, 1);
+  assert.match(drawer, /href="\/start\?from=drawer"/);
   for (const closes of [/e\.key === "Escape"/, /className="menu-scrim"[^>]*onClick=\{onClose\}/, /onClick=\{onClose\}\s*style/, /SWIPE_CLOSE_PX = 60/]) assert.match(drawer, closes);
   assert.match(drawer, /EditorialLabel text="Studio"/);
   assert.match(drawer, /EditorialLabel text="Local time"/);

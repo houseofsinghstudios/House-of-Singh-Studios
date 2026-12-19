@@ -73,19 +73,17 @@ export default function ServiceDetail({
           (Services)
         </p>
         {/* The page topic is the h1, in the small label style; the large hero line is an h2. */}
-        <h1 className="svcd-service-name css-reveal" style={{ transitionDelay: "60ms" }}>
+        {/* The h1, the hero line and the opening paint at once: they enter by moving only. */}
+        <h1 className="svcd-service-name" data-hero-heading>
           {service.seoH1}
         </h1>
-        <h2
-          className="svcd-headline css-reveal"
-          style={{ transitionDelay: "120ms" }}
-        >
+        <h2 className="svcd-headline" data-hero-heading>
           {service.headline}
         </h2>
         {/* The page's answer first: the opening paragraph is the only body text under the hero line. service.description
             stays in src/data/services.ts for the homepage What we do rows and the Sanity mirror; it said the same thing again here. */}
         {copy && (
-          <p className="svcd-hero-body css-reveal" style={{ transitionDelay: "160ms" }}>
+          <p className="svcd-hero-body" data-hero-sub>
             {copy.opening}
           </p>
         )}

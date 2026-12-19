@@ -31,7 +31,8 @@ test("one clock: each image holds 5s, the first included; the word has no clock 
   assert.equal(IMAGE_HOLD_MS, 5000);
   const interactive = read("src/components/homepage/HeroInteractive.tsx");
   assert.doesNotMatch(interactive, /useWordClock|setTimeout|setInterval|imageWait/);
-  assert.match(interactive, /heroWordFor\(entries, index, rotation\.looped\)/);
+  // The word comes from the same index as the image and the caption (heroFrame, 18 Dec 2026).
+  assert.match(interactive, /heroFrame\(entries, rotation\.index, rotation\.looped, moving\)/);
 });
 
 test("the focal point: the hotspot measured inside the crop, centred without one", () => {
@@ -112,7 +113,7 @@ test("Pause: both labels, switching with the icon; it holds the image, and the w
   assert.match(read("src/components/homepage/HeroPause.tsx"), /"Play the animation" : "Pause the animation"/);
   const interactive = read("src/components/homepage/HeroInteractive.tsx");
   assert.match(interactive, /halted=\{paused \|\| hold\.held\}/);
-  assert.match(interactive, /const word = moving \? heroWordFor/);
+  assert.match(interactive, /const \{ index, word \} = heroFrame\(entries, rotation\.index, rotation\.looped, moving\);/);
 });
 
 test("analytics: hero_project_click from the image or the caption, and hero_pause_toggle", () => {
@@ -180,7 +181,7 @@ test("hero links: visible text plus sr-only text, starting with what shows, no d
   const caption = readFileSync("src/components/homepage/HeroCaption.tsx", "utf8");
   assert.match(images, /<span className="sr-only">\s*\{VIEW_PROJECT\}\s*\{heroLinkTopic\(entry\.heroName\)\}\s*<\/span>/);
   assert.match(images, /data-visible=\{visible\} aria-hidden="true"/, "the images do not add their alt to the link's name");
-  assert.match(caption, /\{VIEW_PROJECT\}\s*<span className="sr-only">\{heroLinkTopic\(shown\.heroName\)\}<\/span>/);
+  assert.match(caption, /\{VIEW_PROJECT\}\s*<span className="sr-only">\{heroLinkTopic\(entry\.heroName\)\}<\/span>/);
   for (const src of [images, caption]) assert.doesNotMatch(src, /aria-label=/);
 });
 

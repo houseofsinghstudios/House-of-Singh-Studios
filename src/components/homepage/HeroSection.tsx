@@ -9,6 +9,8 @@ import EditorialLabel from "@/components/ui/EditorialLabel";
 import { heroImageUrl } from "@/lib/sanity/image";
 import { heroObjectPosition, type HeroEntry, type HeroProject } from "@/lib/homepage-hero";
 import HeroInteractive from "./HeroInteractive";
+// The standalone action link style, for "Plan your project" under the value line.
+import "@/components/associates/associates.css";
 import "./hero.css";
 
 // One image per project: its first hero image (the query keeps only projects that have one).

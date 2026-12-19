@@ -101,26 +101,23 @@ export default function CaseStudyTemplate({
             {projectTypeLabel(project.projectType) && metaLine ? " · " : ""}
             {metaLine}
           </p>
+          {/* The name and the summary paint at once (data-hero-heading, data-hero-sub: they enter by
+              moving only, never from opacity 0), so the large text counts as the page's first paint. */}
           <h1
-            className="cs-hero-heading css-reveal"
-            style={{
-              transitionDelay: "160ms",
-              viewTransitionName: `project-${project.slug}`,
-            }}
+            className="cs-hero-heading"
+            data-hero-heading
+            style={{ viewTransitionName: `project-${project.slug}` }}
           >
             {project.name}
           </h1>
         </div>
         {piece ? (
-          <div className="cs-hero-summary css-reveal" style={{ transitionDelay: "240ms" }}>
+          <div className="cs-hero-summary" data-hero-sub>
             <p style={{ margin: 0 }}>{project.summary}</p>
             <AssociateCredit name={piece.name} />
           </div>
         ) : (
-          <p
-            className="cs-hero-summary css-reveal"
-            style={{ transitionDelay: "240ms" }}
-          >
+          <p className="cs-hero-summary" data-hero-sub>
             {project.summary}
           </p>
         )}

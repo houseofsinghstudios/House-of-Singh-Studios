@@ -32,6 +32,10 @@ export const ENTRY_PLACEMENTS = [
   // before the second h2, and the call to action at the article's end.
   "insight_cost_mid",
   "insight_cost_end",
+  // The menu drawer's "Plan your project" at 1080px and below, and the homepage hero's link under the
+  // value line (owner decision, 18 Dec 2026).
+  "drawer",
+  "home_hero",
 ] as const;
 // A service sub page's "Plan your project" carries sub_<sub slug> (src/data/service-subpage-index.ts),
 // an industry page's industry_<slug> (src/data/industry-index.ts).

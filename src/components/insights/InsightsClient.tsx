@@ -62,16 +62,10 @@ export default function InsightsClient({ posts }: InsightsClientProps) {
           >
             (Insights)
           </p>
-          <h1
-            className="ins-heading css-reveal"
-            style={{ transitionDelay: "100ms" }}
-          >
+          <h1 className="ins-heading" data-hero-heading>
             Thinking, frameworks, and perspective.
           </h1>
-          <p
-            className="ins-sub css-reveal"
-            style={{ transitionDelay: "200ms" }}
-          >
+          <p className="ins-sub" data-hero-sub>
             On brand, design, and creative systems.
           </p>
         </section>
@@ -97,16 +91,11 @@ export default function InsightsClient({ posts }: InsightsClientProps) {
         >
           (Insights)
         </p>
-        <h1
-          className="ins-heading css-reveal"
-          style={{ transitionDelay: "100ms" }}
-        >
+        {/* The heading and its line paint at once: they enter by moving only. */}
+        <h1 className="ins-heading" data-hero-heading>
           Thinking, frameworks, and perspective.
         </h1>
-        <p
-          className="ins-sub css-reveal"
-          style={{ transitionDelay: "200ms" }}
-        >
+        <p className="ins-sub" data-hero-sub>
           On brand, design, and creative systems.
         </p>
       </section>
