@@ -54,7 +54,7 @@ export default function YourMarketPanel({ market, phone }: { market: MarketView;
           <ul className="ym-work-list">
             {market.work.map((p) => (
               <li key={p.slug}>
-                <IntentLink href={`/work/${p.slug}`} className="ym-work-link" data-cursor="view" onClick={() => track("home_market_work_click", { market: market.slug, project: p.slug })}>
+                <IntentLink href={`/work/${p.slug}`} className="ym-work-link" data-cursor="link" onClick={() => track("home_market_work_click", { market: market.slug, project: p.slug })}>
                   <span className="ym-thumb">
                     {p.image && <Image src={p.image.src} alt={p.image.alt} fill sizes="96px" loading="lazy" style={{ objectFit: "cover", objectPosition: p.image.position }} />}
                   </span>
