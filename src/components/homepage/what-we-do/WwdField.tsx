@@ -5,15 +5,17 @@
 // line is hidden. A word with real work links to its case study; pointing at it shows a small preview
 // that follows the pointer (decorative) and never covers the word or its line (placePreview). Preview
 // images load only after the pointer first enters the field, so they never compete with the hero image.
+// The terms themselves are rendered on the server (WhatWeDoSection, field-term.tsx) and come in as
+// children; this file gives them the light and the handlers through context.
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import IntentLink from "@/components/IntentLink";
-import { track } from "@/lib/analytics";
-import { caseStudyHref, placePreview, previewCaption, type WwdService, type WwdTerm, type WwdWork } from "@/lib/what-we-do";
+import { placePreview, previewCaption, type WwdService, type WwdTerm, type WwdWork } from "@/lib/what-we-do";
+import { FieldHandlers, FieldLight } from "./field-term";
 
 interface Props {
-  terms: WwdTerm[];
+  // The thirty terms, rendered on the server.
+  children: React.ReactNode;
   services: WwdService[];
   work: Record<string, WwdWork>;
   // The lit service: its words stay Obsidian, the rest turn Accessible Ash.
@@ -36,45 +38,6 @@ function movePreview(el: HTMLDivElement | null, line: Element | null, pointer: {
   el.style.setProperty("--y", `${place.top}px`);
   el.dataset.side = place.side;
   el.toggleAttribute("data-below", place.below);
-}
-
-interface TermProps {
-  term: WwdTerm;
-  work: WwdWork | undefined;
-  dim: boolean;
-  band: boolean;
-  onEnter: (e: React.PointerEvent, term: WwdTerm) => void;
-  onLeave: (e: React.PointerEvent) => void;
-  onWord: (service: string | null) => void;
-}
-
-// One word in the field, with its slash. A word with work links to its case study. The word's text sits
-// on an inner span, which carries the row's marker band, so it never fights the link's underline or its
-// own hover band.
-function FieldTerm({ term: t, work: w, dim, band, onEnter, onLeave, onWord }: TermProps) {
-  return (
-    <li className="wwd-term" data-dim={dim || undefined} data-band={band || undefined} style={{ "--i": t.order } as React.CSSProperties}>
-      <span className="wwd-sep" aria-hidden="true">/</span>
-      {w ? (
-        <IntentLink
-          href={caseStudyHref(w.slug)}
-          className="wwd-word wwd-word--work"
-          data-cursor="link"
-          onPointerEnter={(e) => onEnter(e, t)}
-          onPointerLeave={onLeave}
-          onFocus={() => onWord(t.service)}
-          onBlur={() => onWord(null)}
-          onClick={() => track("home_wwd_word_click", { discipline: t.name, has_work: true, layout: "desktop" })}
-        >
-          <span className="wwd-ink">{t.name}</span>
-        </IntentLink>
-      ) : (
-        <span className="wwd-word" onPointerEnter={(e) => onEnter(e, t)} onPointerLeave={onLeave}>
-          <span className="wwd-ink">{t.name}</span>
-        </span>
-      )}
-    </li>
-  );
 }
 
 interface PreviewProps {
@@ -139,7 +102,8 @@ function usePreview(work: Record<string, WwdWork>, onWord: (service: string | nu
     frame.current = requestAnimationFrame(() => movePreview(preview.current, lineRef.current, pointerRef.current));
   };
 
-  const enter = (e: React.PointerEvent, term: WwdTerm) => {
+  // Stable, so the terms that call them (through FieldHandlers) never redraw.
+  const enter = useCallback((e: React.PointerEvent, term: WwdTerm) => {
     if (!isMouse(e)) return;
     onWord(term.service);
     const w = work[term.name];
@@ -148,18 +112,20 @@ function usePreview(work: Record<string, WwdWork>, onWord: (service: string | nu
     lineRef.current = e.currentTarget.closest(".wwd-term");
     setActive(term);
     setSeen((list) => (list.some((s) => s.image.src === w.image.src) ? list : [...list, w]));
-  };
-  const leave = (e: React.PointerEvent) => {
+  }, [work, onWord]);
+  const leave = useCallback((e: React.PointerEvent) => {
     if (!isMouse(e)) return;
     onWord(null);
     setActive(null);
-  };
+  }, [onWord]);
   return { preview, active, seen, follow, enter, leave };
 }
 
-export default function WwdField({ terms, services, work, litService, bandService, onWord }: Props) {
+export default function WwdField({ children, services, work, litService, bandService, onWord }: Props) {
   const [armed, setArmed] = useState(false);
   const { preview, active, seen, follow, enter, leave } = usePreview(work, onWord);
+  const light = useMemo(() => ({ lit: litService, band: bandService }), [litService, bandService]);
+  const handlers = useMemo(() => ({ enter, leave, onWord }), [enter, leave, onWord]);
   const current = active ? work[active.name] : null;
   const serviceName = active ? services.find((s) => s.slug === active.service)?.name : "";
 
@@ -167,18 +133,9 @@ export default function WwdField({ terms, services, work, litService, bandServic
     <div className="wwd-field-wrap" onPointerEnter={(e) => isMouse(e) && setArmed(true)} onPointerMove={follow}>
       <div className="wwd-field-frame">
         <ul className="wwd-field">
-          {terms.map((t) => (
-            <FieldTerm
-              key={t.name}
-              term={t}
-              work={work[t.name]}
-              dim={litService !== null && t.service !== litService}
-              band={bandService !== null && t.service === bandService}
-              onEnter={enter}
-              onLeave={leave}
-              onWord={onWord}
-            />
-          ))}
+          <FieldLight value={light}>
+            <FieldHandlers value={handlers}>{children}</FieldHandlers>
+          </FieldLight>
         </ul>
       </div>
       <FieldPreview previewRef={preview} armed={armed} seen={seen} current={current} caption={current && active ? previewCaption(active.name, current.client) : ""} serviceName={serviceName ?? ""} />

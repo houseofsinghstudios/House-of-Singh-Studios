@@ -141,7 +141,8 @@ test("invitation row: (Your market) for the chosen business type only; the islan
   assert.match(read("src/components/work/index/WorkRows.tsx"), /<Invite question=\{question\} market=\{market\} \/>/);
   assert.match(read("src/components/work/index/WorkGrid.tsx"), /<Invite question=\{question\} market=\{market\} \/>/);
   assert.match(read("src/app/(site)/work/page.tsx"), /const industries = industryLinks\(\);/);
-  assert.match(read("src/components/homepage/your-market/YourMarketPanel.tsx"), /track\("industry_link_click", \{ industry: market\.slug, from: "home" \}\)/);
+  assert.match(read("src/components/homepage/your-market/market-links.tsx"), /track\("industry_link_click", \{ industry, from: "home" \}\)/);
+  assert.match(read("src/components/homepage/your-market/YourMarketPanel.tsx"), /<MarketIndustryLink industry=\{market\.slug\}>/);
   const css = read("src/components/work/index/work-index.css");
   assert.match(css, /@media \(max-width: 1080px\) \{\s*\.wi-market-links \{\s*gap: 0;\s*\}\s*\.wi-market-link \{\s*display: block;\s*padding: 11px 0;/);
   // The underline follows the words onto every line, never the box (a long phrase wraps).

@@ -1,13 +1,14 @@
-"use client";
-// A client component (its links send analytics): one market's panel in the homepage's (02) Your
-// market. On desktop: the group name and the market's name (an h3), then four blocks (why brands look
-// alike, the rule that shapes it, what we design, our work there) and "How we work with <linkPhrase>"
-// to the industry page. In the phone accordion the row above is the heading, and the panel keeps only
-// why, our work and the link (18 Dec 2026), with or without JavaScript. A market without client or Commons work says so in place of the projects.
+// One market's panel in the homepage's (02) Your market, rendered on the server: the client island
+// (YourMarket) receives it as a finished element, so its picks and its redraw after hydration never
+// rebuild it; the two links that send analytics are small client components (market-links.tsx). On
+// desktop: the market's name (an h3) and its group, then four blocks (why brands look alike, the rule
+// that shapes it, what we design, our work there) and "How we work with <linkPhrase>" to the industry
+// page. In the phone accordion the row above is the heading, and the panel keeps only why, our work and
+// the link (18 Dec 2026), with or without JavaScript. A market without client or Commons work says so
+// in place of the projects.
 
 import Image from "next/image";
-import IntentLink from "@/components/IntentLink";
-import { track } from "@/lib/analytics";
+import { MarketIndustryLink, MarketWorkLink } from "./market-links";
 import { MARKET_COPY, type Market } from "@/lib/your-market";
 
 export interface MarketWork {
@@ -54,21 +55,21 @@ export default function YourMarketPanel({ market, phone }: { market: MarketView;
           <ul className="ym-work-list">
             {market.work.map((p) => (
               <li key={p.slug}>
-                <IntentLink href={`/work/${p.slug}`} className="ym-work-link" data-cursor="link" onClick={() => track("home_market_work_click", { market: market.slug, project: p.slug })}>
+                <MarketWorkLink market={market.slug} project={p.slug}>
                   <span className="ym-thumb">
                     {p.image && <Image src={p.image.src} alt={p.image.alt} fill sizes="96px" loading="lazy" style={{ objectFit: "cover", objectPosition: p.image.position }} />}
                   </span>
                   <span className="ym-work-name">{p.title}</span>
-                </IntentLink>
+                </MarketWorkLink>
               </li>
             ))}
           </ul>
         )}
       </div>
       <p className="ym-foot">
-        <IntentLink href={`/industries/${market.slug}`} className="as-link" data-cursor="link" onClick={() => track("industry_link_click", { industry: market.slug, from: "home" })}>
+        <MarketIndustryLink industry={market.slug}>
           <span className="as-link-text">{MARKET_COPY.link(market.linkPhrase)}</span>
-        </IntentLink>
+        </MarketIndustryLink>
       </p>
     </>
   );

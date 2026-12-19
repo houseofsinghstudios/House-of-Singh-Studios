@@ -142,7 +142,7 @@ test("nothing decides the market but the visitor and the session: never the hero
 test("desktop: every panel in one cell, hidden and inert when not chosen, never removed", () => {
   const desk = code(`${DIR}/MarketDesk.tsx`);
   assert.match(desk, /aria-pressed=\{slug === chosen\} aria-controls=\{panelId\(slug\)\}/);
-  assert.match(desk, /\{markets\.map\(\(m\) => \(\s*<div key=\{m\.slug\} id=\{panelId\(m\.slug\)\} className="ym-panel" data-on=\{m\.slug === chosen \|\| undefined\} inert=\{inBrowser && m\.slug !== chosen \? true : undefined\}>/);
+  assert.match(desk, /\{markets\.map\(\(m\) => \(\s*<div key=\{m\.slug\} id=\{panelId\(m\.slug\)\} className="ym-panel" data-on=\{m\.slug === chosen \|\| undefined\} inert=\{inBrowser && m\.slug !== chosen \? true : undefined\}>\s*\{m\.desk\}/);
   const css = read(`${DIR}/your-market.css`);
   assert.match(css, /\.ym-panels \{\s*grid-column: 7 \/ -1;\s*display: grid;/);
   assert.match(css, /\.ym-panel \{\s*grid-area: 1 \/ 1;\s*border-top: 1px solid var\(--text-primary\);\s*padding-top: 24px;\s*opacity: 0;\s*visibility: hidden;/);
@@ -179,14 +179,31 @@ test("without JavaScript: the default panel in full, every market a plain link t
   assert.match(code(`${DIR}/use-your-market.ts`), /const \[chosen, setChosen\] = useState\(first\);/, "the server renders the default market chosen");
 });
 
+// 19 Dec 2026 (the homepage's blocking time): the panels are rendered on the server and reach the
+// client island as finished elements, so its picks and its redraw after hydration never rebuild them.
+test("the panels: rendered on the server, handed to the island as slots", () => {
+  assert.doesNotMatch(code(`${DIR}/YourMarketPanel.tsx`), /^"use client"/);
+  const section = code(`${DIR}/YourMarketSection.tsx`);
+  assert.match(section, /desk: <YourMarketPanel market=\{m\} \/>, phone: <YourMarketPanel market=\{m\} phone \/>/);
+  assert.match(section, /<YourMarket markets=\{slots\} groups=\{groups\} first=\{first\} \/>/);
+  for (const f of ["YourMarket.tsx", "MarketDesk.tsx", "MarketAccordion.tsx", "use-your-market.ts"]) {
+    assert.doesNotMatch(code(`${DIR}/${f}`), /YourMarketPanel\b(?! \()|from "\.\/YourMarketPanel"/, f);
+  }
+  assert.match(code(`${DIR}/MarketAccordion.tsx`), /<div className="ym-acc-inner">\s*\{m\.phone\}/);
+});
+
 test("analytics: the view once, picks, the industry link and the work links", () => {
   const hook = code(`${DIR}/use-your-market.ts`);
   assert.match(hook, /track\("home_market_view", \{ market: current\.current, source: source\.current \}\)/);
   assert.match(hook, /watch\.disconnect\(\);\s*track\("home_market_view"/, "once");
   assert.match(hook, /track\("home_market_pick", \{ market: slug \}\)/);
+  // The panel is rendered on the server; its two tracked links are small client components.
   const panel = code(`${DIR}/YourMarketPanel.tsx`);
-  assert.match(panel, /track\("industry_link_click", \{ industry: market\.slug, from: "home" \}\)/);
-  assert.match(panel, /track\("home_market_work_click", \{ market: market\.slug, project: p\.slug \}\)/);
+  const links = code(`${DIR}/market-links.tsx`);
+  assert.match(links, /track\("industry_link_click", \{ industry, from: "home" \}\)/);
+  assert.match(links, /track\("home_market_work_click", \{ market, project \}\)/);
+  assert.match(panel, /<MarketIndustryLink industry=\{market\.slug\}>/);
+  assert.match(panel, /<MarketWorkLink market=\{market\.slug\} project=\{p\.slug\}>/);
   assert.match(panel, /sizes="96px" loading="lazy"/);
   assert.match(read("src/app/(site)/(home)/page.tsx"), /<YourMarketSection projects=\{indexProjects\} types=\{businessTypes\} \/>/);
 });
@@ -207,10 +224,12 @@ test("the heading: one h2, each sentence a line of its own above 1080px, natural
 // their name turns Gunmetal on hover with no image scale.
 test("work links: the link cursor, never View, the name to Gunmetal and no image scale", () => {
   const panel = code(`${DIR}/YourMarketPanel.tsx`);
-  const link = panel.match(/<IntentLink[^>]*className="ym-work-link"[^>]*>/)?.[0] ?? "";
+  const links = code(`${DIR}/market-links.tsx`);
+  const link = links.match(/<IntentLink[^>]*className="ym-work-link"[^>]*>/)?.[0] ?? "";
   assert.ok(link, "the work link is in the panel");
   assert.match(link, /data-cursor="link"/);
-  assert.doesNotMatch(panel, /data-cursor="view"/);
+  assert.match(panel, /<MarketWorkLink /);
+  assert.doesNotMatch(panel + links, /data-cursor="view"/);
   const css = read(`${DIR}/your-market.css`);
   assert.match(css, /\.ym-work-link:hover \.ym-work-name\s*\{\s*color: var\(--text-secondary\)/);
   assert.match(css, /\.ym-work-name\s*\{[^}]*transition: color 0\.3s/);

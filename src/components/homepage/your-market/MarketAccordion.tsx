@@ -5,13 +5,14 @@
 // without JavaScript) each row is a plain link to its industry page and the default market's panel
 // shows open under its row. A panel opens by its grid rows (0fr to 1fr over 0.6s). Opening a row never
 // moves it under the finger: a row open above it closes at once, and the page scrolls by exactly the
-// height it lost, so the tapped row stays where it was.
+// height it lost, so the tapped row stays where it was. The panels themselves are rendered on the
+// server (YourMarketPanel); this places them.
 
 import { useLayoutEffect, useRef, useState } from "react";
 import IntentLink from "@/components/IntentLink";
 import { useInBrowser } from "@/lib/use-in-browser";
 import type { MarketGroup } from "@/lib/your-market";
-import YourMarketPanel, { type MarketView } from "./YourMarketPanel";
+import type { MarketSlot } from "./YourMarket";
 
 const panelId = (slug: string) => `ym-m-${slug}`;
 
@@ -25,7 +26,7 @@ function scrollPageBy(delta: number) {
 }
 
 interface Props {
-  markets: MarketView[];
+  markets: MarketSlot[];
   groups: MarketGroup[];
   chosen: string;
   onPick: (slug: string) => void;
@@ -91,7 +92,7 @@ export default function MarketAccordion({ markets, groups, chosen, onPick }: Pro
                   </h3>
                   <div id={panelId(slug)} className="ym-acc-panel" data-open={isOpen || undefined} data-instant={instant === slug || undefined} inert={inBrowser && !isOpen ? true : undefined}>
                     <div className="ym-acc-inner">
-                      <YourMarketPanel market={m} phone />
+                      {m.phone}
                     </div>
                   </div>
                 </li>

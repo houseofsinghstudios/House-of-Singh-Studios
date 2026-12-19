@@ -3,17 +3,18 @@
 // (aria-pressed, aria-controls) once the page runs in the browser and a plain link to its industry page
 // before (and without JavaScript); the panel on the right. Every market's panel sits in one grid cell,
 // so the cell is always as tall as the tallest and a pick never moves the page: the others are hidden
-// (visibility) and inert, never removed, and the chosen one fades in over 0.3s.
+// (visibility) and inert, never removed, and the chosen one fades in over 0.3s. The panels themselves
+// are rendered on the server (YourMarketPanel); this places them.
 
 import IntentLink from "@/components/IntentLink";
 import { useInBrowser } from "@/lib/use-in-browser";
 import type { MarketGroup } from "@/lib/your-market";
-import YourMarketPanel, { type MarketView } from "./YourMarketPanel";
+import type { MarketSlot } from "./YourMarket";
 
 const panelId = (slug: string) => `ym-d-${slug}`;
 
 interface Props {
-  markets: MarketView[];
+  markets: MarketSlot[];
   groups: MarketGroup[];
   chosen: string;
   onPick: (slug: string) => void;
@@ -53,7 +54,7 @@ export default function MarketDesk({ markets, groups, chosen, onPick }: Props) {
       <div className="ym-panels">
         {markets.map((m) => (
           <div key={m.slug} id={panelId(m.slug)} className="ym-panel" data-on={m.slug === chosen || undefined} inert={inBrowser && m.slug !== chosen ? true : undefined}>
-            <YourMarketPanel market={m} />
+            {m.desk}
           </div>
         ))}
       </div>
