@@ -135,7 +135,8 @@ export function heroFrame(entries: readonly Pick<HeroEntry, "heroWord">[], rotat
   return { index: rotationIndex, word: heroWordFor(entries, rotationIndex, looped) };
 }
 
-// The homepage hero's one action, under the value line (owner decision, 18 Dec 2026).
+// The homepage hero's one action, under the value line (owner decision, 18 Dec 2026), shown below 768px
+// only since 19 Dec 2026: from 768px up the header's "Plan your project" carries it.
 export const HERO_PLAN = { label: "Plan your project", href: "/start?from=home_hero" } as const;
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));

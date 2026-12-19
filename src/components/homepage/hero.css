@@ -7,7 +7,7 @@
    page margin to 64px before it, with the label 64px under the header and the caption 44px above the
    hero's foot. 1080px and below: the image first, full width (270px tall below 768px, and
    clamp(360px, 42vw, 460px) from 768px to 1080px since 18 Dec 2026), then the caption, the label, the
-   value line and "Plan your project". */
+   value line and, below 768px only, "Plan your project". */
 
 .hero {
   position: relative;
@@ -387,6 +387,16 @@
 .hero-plan {
   width: fit-content;
   margin-top: 24px;
+}
+
+/* Phones only (owner decision, 19 Dec 2026): from 768px up the header carries "Plan your project", so
+   the hero's link is not rendered there at all, taking no space and no place in the tab order, and the
+   hero's spacing is as it was before the link. The header's button shows from the same 768px. Two
+   classes, so it wins over .as-link's display: block (associates.css) whatever the stylesheet order. */
+@media (min-width: 768px) {
+  .hero-statement .hero-plan {
+    display: none;
+  }
 }
 
 /* ── Entrance, once ── */

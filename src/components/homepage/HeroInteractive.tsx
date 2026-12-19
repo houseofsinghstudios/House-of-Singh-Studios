@@ -6,7 +6,8 @@
 // The image, the caption and the value line's word all read one index (heroFrame): "businesses" for the
 // first image on the first pass, then each project's field word. Pause, a pointer, keyboard focus or a
 // finger on the image hold all three together. Reduced motion: nothing moves, the first image and
-// "businesses" only, no Pause. Under the value line, the hero's one action: "Plan your project".
+// "businesses" only, no Pause. Under the value line, the hero's one action: "Plan your project", on
+// phones only (below 768px; hero.css hides it from 768px up, where the header carries it).
 
 import IntentLink from "@/components/IntentLink";
 import { useCallback, useState } from "react";

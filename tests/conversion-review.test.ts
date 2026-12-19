@@ -57,7 +57,7 @@ test("header: Plan your project from 768px up, beside the menu button; wordmark 
   assert.match(read("src/components/layout/Header.tsx"), /track\("header_cta_click", \{ location: "header" \}\)/);
 });
 
-test("hero: one action under the value line, the standalone action link, tracked as hero", () => {
+test("hero: one action under the value line on phones, the standalone action link, tracked as hero", () => {
   assert.deepEqual(HERO_PLAN, { label: "Plan your project", href: "/start?from=home_hero" });
   const interactive = read("src/components/homepage/HeroInteractive.tsx");
   const statement = interactive.slice(interactive.indexOf('<div className="hero-statement">'));
@@ -72,6 +72,11 @@ test("hero: one action under the value line, the standalone action link, tracked
   assert.match(below, /\.hero-plan \{\s*margin-top: 13px;\s*margin-bottom: -11px;/);
   assert.match(read("src/components/associates/associates.css"), /@media \(max-width: 1080px\) \{\s*\.as-link \{\s*display: block;\s*padding: 11px 0;/);
   assert.match(read("src/components/homepage/HeroSection.tsx"), /import "@\/components\/associates\/associates\.css";/);
+  // Phones only (owner decision, 19 Dec 2026): from 768px up the header carries the action, so the hero
+  // link is not rendered (display none: no space, not in the tab order), at the header button's own
+  // breakpoint, with two classes so .as-link's display: block never wins.
+  assert.match(css, /@media \(min-width: 768px\) \{\s*\.hero-statement \.hero-plan \{\s*display: none;\s*\}\s*\}/);
+  assert.match(read("src/app/globals.css"), /Below 768px the header is the studio's name and the menu button only[^*]*\*\/\s*\.header-desktop-nav \{\s*display: none;/, "the header button hides below 768px");
 });
 
 test("hero image: clamp(360px, 42vw, 460px) from 768px to 1080px, 270px below; sizes unchanged", () => {
