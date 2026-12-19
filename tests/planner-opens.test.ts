@@ -11,16 +11,18 @@ import { INTRO } from "@/lib/project-planner/content";
 import { AUTO_ADVANCE } from "@/lib/project-planner/auto-advance";
 
 const read = (f: string) => readFileSync(f, "utf8");
-const planner = read("src/components/project-planner/ProjectPlanner.tsx");
+// The /start layout and the flow it shares with the homepage sheet (since 19 Dec 2026).
+const layout = read("src/components/project-planner/ProjectPlanner.tsx");
+const planner = layout + read("src/components/project-planner/use-planner-flow.ts");
 const step = read("src/components/project-planner/PlannerStep.tsx");
 const notes = read("src/components/project-planner/PlannerFirstNotes.tsx");
 
 test("no intro screen: the component is gone and the flow has no intro state", () => {
   assert.equal(existsSync("src/components/project-planner/PlannerIntro.tsx"), false);
-  assert.match(planner, /type Screen = "step" \| "brief";/);
+  assert.match(planner, /export type Screen = "step" \| "brief";/);
   assert.doesNotMatch(planner, /PlannerIntro|go\("intro"/);
   // Start again goes back to question 1 with a new brief id.
-  assert.match(planner, /function startAgain\(\) \{[\s\S]*?session\.current = startSession\(\);\s*startSent\.current = false;\s*viewedFor\.current = null;\s*go\("step", 0\);\s*\}/);
+  assert.match(planner, /function startAgain\(\) \{[\s\S]*?session\.current = startSession\(placement\);\s*startSent\.current = false;\s*viewedFor\.current = null;\s*go\("step", 0\);\s*\}/);
 });
 
 test("the intro's words sit under question 1 only, character for character", () => {
@@ -43,27 +45,29 @@ test("the intro's words sit under question 1 only, character for character", () 
   assert.match(notes, /\{INTRO\.privacy\} <IntentLink href="\/privacy" className="pp-link">\{INTRO\.privacyLink\}<\/IntentLink>\./);
   assert.match(notes, /\{INTRO\.writeLead\} <IntentLink href="\/contact" className="pp-link">\{INTRO\.writeLink\}<\/IntentLink>/);
   assert.match(notes, /\{INTRO\.pulseLead\} <IntentLink href="\/brand-pulse" className="pp-link">\{INTRO\.pulseLink\}<\/IntentLink>/);
-  // After the way to the call, on question 1 only.
-  assert.ok(step.indexOf("{index === 0 && <PlannerFirstNotes />}") > step.indexOf("FLOW.talkLink"));
+  // After the way to the call, on question 1 only, and only on /start: the homepage sheet has its own
+  // door links under it (since 19 Dec 2026).
+  assert.ok(step.indexOf("{index === 0 && !sheet && <PlannerFirstNotes />}") > step.indexOf("FLOW.talkLink"));
 });
 
 test("one h1 on every screen: the intro's heading, visually hidden", () => {
-  assert.match(planner, /\n\s*<h1 className="sr-only">\{INTRO\.heading\}<\/h1>/);
-  assert.equal((planner.match(/<h1/g) || []).length, 1);
+  assert.match(layout, /\n\s*<h1 className="sr-only">\{INTRO\.heading\}<\/h1>/);
+  assert.equal((layout.match(/<h1/g) || []).length, 1);
   assert.doesNotMatch(step + notes, /<h1/);
 });
 
 test("question 1 has no Back; the buttons only show once the page runs", () => {
-  assert.match(planner, /onBack=\{stepIndex === 0 \? undefined : \(\) => go\("step", stepIndex - 1\)\}/);
+  assert.match(planner, /const back = stepIndex === 0 \? undefined : \(\) => go\("step", stepIndex - 1\);/);
+  assert.match(layout, /onBack=\{flow\.back\}/);
   assert.match(step, /\{onBack && <button type="button" className="pp-quiet" onClick=\{onBack\}>\{FLOW\.back\}<\/button>\}/);
 });
 
 test("started goes where the intro's button sent it: the first answer or Continue, or on load for ?begin=1", () => {
   assert.match(planner, /function sendStarted\(\) \{\s*if \(startSent\.current \|\| !session\.current\) return;\s*startSent\.current = true;\s*void sendEvent\(session\.current, \{ event: "started" \}\);/);
-  assert.match(planner, /session\.current = startSession\(\);\s*if \(begin\) sendStarted\(\);/);
+  assert.match(planner, /session\.current = startSession\(placement\);\s*if \(begin\) sendStarted\(\);/);
   assert.match(planner, /function continueFrom\(\) \{\s*sendStarted\(\);/);
   assert.match(planner, /function answer\(update: \(d: Draft\) => Draft\) \{\s*sendStarted\(\);/);
-  for (const handler of ["onNeeds", "onPrimary", "onChange"]) assert.match(planner, new RegExp(`${handler}=\\{\\([^)]*\\) => answer\\(`));
+  for (const handler of ["onNeeds", "onPrimary", "onChange"]) assert.match(planner, new RegExp(`const ${handler} = \\([^)]*\\) => answer\\(`));
 });
 
 // Taps from an entry button to the brief, answering with one option each time: an entry tap, then a

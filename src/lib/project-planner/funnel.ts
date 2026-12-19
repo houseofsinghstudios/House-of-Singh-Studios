@@ -8,9 +8,9 @@
 
 import { isAllowed, trackOnce, type EventParams } from "@/lib/analytics";
 import { ANALYTICS_CONSENT_EVENT } from "@/lib/constants/consent";
-import type { ServiceId } from "./types";
+import type { ServiceId, StepId } from "./types";
 
-export type FunnelStep = "needs" | "start" | "goal" | "priorities" | "timing";
+export type FunnelStep = StepId;
 
 export interface FunnelEvent {
   event: string;
@@ -20,17 +20,19 @@ export interface FunnelEvent {
   params: EventParams;
 }
 
-// How the planner opened: question 1, or question 2 when services came with the link. "intro" stays in
-// the type so older Google Analytics data still reads; it no longer occurs since Dec 2026, when every
-// entry began to open on question 1.
-export function openedOn(screen: "intro" | "step", stepIndex: number): "intro" | "step_1" | "step_2" {
+// How the planner opened: question 1, or question 2 when services came with the link; "home_sheet" when
+// it runs in the homepage (04) Start sheet (since 19 Dec 2026, set by SheetPlanner, never by openedOn).
+// "intro" stays in the type so older Google Analytics data still reads; it no longer occurs since Dec
+// 2026, when every entry began to open on question 1.
+export type OpenedOn = "intro" | "step_1" | "step_2" | "home_sheet";
+export function openedOn(screen: "intro" | "step", stepIndex: number): Exclude<OpenedOn, "home_sheet"> {
   if (screen === "intro") return "intro";
   return stepIndex >= 1 ? "step_2" : "step_1";
 }
 
 // Once per page load: where the visit came from, how many services were chosen before arriving, and
 // where the planner opened.
-export function plannerView(loadId: string, entryPlacement: string, preselected: number, opened: ReturnType<typeof openedOn>): FunnelEvent {
+export function plannerView(loadId: string, entryPlacement: string, preselected: number, opened: OpenedOn): FunnelEvent {
   return { event: "planner_view", key: loadId, params: { entry_placement: entryPlacement, preselected_count: preselected, opened_on: opened } };
 }
 

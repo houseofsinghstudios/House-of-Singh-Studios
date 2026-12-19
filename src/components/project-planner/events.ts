@@ -1,7 +1,7 @@
 // Browser side of Project Planner events. Nothing is sent until the visitor starts, and contact
 // details only with the send form. The server validates everything and recomputes the brief.
 
-import { parsePlacement } from "@/lib/project-planner/start-links";
+import { parsePlacement, type EntryPlacement } from "@/lib/project-planner/start-links";
 import type { Answers, BandId } from "@/lib/project-planner/types";
 import type { LeadSource } from "@/lib/lead-source";
 import { captureAttribution, uuid, type ToolAttribution } from "@/lib/tool-attribution";
@@ -26,8 +26,10 @@ export interface Heard {
   recommendedBy: string;
 }
 
-export function startSession(): Session {
-  return { briefId: uuid(), attribution: captureAttribution(parsePlacement) };
+// A new brief. Its entry placement comes from ?from= on this page, or is given: the homepage (04) Start
+// sheet runs the planner on the homepage itself, so it passes "home_start" (since 19 Dec 2026).
+export function startSession(placement?: EntryPlacement): Session {
+  return { briefId: uuid(), attribution: captureAttribution(placement ? () => placement : parsePlacement) };
 }
 
 type EventBody =

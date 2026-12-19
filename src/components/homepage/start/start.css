@@ -240,6 +240,17 @@
   color: var(--text-secondary);
 }
 
+/* The written message when "Plan your project" is pressed with nothing chosen. */
+.hs-message {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.hs-message:not(:empty) {
+  margin-top: 12px;
+}
+
 /* The entrance, armed only in the browser and played once: the sheet wipes open from the top, then
    the hairlines draw from the left, 80ms apart. */
 .hs-sheet[data-armed] {

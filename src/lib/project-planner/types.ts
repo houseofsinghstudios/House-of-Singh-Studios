@@ -68,6 +68,9 @@ export interface Optional {
 // The brief ends in the call: "book" chooses a time, "send" sends the brief with contact details.
 export type ActionId = "book" | "send";
 
+// The five questions, in order (Priorities is skipped when the visitor is unsure).
+export type StepId = "needs" | "start" | "goal" | "priorities" | "timing";
+
 // What a case study says it delivered (caseStudy.workDelivered in Sanity).
 export type DeliveredId = "identity" | "strategy" | "website_design" | "website_build" | "photography" | "video" | "packaging" | "print";
 

@@ -14,7 +14,7 @@ export const QUESTION_TOTAL = stepCount(["identity"]);
 
 // Where these links say the visitor came from (?from=), recorded by the planner and Brand Pulse as
 // attribution.entryPlacement, as every link into them from elsewhere on the site does.
-const HOME_START_PLACEMENT = "home_start" satisfies EntryPlacement;
+export const HOME_START_PLACEMENT = "home_start" satisfies EntryPlacement;
 export const PULSE_HREF = `/brand-pulse?from=${HOME_START_PLACEMENT}`;
 
 export const START_COPY = {
@@ -59,18 +59,23 @@ export function toggleChip(selected: readonly ServiceId[], id: ServiceId): Servi
 
 const answeredCount = (selected: readonly ServiceId[]) => (selected.length ? 1 : 0);
 const totalFor = (selected: readonly ServiceId[]) => (selected.length ? stepCount([...selected]) : QUESTION_TOTAL);
-export const countText = (selected: readonly ServiceId[]) => `${answeredCount(selected)} of ${totalFor(selected)}`;
+// "2 of 5": the sheet's count, before the planner starts (question 01) and while it runs.
+export const progressText = (answered: number, total: number) => `${answered} of ${total}`;
+export const answeredLine = (answered: number, total: number) => `${progressText(answered, total)} answered.`;
+export const countText = (selected: readonly ServiceId[]) => progressText(answeredCount(selected), totalFor(selected));
 
 // "Brand identity or rebrand, Website added. 1 of 5 answered."
 export function chipAnnouncement(before: readonly ServiceId[], after: readonly ServiceId[]): string {
   const removed = before.filter((s) => !after.includes(s));
   const added = after.filter((s) => !before.includes(s));
   const what = added.length ? `${after.map(chipLabel).join(", ")} added` : `${removed.map(chipLabel).join(", ")} removed`;
-  return `${what}. ${answeredCount(after)} of ${totalFor(after)} answered.`;
+  return `${what}. ${answeredLine(answeredCount(after), totalFor(after))}`;
 }
 
-// Into the planner: the chosen services in order, answered, so it opens on question 02; else question 01.
-// Both carry the placement, so the brief records where it began.
+// Into the planner on /start: the chosen services in order, answered, so it opens on question 02; else
+// question 01. Both carry the placement, so the brief records where it began. Since 19 Dec 2026 the sheet
+// runs the planner in place once the page runs in the browser; this link is what "Plan your project" is
+// without JavaScript (and if the planner cannot load), so it never does nothing.
 export function planHref(selected: readonly ServiceId[]): string {
   const from = `from=${HOME_START_PLACEMENT}`;
   return selected.length ? `/start?service=${selected.join(",")}&begin=1&${from}` : `/start?begin=1&${from}`;

@@ -4,6 +4,9 @@
 // itself 300ms after an answer is tapped or clicked (never on the arrow keys or Space: a radio group's
 // keyboard behaviour stays as it is). Continue stays on every question; Back on every question but the
 // first. Question 1 also carries the notes the intro screen used to show (PlannerFirstNotes).
+// Two layouts of the same question: "page" on /start, and "sheet" in the homepage (04) Start sheet (since
+// 19 Dec 2026), where the sheet's own count replaces the progress line, the question is an h3 under the
+// section's h2, and the intro's notes stay on /start.
 
 import { useEffect, useRef, useState } from "react";
 import IntentLink from "@/components/IntentLink";
@@ -11,11 +14,11 @@ import { DISCOVERY_CALL_URL } from "@/lib/constants/booking";
 import { AUTO_ADVANCE, AUTO_ADVANCE_MS } from "@/lib/project-planner/auto-advance";
 import { FLOW, GOAL, NEEDS, PRIORITIES, SERVICE_LABELS, START, TIMING } from "@/lib/project-planner/content";
 import { priorityOptions, toggleMulti, type Draft } from "@/lib/project-planner/engine";
-import { GOAL_IDS, HELP, MAX_NEEDS, MAX_PRIORITIES, SERVICE_IDS, START_IDS, TIMING_IDS, type ServiceId } from "@/lib/project-planner/types";
+import { GOAL_IDS, HELP, MAX_NEEDS, MAX_PRIORITIES, SERVICE_IDS, START_IDS, TIMING_IDS, type ServiceId, type StepId } from "@/lib/project-planner/types";
 import OptionList, { type Option } from "./OptionList";
 import PlannerFirstNotes from "./PlannerFirstNotes";
 
-export type StepKey = "needs" | "start" | "goal" | "priorities" | "timing";
+export type StepKey = StepId;
 
 interface Props {
   step: StepKey;
@@ -31,6 +34,7 @@ interface Props {
   // "Rather talk now? Book a discovery call" was followed from this question.
   onTalk: () => void;
   isLast: boolean;
+  variant?: "page" | "sheet";
 }
 
 // A click counts as a tap or a click only right after a pointer went down on the answer.
@@ -83,7 +87,9 @@ function MainFocus({ draft, onPrimary }: { draft: Draft; onPrimary: (p: ServiceI
   );
 }
 
-export default function PlannerStep({ step, index, total, draft, onNeeds, onPrimary, onChange, onContinue, onBack, onTalk, isLast }: Props) {
+export default function PlannerStep({ step, index, total, draft, onNeeds, onPrimary, onChange, onContinue, onBack, onTalk, isLast, variant = "page" }: Props) {
+  const sheet = variant === "sheet";
+  const Heading = sheet ? "h3" : "h2";
   const [message, setMessage] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { question, helper } = QUESTIONS[step];
@@ -137,8 +143,8 @@ export default function PlannerStep({ step, index, total, draft, onNeeds, onPrim
 
   return (
     <div className="pp-step">
-      <p className="pp-progress">{FLOW.progress(index + 1, total)}</p>
-      <h2 ref={headingRef} id={`pp-q-${step}`} className="pp-question" tabIndex={-1}>{question}</h2>
+      {!sheet && <p className="pp-progress">{FLOW.progress(index + 1, total)}</p>}
+      <Heading ref={headingRef} id={`pp-q-${step}`} className="pp-question" tabIndex={-1}>{question}</Heading>
       {/* Read with the question, before an answer is chosen: VoiceOver and TalkBack taps move on too. */}
       {auto && <p id={`pp-auto-${step}`} className="sr-only">{FLOW.autoAdvance}</p>}
       <p id={`pp-help-${step}`} className="pp-helper">{helper}</p>
@@ -174,7 +180,7 @@ export default function PlannerStep({ step, index, total, draft, onNeeds, onPrim
         {FLOW.talkLead}{" "}
         <a href={DISCOVERY_CALL_URL} className="pp-link" target="_blank" rel="noopener noreferrer" onClick={onTalk}>{FLOW.talkLink}</a>
       </p>
-      {index === 0 && <PlannerFirstNotes />}
+      {index === 0 && !sheet && <PlannerFirstNotes />}
     </div>
   );
 }

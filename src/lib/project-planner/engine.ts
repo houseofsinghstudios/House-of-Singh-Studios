@@ -8,7 +8,7 @@ import {
 } from "./content";
 import {
   BAND_IDS, GOAL_IDS, HELP, MAX_NEEDS, MAX_PRIORITIES, NAMED_SERVICES, PRIORITY_IDS, SERVICE_IDS, START_IDS, TIMING_IDS,
-  type Answers, type BandId, type Brief, type NamedService, type ServiceId,
+  type Answers, type BandId, type Brief, type NamedService, type ServiceId, type StepId,
 } from "./types";
 
 export const ENGINE_VERSION = "2.0.0";
@@ -22,6 +22,11 @@ export function priorityOptions(primary: ServiceId): readonly string[] {
 // Steps for this path: P4 is skipped when the visitor is unsure what they need.
 export function stepCount(needs: ServiceId[]): number {
   return needs.includes("unsure") ? 4 : 5;
+}
+
+// The questions for this path, in order: Priorities is skipped when the visitor is unsure.
+export function plannerSteps(d: { needs: readonly ServiceId[] }): StepId[] {
+  return ["needs", "start", "goal", ...(d.needs.includes("unsure") ? [] : (["priorities"] as StepId[])), "timing"];
 }
 
 // Adds or removes one choice from a multi select, keeping "exclusive" alone and the limit: choosing the
@@ -50,6 +55,13 @@ export function withNeeds(d: Draft, needs: ServiceId[]): Draft {
   const next: Draft = { ...d, needs };
   if (!needs.length) return { needs, goal: d.goal, timing: d.timing };
   return d.primary && needs.includes(d.primary) ? next : withPrimary(next, needs[0]);
+}
+
+// Whether a question has an answer in the draft.
+export function isStepAnswered(step: StepId, d: Draft): boolean {
+  if (step === "needs") return d.needs.length > 0;
+  if (step === "priorities") return (d.priorities ?? []).length > 0;
+  return Boolean(d[step]);
 }
 
 // ── Validation (shared by the browser and the API route) ──
@@ -101,6 +113,18 @@ export function answerLabels(a: Answers): Record<string, string> {
     priorities: a.priorities.map((p) => priorityLabel(a.primary, p)).join(", "),
     timing: TIMING.options[a.timing],
   };
+}
+
+// One question's answer in the brief's words while the draft is still being filled (the homepage (04)
+// Start sheet's answered rows); null while it has none.
+export function draftAnswerLabel(step: StepId, d: Draft): string | null {
+  if (!isStepAnswered(step, d)) return null;
+  if (step === "needs") return d.needs.map((n) => SERVICE_LABELS[n]).join(", ");
+  if (step === "goal") return GOAL.options[d.goal!];
+  if (step === "timing") return TIMING.options[d.timing!];
+  if (!d.primary) return null;
+  if (step === "start") return START.options[d.primary][d.start!] ?? null;
+  return (d.priorities ?? []).map((p) => priorityLabel(d.primary!, p)).join(", ");
 }
 
 function told(a: Answers): Brief["told"] {

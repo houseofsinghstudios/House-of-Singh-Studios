@@ -1,4 +1,8 @@
-// The brief: every section in order. No hooks: the ProjectPlanner flow owns the state and passes callbacks.
+// The brief: every section in order. No hooks: the planner's flow owns the state and passes callbacks.
+// Two layouts: "page" on /start, and "sheet" in the homepage (04) Start sheet (since 19 Dec 2026), where
+// the sheet's answered rows above it are "What you told us" (each one edits its answer), the headline is
+// an h3 under the section's h2, there is no Print (it would print the homepage), and at the foot the
+// call line sits between choosing a time and sending the brief.
 import IntentLink from "@/components/IntentLink";
 import { ACTIONS, BRIEF, CALL, OPTIONAL } from "@/lib/project-planner/content";
 import { BAND_IDS, type ActionId, type BandId, type Brief, type Optional } from "@/lib/project-planner/types";
@@ -23,12 +27,14 @@ interface Props {
   onPrint: () => void;
   onStartAgain: () => void;
   announcement: string;
+  variant?: "page" | "sheet";
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children, sheet = false }: { title: string; children: React.ReactNode; sheet?: boolean }) {
+  const Title = sheet ? "h4" : "h3";
   return (
     <section className="pp-section">
-      <h3 className="pp-label">{title}</h3>
+      <Title className="pp-label">{title}</Title>
       {children}
     </section>
   );
@@ -63,50 +69,78 @@ function OptionalDetails({ optional, onOptional }: Pick<Props, "optional" | "onO
   );
 }
 
+// The foot: the optional details, the call first and the brief second, then the quiet links.
+function BriefFoot(p: Props & { sheet: boolean }) {
+  const { brief, sheet } = p;
+  const callLine = <p className="pp-small pp-call-line">{CALL.line}</p>;
+  return (
+    <div className="pp-no-print">
+      <OptionalDetails optional={p.optional} onOptional={p.onOptional} />
+      {/* The planner ends in the call: choosing a time first, sending the brief second. */}
+      <div className="pp-actions">
+        <ActionButton action={brief.actions.primary} primary href={p.bookingHref} onAction={p.onAction} />
+        {sheet && callLine}
+        {brief.actions.secondary && <ActionButton action={brief.actions.secondary} primary={false} href={p.bookingHref} onAction={p.onAction} />}
+      </div>
+      {!sheet && callLine}
+      <nav className="pp-quiet-links" aria-label={BRIEF.nextTitle}>
+        <button type="button" className="pp-quiet" onClick={p.onEdit}>{ACTIONS.edit}</button>
+        {!sheet && <button type="button" className="pp-quiet" onClick={p.onPrint}>{ACTIONS.print}</button>}
+        <button type="button" className="pp-quiet" onClick={p.onStartAgain}>{ACTIONS.startAgain}</button>
+      </nav>
+    </div>
+  );
+}
+
 export default function PlannerBrief(p: Props) {
   const { brief } = p;
+  const sheet = p.variant === "sheet";
+  const Headline = sheet ? "h3" : "h2";
   const related = brief.relatedWork ? p.related.filter((c) => c.workDelivered.includes(brief.relatedWork!.deliveredType)).slice(0, 2) : [];
   return (
     <article className="pp-brief">
       <p className="pp-label">{brief.intro}</p>
-      <h2 className="pp-headline" tabIndex={-1}>{brief.headline}</h2>
+      <Headline className="pp-headline" tabIndex={-1}>{brief.headline}</Headline>
       <p className="pp-announce" role="status" aria-live="polite">{p.announcement}</p>
       {/* The call, seen without scrolling: the same link, with the brief's notes, as at the foot. */}
       <div className="pp-actions pp-actions-top pp-no-print">
         <ActionButton action="book" primary href={p.bookingHref} onAction={p.onAction} />
       </div>
 
-      <Section title={BRIEF.toldTitle}>
-        <ul className="pp-chips">
-          {brief.told.map((t) => (
-            <li key={t.question} className="pp-chip">
-              <span className="pp-chip-q">{t.question}</span>
-              <span className="pp-chip-a">{t.answer}</span>
-              <button type="button" className="pp-quiet pp-no-print" onClick={() => p.onEditStep(t.step)} aria-label={`${BRIEF.editAnswer} ${t.question}`}>{BRIEF.editAnswer}</button>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {/* In the sheet, its answered rows above are this list, each one a button that edits it. */}
+      {!sheet && (
+        <Section title={BRIEF.toldTitle}>
+          <ul className="pp-chips">
+            {brief.told.map((t) => (
+              <li key={t.question} className="pp-chip">
+                <span className="pp-chip-q">{t.question}</span>
+                <span className="pp-chip-a">{t.answer}</span>
+                <button type="button" className="pp-quiet pp-no-print" onClick={() => p.onEditStep(t.step)} aria-label={`${BRIEF.editAnswer} ${t.question}`}>{BRIEF.editAnswer}</button>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
-      <Section title={brief.firstPhase.title}>
+      <Section sheet={sheet} title={brief.firstPhase.title}>
         <ul className="pp-list">{brief.firstPhase.items.map((i) => <li key={i}>{i}</li>)}</ul>
       </Section>
 
       {brief.alsoRequested.length > 0 && (
-        <Section title={BRIEF.alsoTitle}>
+        <Section sheet={sheet} title={BRIEF.alsoTitle}>
           <ul className="pp-list">{brief.alsoRequested.map((x) => <li key={x.service}><strong>{x.label}</strong>. {x.note}</li>)}</ul>
           {brief.dependencyNote && <p className="pp-text">{brief.dependencyNote}</p>}
         </Section>
       )}
 
-      <Section title={BRIEF.successTitle}><p className="pp-text">{brief.success}</p></Section>
+      <Section sheet={sheet} title={BRIEF.successTitle}><p className="pp-text">{brief.success}</p></Section>
 
-      <Section title={BRIEF.toConfirmTitle}>
+      <Section sheet={sheet} title={BRIEF.toConfirmTitle}>
         <ul className="pp-list">{brief.toConfirm.map((i) => <li key={i}>{i}</li>)}</ul>
       </Section>
 
       {brief.timelines && (
-        <Section title={brief.timelines.title}>
+        <Section sheet={sheet} title={brief.timelines.title}>
           <p className="pp-text">
             {brief.timelines.text} <span className="pp-muted">{brief.timelines.label}</span>
           </p>
@@ -114,27 +148,14 @@ export default function PlannerBrief(p: Props) {
       )}
 
       {related.length > 0 && (
-        <Section title={brief.relatedWork!.title}>
+        <Section sheet={sheet} title={brief.relatedWork!.title}>
           <ul className="pp-list">{related.map((c) => <li key={c.slug}><IntentLink href={`/work/${c.slug}`} className="pp-link">{c.title}</IntentLink></li>)}</ul>
         </Section>
       )}
 
-      <Section title={brief.nextSteps.title}><p className="pp-text">{brief.nextSteps.text}</p></Section>
+      <Section sheet={sheet} title={brief.nextSteps.title}><p className="pp-text">{brief.nextSteps.text}</p></Section>
 
-      <div className="pp-no-print">
-        <OptionalDetails optional={p.optional} onOptional={p.onOptional} />
-        {/* The planner ends in the call: choosing a time first, sending the brief second. */}
-        <div className="pp-actions">
-          <ActionButton action={brief.actions.primary} primary href={p.bookingHref} onAction={p.onAction} />
-          {brief.actions.secondary && <ActionButton action={brief.actions.secondary} primary={false} href={p.bookingHref} onAction={p.onAction} />}
-        </div>
-        <p className="pp-small pp-call-line">{CALL.line}</p>
-        <nav className="pp-quiet-links" aria-label={BRIEF.nextTitle}>
-          <button type="button" className="pp-quiet" onClick={p.onEdit}>{ACTIONS.edit}</button>
-          <button type="button" className="pp-quiet" onClick={p.onPrint}>{ACTIONS.print}</button>
-          <button type="button" className="pp-quiet" onClick={p.onStartAgain}>{ACTIONS.startAgain}</button>
-        </nav>
-      </div>
+      <BriefFoot {...p} sheet={sheet} />
     </article>
   );
 }
