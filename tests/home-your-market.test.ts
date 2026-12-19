@@ -216,3 +216,14 @@ test("work links: the link cursor, never View, the name to Gunmetal and no image
   assert.match(css, /\.ym-work-name\s*\{[^}]*transition: color 0\.3s/);
   assert.doesNotMatch(css, /\.ym-(thumb|work-link)[^{]*\{[^}]*scale/);
 });
+
+// Owner approved, 19 Dec 2026: text only cards take the link cursor too. The Related thinking cards
+// (service, sub page and industry pages) carry no image, so View does not fit them.
+test("Related thinking: text only cards, the link cursor, never View", () => {
+  const cards = code("src/components/services/RelatedThinking.tsx");
+  assert.doesNotMatch(cards, /<Image|next\/image/, "the cards stay text only");
+  const link = cards.match(/<IntentLink[\s\S]*?>/)?.[0] ?? "";
+  assert.match(link, /className="ins-card svcd-thinking-card[^"]*"/);
+  assert.match(link, /data-cursor="link"/);
+  assert.doesNotMatch(cards, /data-cursor="view"/);
+});
