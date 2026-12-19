@@ -52,6 +52,24 @@ test("careers: the answer appears inside the form's box, which keeps its height;
   assert.doesNotMatch(careers, /expandedRole/);
 });
 
+test("planner send form (/start and the homepage sheet): the same send behaviour as /contact and /careers", () => {
+  const send = read("src/components/project-planner/PlannerSendForm.tsx");
+  // The box holds the form or the success line, and keeps its height once sent.
+  assert.match(send, /const \[boxRef, boxStyle, holdBox\] = useHeldHeight<HTMLDivElement>\(\);/);
+  assert.match(send, /<div ref=\{boxRef\} style=\{boxStyle\}>\s*\{sent \? \(/);
+  // Held before anything in the box changes.
+  assert.ok(send.indexOf("onHold();") > 0 && send.indexOf("onHold();") < send.indexOf('setStatus("sending");'));
+  // The success line sits at the top of the box and takes focus; the planner's own words.
+  assert.match(send, /<p ref=\{answerRef\} tabIndex=\{-1\} className="pp-note pp-send-answer form-answer">\{SEND\.success\}<\/p>/);
+  assert.match(send, /if \(sent\) answerRef\.current\?\.focus\(\);/);
+  // "Sending..." keeps the button's size.
+  assert.match(send, /<SwapLabel busy=\{sending\} idle=\{SEND\.button\} busyLabel=\{SEND\.sending\} \/>\s*<\/button>/);
+  // Could not confirm: under the button only when it happens, focus back on the button after it.
+  assert.match(send, /<\/button>\s*\{\/\*[^*]*\*\/\}\s*\{status === "error" && <p className="form-error" role="alert">\{SEND\.failure\}<\/p>\}\s*<\/form>/);
+  assert.match(send, /if \(status === "error" && document\.activeElement === document\.body\) buttonRef\.current\?\.focus\(\{ preventScroll: true \}\);/);
+  assert.doesNotMatch(send, /ReservedMessage|data-ghost/);
+});
+
 test("could not confirm: no space kept for it at rest; the field message keeps its line", () => {
   // Rare, so no reserved gap under the button that every visitor would see (owner decision, Dec 2026).
   for (const src of [contact, careers]) assert.doesNotMatch(src, /ReservedMessage|data-ghost/);

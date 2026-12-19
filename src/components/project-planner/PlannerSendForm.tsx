@@ -1,19 +1,22 @@
 "use client";
 // "Send your brief to the studio." Client component: inline validation and form state.
 // Contact details leave the browser only from here, and only when the visitor presses send.
+// Sending never moves the page (Dec 2026, as on /contact and /careers): the form's box keeps the
+// height it had when sent, the success line appears at its top and takes focus, "Sending..." keeps the
+// button's size, and the could not confirm line shows under the button only when it happens. Shared by
+// /start and the homepage (04) Start sheet.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import IntentLink from "@/components/IntentLink";
+import { SwapLabel } from "@/components/forms/FormAnswer";
+import { useHeldHeight } from "@/lib/use-held-height";
 import { SEND } from "@/lib/project-planner/content";
 import { NOTE_LIMIT } from "@/lib/project-planner/config";
 import HearAboutFields from "@/components/contact/HearAboutFields";
 import { EMAIL_PATTERN, type Contact, type Heard } from "./events";
 
-type Status = "idle" | "sending" | "success" | "error";
-
-interface Props {
-  onSend: (contact: Contact, honeypot: string, heard: Heard) => Promise<boolean>;
-}
+type Status = "idle" | "sending" | "error";
+type Send = (contact: Contact, honeypot: string, heard: Heard) => Promise<boolean>;
 
 const FIELDS = [
   { key: "name", label: SEND.name, required: true, autoComplete: "name", type: "text" },
@@ -22,7 +25,30 @@ const FIELDS = [
   { key: "location", label: SEND.location, required: false, autoComplete: "off", type: "text" },
 ] as const;
 
-export default function PlannerSendForm({ onSend }: Props) {
+// The box: the form, or once it is sent, the success line at the top of the same height.
+export default function PlannerSendForm({ onSend }: { onSend: Send }) {
+  const [boxRef, boxStyle, holdBox] = useHeldHeight<HTMLDivElement>();
+  const [sent, setSent] = useState(false);
+  const answerRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (sent) answerRef.current?.focus();
+  }, [sent]);
+
+  return (
+    <div ref={boxRef} style={boxStyle}>
+      {sent ? (
+        <div className="pp-send">
+          <p ref={answerRef} tabIndex={-1} className="pp-note pp-send-answer form-answer">{SEND.success}</p>
+        </div>
+      ) : (
+        <SendForm onSend={onSend} onHold={holdBox} onSent={() => setSent(true)} />
+      )}
+    </div>
+  );
+}
+
+function SendForm({ onSend, onHold, onSent }: { onSend: Send; onHold: () => void; onSent: () => void }) {
   const [values, setValues] = useState({ name: "", email: "", company: "", location: "", note: "" });
   const [insights, setInsights] = useState(false);
   const [honeypot, setHoneypot] = useState("");
@@ -30,8 +56,13 @@ export default function PlannerSendForm({ onSend }: Props) {
   const [errors, setErrors] = useState<Partial<Record<"name" | "email", string>>>({});
   const [status, setStatus] = useState<Status>("idle");
   const sending = status === "sending";
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  if (status === "success") return <p className="pp-note" role="status">{SEND.success}</p>;
+  // After a send that could not be confirmed, the disabled button has dropped focus: give it back, so
+  // the keyboard carries on from the button and not from the top of the page.
+  useEffect(() => {
+    if (status === "error" && document.activeElement === document.body) buttonRef.current?.focus({ preventScroll: true });
+  }, [status]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,9 +75,11 @@ export default function PlannerSendForm({ onSend }: Props) {
     else if (!EMAIL_PATTERN.test(email)) next.email = SEND.emailInvalid;
     setErrors(next);
     if (next.name || next.email) return;
+    onHold();
     setStatus("sending");
     const ok = await onSend({ name, email, company: values.company.trim(), location: values.location.trim(), note: values.note.trim(), marketingConsent: insights }, honeypot, heard);
-    setStatus(ok ? "success" : "error");
+    if (ok) onSent();
+    else setStatus("error");
   }
 
   return (
@@ -90,7 +123,10 @@ export default function PlannerSendForm({ onSend }: Props) {
         <span>{SEND.insights}</span>
       </label>
       <p className="pp-small">{SEND.smallPrint} <IntentLink href="/privacy" className="pp-link">{SEND.privacyLink}</IntentLink>.</p>
-      <button type="submit" className="btn-primary pp-btn" disabled={sending} aria-busy={sending}>{sending ? SEND.sending : SEND.button}</button>
+      <button ref={buttonRef} type="submit" className="btn-primary pp-btn" disabled={sending} aria-busy={sending}>
+        <SwapLabel busy={sending} idle={SEND.button} busyLabel={SEND.sending} />
+      </button>
+      {/* Under the button only when it happens: no space is kept for it at rest. */}
       {status === "error" && <p className="form-error" role="alert">{SEND.failure}</p>}
     </form>
   );
