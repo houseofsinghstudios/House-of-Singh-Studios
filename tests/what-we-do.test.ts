@@ -167,13 +167,15 @@ test("Studio: the What we do fieldset, its list from the services, each discipli
 test("events: the three names, with their parameters, and no hover events", () => {
   const root = read("src/components/homepage/what-we-do/WhatWeDo.tsx");
   const field = read("src/components/homepage/what-we-do/WwdField.tsx");
+  const term = read("src/components/homepage/what-we-do/field-term.tsx");
   const rows = read("src/components/homepage/what-we-do/WwdRows.tsx");
+  const detail = read("src/components/homepage/what-we-do/wwd-detail-link.tsx");
   const phone = read("src/components/homepage/what-we-do/WwdPhoneWords.tsx");
   assert.match(root, /track\("home_wwd_service_open", \{ service: services\[i\]\.slug \}\)/);
-  assert.match(field, /track\("home_wwd_word_click", \{ discipline: t\.name, has_work: true, layout: "desktop" \}\)/);
+  assert.match(term, /track\("home_wwd_word_click", \{ discipline: t\.name, has_work: true, layout: "desktop" \}\)/);
   assert.match(phone, /track\("home_wwd_word_click", \{ discipline: name, has_work: Boolean\(work\[name\]\), layout: "phone" \}\)/);
-  assert.match(rows, /track\("home_service_click", \{ service: service\.slug \}\)/);
-  for (const src of [root, field, rows, phone]) assert.doesNotMatch(src, /track\("[a-z_]*hover/);
+  assert.match(detail, /track\("home_service_click", \{ service: slug \}\)/);
+  for (const src of [root, field, term, rows, detail, phone]) assert.doesNotMatch(src, /track\("[a-z_]*hover/);
 });
 
 test("the homepage: What we do replaces The Argument and Capabilities; the sections renumbered", () => {
@@ -211,11 +213,17 @@ test("desktop side by side (WWDSideBySide): the field sticky on 1 to 7, the rows
 });
 
 test("the desktop panel: tagline, description and the detail link only; the protected hidden text kept", () => {
+  // Rendered on the server since 19 Dec 2026 (wwd-row-parts.tsx), placed by WwdRows.
+  const parts = read("src/components/homepage/what-we-do/wwd-row-parts.tsx");
   const rows = read("src/components/homepage/what-we-do/WwdRows.tsx");
-  const panel = rows.slice(rows.indexOf("function DesktopPanel"), rows.indexOf("export default"));
+  assert.doesNotMatch(parts, /^"use client"/);
+  const panel = parts.slice(parts.indexOf("function DesktopPanel"), parts.indexOf("// One service's slot"));
   assert.doesNotMatch(panel, /What it includes|disciplines\.map/);
-  assert.match(panel, /<p className="wwd-tagline">\{service\.tagline\}<\/p>\s*<p className="wwd-desc">\{service\.description\}<\/p>\s*<DetailLink service=\{service\} topic=\{topic\} \/>/);
-  assert.match(rows, /\{topic && <span className="sr-only">: \{topic\}<\/span>\}/);
+  assert.match(panel, /<p className="wwd-tagline">\{service\.tagline\}<\/p>\s*<p className="wwd-desc">\{service\.description\}<\/p>\s*\{detail\}/);
+  assert.match(parts, /const detail = <WwdDetailLink slug=\{service\.slug\} name=\{service\.name\} topic=\{topic\} \/>;/);
+  assert.match(read("src/components/homepage/what-we-do/wwd-detail-link.tsx"), /\{topic && <span className="sr-only">: \{topic\}<\/span>\}/);
+  assert.match(rows, /\{slot\.desktop\}/);
+  assert.match(rows, /\{slot\.detail\}/);
   // The phone panel keeps its own disciplines.
   assert.match(rows, /<WwdPhoneWords key=\{`\$\{s\.slug\}-\$\{isOpen\}`\} service=\{s\} work=\{work\} \/>/);
 });
@@ -235,9 +243,14 @@ test("the field's light: the row pointed at lights its words with bands; else th
   assert.match(island, /pointed=\{litService\}/);
   // Leaving the rows returns the light to the open row after 150ms.
   assert.match(island, /const RESET_MS = 150;/);
+  // The terms are rendered on the server (WhatWeDoSection) and read the light from context.
+  const term = read("src/components/homepage/what-we-do/field-term.tsx");
+  assert.match(term, /data-dim=\{dim \|\| undefined\} data-band=\{band \|\| undefined\}/);
+  assert.match(term, /const dim = lit !== null && service !== lit;\s*const band = banded !== null && service === banded;/);
+  assert.match(term, /<span className="wwd-ink">\{t\.name\}<\/span>/, "the band sits on an inner span");
   const field = read("src/components/homepage/what-we-do/WwdField.tsx");
-  assert.match(field, /data-band=\{band \|\| undefined\}/);
-  assert.match(field, /<span className="wwd-ink">\{t\.name\}<\/span>/, "the band sits on an inner span");
+  assert.match(field, /<FieldLight value=\{light\}>\s*<FieldHandlers value=\{handlers\}>\{children\}<\/FieldHandlers>/);
+  assert.match(read("src/components/homepage/what-we-do/WhatWeDoSection.tsx"), /<FieldTerm key=\{t\.name\} service=\{t\.service\} order=\{t\.order\}>\s*<FieldWord term=\{t\} work=\{work\[t\.name\]\} \/>/);
   const rows = read("src/components/homepage/what-we-do/WwdRows.tsx");
   assert.match(rows, /data-pointed=\{pointed === s\.slug \|\| undefined\}/);
 });

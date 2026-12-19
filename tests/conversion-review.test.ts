@@ -124,6 +124,8 @@ test("Your market on phones: why, our work and the link only; the desktop panel 
   assert.match(rest, /MARKET_COPY\.noWork/);
   assert.match(rest, /MARKET_COPY\.link\(market\.linkPhrase\)/);
   // The accordion asks for the phone panel whether or not the page runs in the browser.
-  assert.match(read("src/components/homepage/your-market/MarketAccordion.tsx"), /<YourMarketPanel market=\{m\} phone \/>/);
-  assert.match(read("src/components/homepage/your-market/MarketDesk.tsx"), /<YourMarketPanel market=\{m\} \/>/);
+  // (Rendered on the server since 19 Dec 2026: the section builds both panels and the island places them.)
+  assert.match(read("src/components/homepage/your-market/YourMarketSection.tsx"), /desk: <YourMarketPanel market=\{m\} \/>, phone: <YourMarketPanel market=\{m\} phone \/>/);
+  assert.match(read("src/components/homepage/your-market/MarketAccordion.tsx"), /\{m\.phone\}/);
+  assert.match(read("src/components/homepage/your-market/MarketDesk.tsx"), /\{m\.desk\}/);
 });

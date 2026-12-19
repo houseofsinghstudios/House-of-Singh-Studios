@@ -2,11 +2,12 @@
 // sees why brands in it look alike, the rule that shapes its branding, what we design for it and our
 // work there, each in the industry page's own words (src/data/market-excerpts.ts). Server rendered:
 // the page source carries the heading, every market as a link to its industry page and the default
-// market's panel in full, so the section reads without JavaScript. The client island (YourMarket)
-// turns the links into buttons and switches the panel.
+// market's panel in full, so the section reads without JavaScript. Every panel is rendered here, on the
+// server, and handed to the client island (YourMarket) as a finished element, one for each layout; the
+// island only turns the links into buttons and switches which panel shows.
 import EditorialLabel from "@/components/ui/EditorialLabel";
-import YourMarket from "./YourMarket";
-import type { MarketView } from "./YourMarketPanel";
+import YourMarket, { type MarketSlot } from "./YourMarket";
+import YourMarketPanel, { type MarketView } from "./YourMarketPanel";
 import { heroImageUrl } from "@/lib/sanity/image";
 import { heroObjectPosition } from "@/lib/homepage-hero";
 import { MARKET_COPY, defaultMarket, yourMarkets } from "@/lib/your-market";
@@ -19,7 +20,7 @@ export default function YourMarketSection({ projects, types }: { projects: Index
   const { groups, markets } = yourMarkets(projects, types);
   const first = defaultMarket(markets.map((m) => m.slug));
   if (!first) return null;
-  // What the browser gets: the words, and each project's first index image as a finished address.
+  // Each project's first index image as a finished address.
   const views: MarketView[] = markets.map(({ work, ...market }) => ({
     ...market,
     work: work.map((p) => {
@@ -27,6 +28,8 @@ export default function YourMarketSection({ projects, types }: { projects: Index
       return { slug: p.slug, title: p.title, image: image ? { src: heroImageUrl(image), alt: image.alt, position: heroObjectPosition(image) } : null };
     }),
   }));
+  // What the island gets: each market's slug and name, and its two panels, already rendered.
+  const slots: MarketSlot[] = views.map((m) => ({ slug: m.slug, name: m.name, desk: <YourMarketPanel market={m} />, phone: <YourMarketPanel market={m} phone /> }));
   return (
     <section className="ym-section css-reveal" aria-labelledby={HEADING_ID}>
       <div className="ym-header">
@@ -37,7 +40,7 @@ export default function YourMarketSection({ projects, types }: { projects: Index
         </h2>
         <p className="ym-line">{MARKET_COPY.line}</p>
       </div>
-      <YourMarket markets={views} groups={groups} first={first} />
+      <YourMarket markets={slots} groups={groups} first={first} />
     </section>
   );
 }
