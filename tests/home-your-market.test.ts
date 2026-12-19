@@ -201,3 +201,18 @@ test("the heading: one h2, each sentence a line of its own above 1080px, natural
   assert.match(css, /\.ym-heading-line \{\s*display: block;/);
   assert.match(css, /@media \(max-width: 1080px\) \{[\s\S]*\.ym-heading-line \{\s*display: inline;/);
 });
+
+// Owner decision, 19 Dec 2026: the View cursor (an 80px circle) is only for image cards whose image is
+// at least 200px wide where it shows. The 96 by 72 work thumbnails take the link cursor state, and
+// their name turns Gunmetal on hover with no image scale.
+test("work links: the link cursor, never View, the name to Gunmetal and no image scale", () => {
+  const panel = code(`${DIR}/YourMarketPanel.tsx`);
+  const link = panel.match(/<IntentLink[^>]*className="ym-work-link"[^>]*>/)?.[0] ?? "";
+  assert.ok(link, "the work link is in the panel");
+  assert.match(link, /data-cursor="link"/);
+  assert.doesNotMatch(panel, /data-cursor="view"/);
+  const css = read(`${DIR}/your-market.css`);
+  assert.match(css, /\.ym-work-link:hover \.ym-work-name\s*\{\s*color: var\(--text-secondary\)/);
+  assert.match(css, /\.ym-work-name\s*\{[^}]*transition: color 0\.3s/);
+  assert.doesNotMatch(css, /\.ym-(thumb|work-link)[^{]*\{[^}]*scale/);
+});
