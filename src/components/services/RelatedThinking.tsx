@@ -17,7 +17,7 @@ export default function RelatedThinking({ articles }: { articles: ArticleCard[] 
             key={article.slug}
             href={`/insights/${article.slug}`}
             className="ins-card svcd-thinking-card css-reveal no-underline"
-            data-cursor="view"
+            data-cursor="link"
             style={{ transitionDelay: `${i * 80}ms` }}
           >
             <h3 className="ins-card-title">{article.title}</h3>
