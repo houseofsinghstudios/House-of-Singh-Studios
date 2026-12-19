@@ -1,0 +1,130 @@
+/* The Project Planner inside the homepage (04) Start sheet (since 19 Dec 2026). The planner's own parts
+   and planner.css, sized to the sheet: every question is a row over a hairline; the open one holds the
+   question, its answers and Continue and Back; an answered one is one line that reopens it. */
+
+.hs-planner .hs-active {
+  padding-bottom: 24px;
+}
+/* The open question fades in (the planner's own 0.2s fade), never on the first frame. */
+.hs-planner[data-moved] .hs-active .pp-step,
+.hs-planner[data-moved] .hs-brief {
+  animation: pp-fade 0.2s ease backwards;
+}
+.hs-planner .pp-question {
+  margin: 8px 0 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.hs-planner .pp-helper {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.hs-planner .pp-option {
+  min-height: 48px;
+  padding: 12px;
+  font-size: 15px;
+}
+@media (min-width: 1081px) {
+  .hs-planner .pp-step-actions .pp-btn {
+    margin-top: 24px;
+  }
+}
+
+/* An answered question: the number and short name in Accessible Ash, the answer in Obsidian. */
+.hs-answer {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  margin: -10px 0;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  line-height: 24px;
+  text-align: left;
+  color: var(--text-label);
+  cursor: pointer;
+}
+.hs-answer .hs-row-label {
+  flex: 0 0 56px;
+}
+.hs-answer-q {
+  flex: 0 0 auto;
+  transition: color 0.3s var(--hs-ease);
+}
+.hs-answer-a {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-primary);
+  text-align: right;
+}
+@media (hover: hover) {
+  .hs-answer:hover .hs-answer-q {
+    color: var(--text-primary);
+  }
+}
+.hs-answer:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+/* The finished brief, in the sheet. */
+.hs-brief {
+  position: relative;
+  padding-top: 24px;
+}
+.hs-brief::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--border);
+}
+.hs-planner .pp-headline {
+  font-size: 28px;
+  line-height: 36px;
+}
+.hs-planner .pp-actions-top {
+  margin-bottom: 24px;
+}
+.hs-planner .pp-send {
+  margin-top: 32px;
+  padding-top: 24px;
+}
+.hs-planner .pp-send-heading {
+  font-size: 22px;
+}
+
+@media (max-width: 1080px) {
+  .hs-answer {
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+  .hs-answer-a {
+    flex-basis: 100%;
+    padding-left: 72px;
+    text-align: left;
+  }
+  .hs-planner .pp-headline {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-planner[data-moved] .hs-active .pp-step,
+  .hs-planner[data-moved] .hs-brief {
+    animation: none;
+  }
+  .hs-answer-q {
+    transition: none;
+  }
+}

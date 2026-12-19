@@ -20,7 +20,7 @@ function animatedSelectors(css: string, screen: string): string[] {
 }
 
 const TOOLS = [
-  { name: "planner", css: "src/components/project-planner/planner.css", tsx: "src/components/project-planner/ProjectPlanner.tsx", root: ".pp-root", screen: ".pp-screen", go: /function go\(next: Screen, index = stepIndex\) \{\s*setMoved\(true\);/ },
+  { name: "planner", css: "src/components/project-planner/planner.css", tsx: "src/components/project-planner/ProjectPlanner.tsx", flow: "src/components/project-planner/use-planner-flow.ts", root: ".pp-root", screen: ".pp-screen", go: /function go\(next: Screen, index = stepIndex\) \{\s*setMoved\(true\);/ },
   { name: "Brand Pulse", css: "src/components/brand-pulse/brand-pulse.css", tsx: "src/components/brand-pulse/BrandPulse.tsx", root: ".bp-root", screen: ".bp-screen", go: /setMoved\(true\);\s*setScreen\(next\);/ },
 ];
 
@@ -33,9 +33,11 @@ for (const tool of TOOLS) {
   });
 
   test(`${tool.name}: data-moved starts off and turns on with the first screen change`, () => {
-    const src = read(tool.tsx);
+    // The planner's flow lives in its shared hook (since 19 Dec 2026), its root in the /start layout.
+    const flow = "flow" in tool && tool.flow ? read(tool.flow) : "";
+    const src = read(tool.tsx) + flow;
     assert.match(src, /const \[moved, setMoved\] = useState\(false\);/);
-    assert.match(src, /data-moved=\{moved \? "" : undefined\}/);
+    assert.match(src, /data-moved=\{(flow\.)?moved \? "" : undefined\}/);
     assert.match(src, tool.go, "set where the screen changes");
     assert.equal((src.match(/setMoved\(/g) || []).length, 1, "never turned off again");
   });

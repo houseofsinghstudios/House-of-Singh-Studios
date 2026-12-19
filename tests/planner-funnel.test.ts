@@ -80,7 +80,7 @@ test("anonymous only: every parameter is on the allow list, with fixed values", 
     }
   }
   // The planner never hands the funnel anything from the send form or the optional questions.
-  const planner = code("src/components/project-planner/ProjectPlanner.tsx");
+  const planner = code("src/components/project-planner/use-planner-flow.ts");
   for (const call of planner.match(/sendFunnel\([^;]*\);/g) ?? []) assert.doesNotMatch(call, /contact|optional|heard|email|name|note|company/i, call);
 });
 
@@ -144,8 +144,8 @@ test("before consent is read: early events wait, then go in order, once each; ne
 });
 
 test("wiring: each event in its place; the lead and the four n8n events unchanged; nothing new to n8n", () => {
-  const planner = code("src/components/project-planner/ProjectPlanner.tsx");
-  assert.match(planner, /sendFunnel\(plannerView\(loadId\.current, placement, initialServices\.length, openedOn\(opening\.screen, opening\.stepIndex\)\)\);/);
+  const planner = code("src/components/project-planner/use-planner-flow.ts");
+  assert.match(planner, /const from = placement \?\? parsePlacement\(new URLSearchParams\(window\.location\.search\)\.get\("from"\)\);\s*sendFunnel\(plannerView\(loadId\.current, from, preselected, opened \?\? openedOn\(opening\.screen, opening\.stepIndex\)\)\);/);
   assert.match(planner, /if \(screen !== "step" \|\| !s\) return;\s*sendFunnel\(stepView\(/);
   // The brief's started event first (the first Continue counts as starting it), then the step event.
   assert.match(planner, /function continueFrom\(\) \{\s*sendStarted\(\);\s*if \(session\.current\) sendFunnel\(stepAnswer\(/);
@@ -153,7 +153,7 @@ test("wiring: each event in its place; the lead and the four n8n events unchange
   assert.match(planner, /sendFunnel\(callClick\(session\.current\.briefId, answers\.primary\)\)/);
   assert.match(planner, /sendFunnel\(sendOpen\(session\.current\.briefId\)\);\s*setShowSend\(true\);/);
   // The session exists before the first step view: the session effect comes first.
-  assert.ok(planner.indexOf("if (begin) sendStarted();\n  }, [begin]);") < planner.indexOf("sendFunnel(stepView("));
+  assert.ok(planner.indexOf("if (begin) sendStarted();\n  }, [begin, placement]);") < planner.indexOf("sendFunnel(stepView("));
   // Protected: generate_lead and the n8n events are as they were.
   assert.match(planner, /trackOnce\("generate_lead", session\.current\.briefId, leadParams\("project_planner", answers\.primary, session\.current\.attribution\.referralCode\)\)/);
   assert.deepEqual((planner.match(/sendEvent\([^,]+, \{ event: "(\w+)"/g) ?? []).map((m) => m.match(/"(\w+)"/)![1]), ["started", "viewed", "call_clicked", "sent"]);

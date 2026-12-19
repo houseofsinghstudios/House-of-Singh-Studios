@@ -66,7 +66,7 @@ test("every question: Rather talk now? Book a discovery call, to the call in a n
   assert.equal(FLOW.talkLink, "Book a discovery call");
   const step = code("src/components/project-planner/PlannerStep.tsx");
   assert.match(step, /<a href=\{DISCOVERY_CALL_URL\} className="pp-link" target="_blank" rel="noopener noreferrer" onClick=\{onTalk\}>\{FLOW\.talkLink\}<\/a>/);
-  const planner = code("src/components/project-planner/ProjectPlanner.tsx");
+  const planner = code("src/components/project-planner/use-planner-flow.ts");
   assert.match(planner, /function onTalk\(\) \{\s*if \(session\.current\) sendFunnel\(skipToCall\(session\.current\.briefId, steps\[stepIndex\]\)\);\s*\}/);
 });
 
@@ -80,8 +80,9 @@ test("the brief: Choose a time for your call under the headline and at the foot,
   const bookHrefs = [...brief.matchAll(/<ActionButton action=\{?"?([\w.]+)"?\}? primary href=\{([^}]+)\}/g)].map((m) => m[2]);
   assert.deepEqual(bookHrefs, ["p.bookingHref", "p.bookingHref"]);
   assert.match(brief, /if \(action === "book"\) \{\s*return <a href=\{href\}/);
-  // ProjectPlanner hands the brief the one link built from the brief id, the brief and the answers.
-  assert.match(code("src/components/project-planner/ProjectPlanner.tsx"), /bookingHref=\{bookingUrl\(briefId, brief, answers\)\}/);
+  // The shared flow builds the one link from the brief id, the brief and the answers; both layouts hand it on.
+  assert.match(code("src/components/project-planner/use-planner-flow.ts"), /const bookingHref = brief && answers \? bookingUrl\(briefId, brief, answers\) : "";/);
+  for (const f of ["src/components/project-planner/ProjectPlanner.tsx", "src/components/homepage/start/SheetPlanner.tsx"]) assert.match(code(f), /bookingHref=\{flow\.bookingHref\}/, f);
   // Send my brief stays where it was: only the foot carries the secondary action.
   assert.equal((brief.match(/brief\.actions\.secondary && <ActionButton/g) ?? []).length, 1);
 });

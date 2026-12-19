@@ -64,6 +64,10 @@
   color: var(--text-primary);
   margin: 24px 0 0;
 }
+/* The success line, at the top of the sent form's box (which keeps the form's height). */
+.pp-send-answer {
+  margin-top: 0;
+}
 .pp-message {
   font-size: 13px;
   line-height: 1.5;

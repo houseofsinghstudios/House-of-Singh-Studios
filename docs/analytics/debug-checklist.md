@@ -46,6 +46,7 @@ For each row: do the action once, then find the event in DebugView, open it, and
 | 23 | Homepage (04) Start, "Plan your project" | `home_start_plan_click` | `services_count` |
 | 24 | /start?from=home_start (the planner opens on question 1) | `planner_view` | `entry_placement` home_start, `preselected_count` 0, `opened_on` step_1 |
 | 25 | /start?service=identity,website&begin=1 | `planner_view` | `entry_placement` direct, `preselected_count` 2, `opened_on` step_2 |
+| 25b | Homepage (04) Start, two chips, then "Plan your project" (the planner runs in the sheet) | `planner_view`, then `planner_step_view` and `planner_step_answer` for question 1, then `planner_step_view` for question 2 | `entry_placement` home_start, `preselected_count` 2, `opened_on` home_sheet; the brief records attribution.entryPlacement home_start and n8n gets started on the press |
 | 26 | /start, each question in turn | `planner_step_view` | `step_number` 1 to 5, `step_id` needs, start, goal, priorities, timing, `total_steps` 5 (4, without priorities, when "I need help defining the work" is chosen) |
 | 27 | /start, Continue on each question | `planner_step_answer` | `step_number` and `step_id` of the question just answered |
 | 28 | /start, the finished brief | `planner_brief_view` | `primary_service` the main service id (for example identity) |
@@ -74,6 +75,11 @@ In the browser's developer tools, Network, filter by `collect`. Each hit is a re
 Since 17 Dec 2026 the planner has no intro screen: every entry opens on question 1, or on question 2 when
 services came with the link, so `opened_on` reads `step_1` or `step_2`. `intro` appears only in data from
 before that date.
+
+Since 19 Dec 2026 the homepage (04) Start sheet runs the same planner in place. Its `planner_view` reads
+`opened_on` home_sheet with `entry_placement` home_start; the rest of the funnel is the same events, in the
+same order, as /start opened on question 1. A chip tap sends nothing to the funnel or n8n; the press on
+"Plan your project" is question 1's Continue and the brief's started event.
 
 Rows 24 to 31 are Google Analytics only: nothing about them goes to n8n. Each counts once per brief: go
 Back to a question and forward again, and DebugView shows no second `planner_step_view` or
