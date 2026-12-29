@@ -74,7 +74,7 @@ const WAIT_STEP_MS = 250;
 const WAIT_MAX_MS = 10_000;
 const QUEUE_MAX = 20;
 
-// The sender. planner_view and a begin link's first question fire as the page mounts, before the
+// The sender. planner_view and the first question fire as the page mounts, before the
 // tracker has read the visitor's consent (an asynchronous region check), and trackOnce sends nothing
 // until analytics are allowed. So an event that comes too early waits here, and the queue goes, in
 // order, once they are allowed: checked every 250ms for 10s after the page loads, and again whenever

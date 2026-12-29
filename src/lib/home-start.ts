@@ -78,7 +78,7 @@ export function chipAnnouncement(before: readonly ServiceId[], after: readonly S
 // without JavaScript (and if the planner cannot load), so it never does nothing.
 export function planHref(selected: readonly ServiceId[]): string {
   const from = `from=${HOME_START_PLACEMENT}`;
-  return selected.length ? `/start?service=${selected.join(",")}&begin=1&${from}` : `/start?begin=1&${from}`;
+  return selected.length ? `/start?service=${selected.join(",")}&${from}` : `/start?${from}`;
 }
 
 // "Started 21 November 2026", in Toronto time whatever the visitor's zone.

@@ -45,7 +45,7 @@ For each row: do the action once, then find the event in DebugView, open it, and
 | 22 | Homepage (04) Start, a chip, twice | `home_start_chip` | `service` the planner id, `selected` true, then false |
 | 23 | Homepage (04) Start, "Plan your project" | `home_start_plan_click` | `services_count` |
 | 24 | /start?from=home_start (the planner opens on question 1) | `planner_view` | `entry_placement` home_start, `preselected_count` 0, `opened_on` step_1 |
-| 25 | /start?service=identity,website&begin=1 | `planner_view` | `entry_placement` direct, `preselected_count` 2, `opened_on` step_2 |
+| 25 | /start?service=identity,website | `planner_view` | `entry_placement` direct, `preselected_count` 2, `opened_on` step_2 |
 | 25b | Homepage (04) Start, two chips, then "Plan your project" (the planner runs in the sheet) | `planner_view`, then `planner_step_view` and `planner_step_answer` for question 1, then `planner_step_view` for question 2 | `entry_placement` home_start, `preselected_count` 2, `opened_on` home_sheet; the brief records attribution.entryPlacement home_start and n8n gets started on the press |
 | 26 | /start, each question in turn | `planner_step_view` | `step_number` 1 to 5, `step_id` needs, start, goal, priorities, timing, `total_steps` 5 (4, without priorities, when "I need help defining the work" is chosen) |
 | 27 | /start, Continue on each question | `planner_step_answer` | `step_number` and `step_id` of the question just answered |
@@ -81,12 +81,16 @@ Since 19 Dec 2026 the homepage (04) Start sheet runs the same planner in place. 
 same order, as /start opened on question 1. A chip tap sends nothing to the funnel or n8n; the press on
 "Plan your project" is question 1's Continue and the brief's started event.
 
+On /start the n8n started event goes with the first answer or Continue, never on load, old `?begin=1`
+links included (since 29 Dec 2026). So a `planner_view` with no answer after it has no row in Project
+Briefs: that is expected, not a lost event.
+
 Rows 24 to 31 are Google Analytics only: nothing about them goes to n8n. Each counts once per brief: go
 Back to a question and forward again, and DebugView shows no second `planner_step_view` or
 `planner_step_answer` for it. "Start again" begins a new brief, so its run counts again. None of them
 carries a name, an email, a company, a note or any other text the visitor typed.
 
-`planner_view`, and the first question on a `?begin=1` link, fire as the page mounts, before the
+`planner_view` and the first question's `planner_step_view` fire as the page mounts, before the
 tracker has read consent. They wait (funnelSender) and arrive a moment after the page view, in order.
 In a strict region they arrive only once the visitor accepts analytics; without consent they never go.
 Each funnel event also carries the shared page context (`page_location`, `page_path`, `page_title`,

@@ -23,11 +23,11 @@ test("the OpenSEO audit crawler has its own group that repeats every general dis
   assert.equal(audit.allow, "/");
   assert.deepEqual(audit.disallow, ["/api/", "/studio", "/studio/", "/admin/", "/*?from=", "/*&from="]);
   // from= as the first query parameter (/brand-pulse?from=home_start) and as a later one
-  // (/start?begin=1&from=home_start).
+  // (/start?service=identity&from=home_start).
   const blocks = (url: string) => (audit.disallow as string[]).some((rule) => rule.startsWith("/*") && url.includes(rule.slice(2)));
   assert.ok(blocks("/brand-pulse?from=home_start"));
-  assert.ok(blocks("/start?begin=1&from=home_start"));
-  assert.ok(!blocks("/start?begin=1"), "other query strings stay allowed");
+  assert.ok(blocks("/start?service=identity&from=home_start"));
+  assert.ok(!blocks("/start?service=identity"), "other query strings stay allowed");
   // A crawler that matches its own group ignores the general one, so nothing general may be missing.
   for (const path of general) assert.ok((audit.disallow as string[]).includes(path), path);
 });

@@ -26,8 +26,8 @@ const UNSURE: FunnelStep[] = ["needs", "start", "goal", "timing"];
 
 test("planner_view: where the visit came from, services chosen before arriving, where it opened", () => {
   assert.equal(openedOn("intro", 0), "intro");
-  assert.equal(openedOn("step", 0), "step_1", "?begin=1");
-  assert.equal(openedOn("step", 1), "step_2", "?begin=1 with services chosen");
+  assert.equal(openedOn("step", 0), "step_1", "no services chosen");
+  assert.equal(openedOn("step", 1), "step_2", "services chosen");
   assert.deepEqual(plannerView("load-1", "home_start", 2, "step_2"), {
     event: "planner_view",
     key: "load-1",

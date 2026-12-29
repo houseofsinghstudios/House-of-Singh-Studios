@@ -193,7 +193,7 @@ The result is always recomputed on the server; whatever result the browser sends
 | contact | object | `lead`: `email` (254), `retakeReminder`, `marketingConsent` (booleans). `profile`: `email`, `name` (100), `company` (120), `website` (200, normalised to https), `teamSize` ("1-10", "11-50", "51-200", "over-200" or "") |
 | feedback | string | `feedback` only: "yes", "partly" or "not-really" |
 | leadSource | object | with `lead` and `profile` only; how the visit began, see above |
-| attribution | object | `source`, `medium`, `campaign` (200 each), `referralCode`, `landingPage` (the tool page's path, 500), `referrer` (origin and path, see above), `entryPlacement` ("home_band_chip", "home_band_button", "home_start" or "direct"; home_start is the homepage (04) Start, home_band_* the retired homepage band) |
+| attribution | object | `source`, `medium`, `campaign` (200 each), `referralCode`, `landingPage` (the tool page's path, 500), `referrer` (origin and path, see above), `entryPlacement` ("home_start" or "direct"; home_start is the homepage (04) Start; rows from before 29 Dec 2026 may read home_band_chip or home_band_button, the retired homepage band, whose old links now record direct) |
 
 - **Duplicates:** every event upserts one row in **Brand Pulse Results**, matched on **Result ID**.
 - **What each event does:**
@@ -215,7 +215,7 @@ The result is always recomputed on the server; whatever result the browser sends
 
   | Event | Status rank | Carries the visitor's details | Sent when |
   |---|---|---|---|
-  | `started` | 1 | no | a brief is begun: the first answer or Continue on /start, or on load for a link with `?begin=1` (since 17 Dec 2026 there is no intro screen; until then, its start button). Owner decision, 17 Dec 2026: never on every page load, so a visit that only looks adds no row |
+  | `started` | 1 | no | a brief is begun: the first answer or Continue on /start, or the press on "Plan your project" in the homepage (04) Start sheet with question 01 answered (since 19 Dec 2026). Never on a page load, old `?begin=1` links included (owner decision, 29 Dec 2026: until then such a link sent it on load, so anything that opened it and ran JavaScript added a "Started" row with no answers) |
   | `viewed` | 2 | no | the brief is shown |
   | `call_clicked` | none | no | the booking link is clicked; an intention, never a booked call |
   | `sent` | 3 | yes | the brief is sent with contact details |
@@ -238,7 +238,7 @@ longer written.
 | statusRank | number or null | 1, 2, 3, or null for `call_clicked` |
 | engineVersion | string | the brief rules' version |
 | submittedAt | string | ISO date and time |
-| attribution | object | `source`, `medium`, `campaign` (100 each), `referralCode`, `landingPage` (path, no query, 200), `entryPlacement` ("services", "case_study", "brand_pulse", "contact", "home_band_chip", "home_band_button", "home_start", "service_brand_identity", "service_digital_design", "service_visual_media", "service_creative_strategy", "services_faq", "sub_<sub page slug>", "industry_<industry slug>" or "direct"; home_start is the homepage (04) Start, service_<slug> the "Plan your project" button on that service page since 3 Dec 2026, services the /services overview, services_faq the link in the /services questions, sub_<slug> the "Plan your project" button on a service sub page (accepted only while that sub page exists), industry_<slug> the same button on an industry page (likewise); Airtable takes the new values through typecast), `referrer` (origin and path, see above) |
+| attribution | object | `source`, `medium`, `campaign` (100 each), `referralCode`, `landingPage` (path, no query, 200), `entryPlacement` ("services", "case_study", "brand_pulse", "contact", "home_start", "home_hero", "drawer", "service_brand_identity", "service_digital_design", "service_visual_media", "service_creative_strategy", "services_faq", "associate_piece", "approach", "insight_cost_mid", "insight_cost_end", "sub_<sub page slug>", "industry_<industry slug>" or "direct"; home_start is the homepage (04) Start, service_<slug> the "Plan your project" button on that service page since 3 Dec 2026, services the /services overview, services_faq the link in the /services questions, sub_<slug> the "Plan your project" button on a service sub page (accepted only while that sub page exists), industry_<slug> the same button on an industry page (likewise); rows from before 29 Dec 2026 may read home_band_chip or home_band_button, the retired homepage band, whose old links now record direct; Airtable takes the new values through typecast), `referrer` (origin and path, see above) |
 | answers, brief | object | `viewed` and `sent`: the validated answers and the recomputed brief (services, phases, actions, booking link; no price fields) |
 | answerLabels | object | `sent` only |
 | optional | object | `sent` only: `investment` (a known band or null), `website` (200), `importantDate` (60) |

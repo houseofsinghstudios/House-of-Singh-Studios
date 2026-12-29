@@ -25,9 +25,11 @@ function openAt(href: string) {
   });
 }
 
-test("home_start is a known placement for both tools; the earlier ones stay", () => {
-  assert.ok(PLANNER_PLACEMENTS.includes("home_start") && PLANNER_PLACEMENTS.includes("home_band_chip"));
-  assert.ok(PULSE_PLACEMENTS.includes("home_start") && PULSE_PLACEMENTS.includes("home_band_button"));
+test("home_start is a known placement for both tools; the retired homepage band is gone from both", () => {
+  for (const list of [PLANNER_PLACEMENTS, PULSE_PLACEMENTS] as const) {
+    assert.ok((list as readonly string[]).includes("home_start"));
+    assert.ok(!list.some((p) => p.startsWith("home_band")));
+  }
   assert.equal(plannerPlacement("home_start"), "home_start");
   assert.equal(pulsePlacement("home_start"), "home_start");
 });
@@ -43,6 +45,15 @@ test("a planner brief started from the homepage records home_start, with or with
     const payload = buildPayload(event, "2026-11-21T12:00:00.000Z") as { attribution: { entryPlacement: string; landingPage: string } };
     assert.equal(payload.attribution.entryPlacement, "home_start");
     assert.equal(payload.attribution.landingPage, "/start");
+  }
+});
+
+test("an old homepage band link records direct, in the planner and in Brand Pulse", () => {
+  for (const from of ["home_band_chip", "home_band_button"]) {
+    openAt(`/start?service=identity&begin=1&from=${from}`);
+    assert.equal(startBrief().attribution.entryPlacement, "direct", from);
+    openAt(`/brand-pulse?q=updated:3-5&from=${from}`);
+    assert.equal(startPulse().attribution.entryPlacement, "direct", from);
   }
 });
 

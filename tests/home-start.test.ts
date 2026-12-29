@@ -92,10 +92,10 @@ test("the live line says what changed and how many are answered", () => {
 });
 
 test("Plan your project carries the chosen services, in the planner's own ids, and the placement", () => {
-  assert.equal(planHref(["identity", "website"]), "/start?service=identity,website&begin=1&from=home_start");
-  assert.equal(planHref(["strategy"]), "/start?service=strategy&begin=1&from=home_start");
-  assert.equal(planHref(["unsure"]), "/start?service=unsure&begin=1&from=home_start");
-  assert.equal(planHref([]), "/start?begin=1&from=home_start");
+  assert.equal(planHref(["identity", "website"]), "/start?service=identity,website&from=home_start");
+  assert.equal(planHref(["strategy"]), "/start?service=strategy&from=home_start");
+  assert.equal(planHref(["unsure"]), "/start?service=unsure&from=home_start");
+  assert.equal(planHref([]), "/start?from=home_start");
   assert.equal(PULSE_HREF, "/brand-pulse?from=home_start");
 });
 

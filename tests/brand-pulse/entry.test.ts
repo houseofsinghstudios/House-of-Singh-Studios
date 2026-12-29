@@ -24,8 +24,8 @@ test("prefill: unknown, malformed or mismatched values are ignored", () => {
 
 test("placement: known values pass, anything else is direct", () => {
   for (const p of ENTRY_PLACEMENTS) assert.equal(parsePlacement(p), p);
-  for (const bad of [undefined, null, "", "home", "HOME_BAND_CHIP", "home_band_chip ", "email=a@b.co", ["evil"], 1]) {
+  for (const bad of [undefined, null, "", "home", "HOME_START", "home_start ", "home_band_chip", "home_band_button", "email=a@b.co", ["evil"], 1]) {
     assert.equal(parsePlacement(bad), "direct", String(bad));
   }
-  assert.equal(parsePlacement(["home_band_button", "evil"]), "home_band_button");
+  assert.equal(parsePlacement(["home_start", "evil"]), "home_start");
 });

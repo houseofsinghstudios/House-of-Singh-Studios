@@ -5,9 +5,9 @@
 // stored in the browser) and recomputes the brief as answers change, from the same rule based engine
 // the server uses. Each layout only draws it.
 //
-// The started event, once per brief: on mount for a link or a press that itself started the brief
-// (begin: a ?begin=1 link, or the sheet's "Plan your project", which mounts the flow), otherwise with the
-// first answer or Continue. So a visit that only looks adds no row to Project Briefs.
+// The started event, once per brief: on mount when a press by the visitor mounted the flow (begin: the
+// sheet's "Plan your project"), otherwise with the first answer or Continue. A page load never counts
+// (/start passes begin false), so a visit that only looks, a bot included, adds no row to Project Briefs.
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { buildBrief, plannerSteps, isStepAnswered, validateAnswers, withNeeds, withPrimary, type Draft } from "@/lib/project-planner/engine";
@@ -27,7 +27,7 @@ export interface FlowConfig {
   opening: { screen: "step"; stepIndex: number; draft: Draft };
   // The services chosen before the planner opened (?service= or the sheet's chips).
   preselected: number;
-  // The link or the press itself started the brief, so the started event goes on mount.
+  // A press by the visitor mounted the flow, so the started event goes on mount. Never for a page load.
   begin: boolean;
   // Where the brief began; without it, read from ?from= (parsePlacement).
   placement?: EntryPlacement;
