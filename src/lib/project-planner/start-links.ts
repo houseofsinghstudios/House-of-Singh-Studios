@@ -7,14 +7,14 @@ import { industryPlacements } from "@/data/industry-index";
 
 // Where a visitor came from inside the site (?from=), recorded as attribution.entryPlacement.
 // service_<slug>: the "Plan your project" button on that service page (since 3 Dec 2026), so Airtable
-// shows which service page produces briefs; "services" stays for the /services overview.
+// shows which service page produces briefs; "services" stays for the /services overview. Only names the
+// site still links with: a name that leaves the site leaves this list, so old links read "direct"
+// (home_band_chip and home_band_button, the retired homepage band, on 29 Dec 2026).
 export const ENTRY_PLACEMENTS = [
   "services",
   "case_study",
   "brand_pulse",
   "contact",
-  "home_band_chip",
-  "home_band_button",
   "home_start",
   "service_brand_identity",
   "service_digital_design",
@@ -61,12 +61,6 @@ export function parseService(value: unknown): ServiceId[] {
   const known = [...new Set(raw.split(",").filter(isService))];
   const named = known.filter((s) => s !== "unsure");
   return (named.length ? named : known).slice(0, MAX_NEEDS);
-}
-// ?begin=1: the link already counts as starting a brief, so the planner's started event goes on load
-// (homepage (04) Start). Without it, started goes with the visitor's first answer or Continue, the tap
-// that replaced the intro's button (Dec 2026). It no longer changes where the planner opens.
-export function parseBegin(value: unknown): boolean {
-  return first(value) === "1";
 }
 
 // Every entry opens on question 01 (there is no intro screen since Dec 2026). Preselected services fill

@@ -2,11 +2,11 @@
 // visitor to start, so the intro screen and its second start button are gone: every entry opens on
 // question 1, or on question 2 when services came with the link. The intro's words sit under question 1,
 // unchanged; its heading stays the page's one, visually hidden, h1. The started event goes where the
-// intro's button used to send it (the first answer or Continue), or on load for a ?begin=1 link, as
-// before. Run with: npm run test
+// intro's button used to send it, the first answer or Continue, and never on load, old ?begin=1 links
+// included (owner decision, 29 Dec 2026). Run with: npm run test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { INTRO } from "@/lib/project-planner/content";
 import { AUTO_ADVANCE } from "@/lib/project-planner/auto-advance";
 
@@ -62,12 +62,24 @@ test("question 1 has no Back; the buttons only show once the page runs", () => {
   assert.match(step, /\{onBack && <button type="button" className="pp-quiet" onClick=\{onBack\}>\{FLOW\.back\}<\/button>\}/);
 });
 
-test("started goes where the intro's button sent it: the first answer or Continue, or on load for ?begin=1", () => {
+test("started on /start goes with the first answer or Continue, once, and never on load", () => {
   assert.match(planner, /function sendStarted\(\) \{\s*if \(startSent\.current \|\| !session\.current\) return;\s*startSent\.current = true;\s*void sendEvent\(session\.current, \{ event: "started" \}\);/);
+  // The one send on mount is for a press that mounted the flow (the homepage sheet); /start passes false.
   assert.match(planner, /session\.current = startSession\(placement\);\s*if \(begin\) sendStarted\(\);/);
+  assert.match(layout, /usePlannerFlow\(\{[^}]*\bbegin: false\b[^}]*\}\)/);
+  assert.equal((planner.match(/sendStarted\(\);/g) ?? []).length, 3, "the mount (begin only), Continue and an answer; nowhere else");
   assert.match(planner, /function continueFrom\(\) \{\s*sendStarted\(\);/);
   assert.match(planner, /function answer\(update: \(d: Draft\) => Draft\) \{\s*sendStarted\(\);/);
   for (const handler of ["onNeeds", "onPrimary", "onChange"]) assert.match(planner, new RegExp(`const ${handler} = \\([^)]*\\) => answer\\(`));
+});
+
+test("?begin=1: nothing under src reads it or writes it, so an old link opens the planner and sends nothing", () => {
+  const page = read("src/app/(site)/start/page.tsx");
+  assert.match(page, /const \{ service \} = await searchParams;/);
+  assert.match(page, /<ProjectPlanner related=\{related\} initialServices=\{initialServices\} \/>/);
+  const files = (readdirSync("src", { recursive: true }) as string[]).filter((f) => /\.(tsx?|json)$/.test(f));
+  const code = (f: string) => read(`src/${f}`).replace(/^\s*(\/\/|\*).*$/gm, "");
+  assert.deepEqual(files.filter((f) => /parseBegin|begin=1/.test(code(f))), []);
 });
 
 // Taps from an entry button to the brief, answering with one option each time: an entry tap, then a

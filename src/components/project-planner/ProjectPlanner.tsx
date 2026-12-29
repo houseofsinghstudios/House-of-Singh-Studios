@@ -3,8 +3,9 @@
 // question 1, or on question 2 when services came with the link; there is no intro screen (Dec 2026).
 // Client component: it draws the planner's one flow (usePlannerFlow, shared with the homepage (04) Start
 // sheet since 19 Dec 2026), which holds the draft in memory only, recomputes the brief and sends the four
-// events and the Google Analytics funnel. No AI is involved, and nothing is sent until the visitor
-// starts: the started event goes with the first answer or Continue, or on load for a ?begin=1 link.
+// events and the Google Analytics funnel. No AI is involved, and nothing goes to n8n until the visitor
+// starts: the started event goes with the first answer or Continue, never on load, whatever the link
+// (owner decision, 29 Dec 2026: a ?begin=1 link sent it on load, so bots filled Project Briefs).
 // The first screen paints at once, with no fade, so the page's largest text (the LCP) is drawn with
 // the first paint; data-moved on the root, set on the first screen change, lets every later screen
 // fade in as before (site audit S-11, planner.css).
@@ -23,8 +24,6 @@ interface Props {
   related: CaseStudyLink[];
   // ?service=: up to three services, preselected in order; the first is the main focus.
   initialServices: ServiceId[];
-  // ?begin=1: the link itself started the brief, so the started event goes on load.
-  begin?: boolean;
 }
 
 // After a screen change, back to the planner's top when it has scrolled above the window.
@@ -35,10 +34,10 @@ function scrollToTop(el: HTMLElement | null) {
   else el.scrollIntoView({ block: "start" });
 }
 
-export default function ProjectPlanner({ related, initialServices, begin = false }: Props) {
+export default function ProjectPlanner({ related, initialServices }: Props) {
   const [opening] = useState(() => plannerOpening(initialServices));
   const rootRef = useRef<HTMLDivElement>(null);
-  const flow = usePlannerFlow({ opening, preselected: initialServices.length, begin, rootRef, reveal: scrollToTop });
+  const flow = usePlannerFlow({ opening, preselected: initialServices.length, begin: false, rootRef, reveal: scrollToTop });
   const { screen, stepIndex, steps, brief, answers } = flow;
 
   return (

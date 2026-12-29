@@ -85,8 +85,8 @@ test("the planner is not in the first load: a dynamic import on the first tap, f
 
 test("without JavaScript the button is a plain link to /start, with the chosen services", () => {
   assert.match(sheet, /<IntentLink href=\{planHref\(selected\)\} className="btn-primary hs-plan" data-cursor="link" onClick=\{plan\}>/);
-  assert.equal(planHref([]), "/start?begin=1&from=home_start");
-  assert.equal(planHref(["identity", "website"]), "/start?service=identity,website&begin=1&from=home_start");
+  assert.equal(planHref([]), "/start?from=home_start");
+  assert.equal(planHref(["identity", "website"]), "/start?service=identity,website&from=home_start");
   // Modifier clicks (a new tab) keep the link.
   assert.match(sheet, /if \(modified\(e\)\) return;\s*e\.preventDefault\(\);/);
 });

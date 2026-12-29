@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import ProjectPlanner from "@/components/project-planner/ProjectPlanner";
 import { PAGE } from "@/lib/project-planner/content";
-import { parseBegin, parseService } from "@/lib/project-planner/start-links";
+import { parseService } from "@/lib/project-planner/start-links";
 import { getPlannerCaseStudies } from "@/lib/sanity/projects";
 import { studioTitle, WEBSITE_OG } from "@/lib/seo";
 
@@ -15,14 +15,13 @@ export const metadata: Metadata = {
   openGraph: { ...WEBSITE_OG, title: studioTitle(PAGE.title), description: PAGE.description, url: URL },
 };
 
-type Props = { searchParams: Promise<{ service?: string | string[]; begin?: string | string[] }> };
+type Props = { searchParams: Promise<{ service?: string | string[] }> };
 
 // Related work is read on the server and handed to the planner (it shows no prices). Every entry opens on
 // question 01; ?service= preselects up to three known services (comma separated) and opens on question
-// 02. ?begin=1 only says the link itself started the brief (the started event goes on load). Anything
-// else is ignored.
+// 02. Anything else is ignored, the ?begin=1 of older links included.
 export default async function StartPage({ searchParams }: Props) {
-  const { service, begin } = await searchParams;
+  const { service } = await searchParams;
   const initialServices = parseService(service);
   const related = await getPlannerCaseStudies();
 
@@ -33,7 +32,7 @@ export default async function StartPage({ searchParams }: Props) {
         { name: PAGE.title, url: URL },
       ]} />
       <section style={{ padding: "var(--hero-pt) var(--page-px) clamp(80px, 10vw, 140px)" }}>
-        <ProjectPlanner related={related} initialServices={initialServices} begin={parseBegin(begin)} />
+        <ProjectPlanner related={related} initialServices={initialServices} />
       </section>
     </>
   );
